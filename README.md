@@ -1,2 +1,2 @@
 #jnbcbi
-# minip
+# mini
