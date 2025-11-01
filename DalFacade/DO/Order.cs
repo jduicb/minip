@@ -6,7 +6,7 @@ public record Order
 {
     int Id;
     enum OrderType;
-    string OrderDescription;
+    string ?OrderDescription;
     string OrderAddress;
     double Latitude;
     double Longitude;
