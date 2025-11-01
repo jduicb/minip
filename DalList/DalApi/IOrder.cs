@@ -1,5 +1,5 @@
 ﻿
-namespace Dal;
+namespace DalApi;
 using DalApi;
 using DO;
 public interface Iorder
