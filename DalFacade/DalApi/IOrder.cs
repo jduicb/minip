@@ -2,7 +2,7 @@
 
 namespace DalApi;
 
-using Do;
+using DO;
 
 public interface IOrder
 {

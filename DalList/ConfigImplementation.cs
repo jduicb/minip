@@ -3,7 +3,7 @@ using DalApi;
 
 namespace Dal;
 
-public class ConfigImplementation: IConfig
+public class ConfigImplementation : IConfig
 {
     public DateTime Clock
     {
@@ -20,4 +20,5 @@ public class ConfigImplementation: IConfig
     {
         Config.Reset();
     }
+}
 

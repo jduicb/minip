@@ -1,17 +1,14 @@
-﻿
+﻿namespace DO;
 
-namespace DO;
 
-public record Order
+public class Order
 {
-    int Id;
-    enum OrderType;
-    string ?OrderDescription;
-    string OrderAddress;
-    double Latitude;
-    double Longitude;
-    string CustomerName;
-    string CustomerPhone;
-
-
+    public int Id { get; set; }
+    public OrderType TypeOfOrder { get; set; }
+    public string? OrderDescription { get; set; }
+    public string OrderAddress { get; set; }
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+    public string CustomerName { get; set; }
+    public string CustomerPhone { get; set; }
 }

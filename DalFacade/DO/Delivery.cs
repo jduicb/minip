@@ -1,16 +1,14 @@
 ﻿namespace DO;
 
-public record Delivery
+
+public class Delivery
 {
-
-    int Id;
-    int OrderId;
-    int CourierId;
-    Enum TypeOfDelivery;
-    DateTime TimeStartOfDelivery;
-    double Distance;
-    Enum StatusOfTheEndDelivery;
-    DateTime TimeEndOfDelivery;
-
-
+    public int Id { get; set; }
+    public int OrderId { get; set; }
+    public int CourierId { get; set; }
+    public DeliveryType TypeOfDelivery { get; set; }
+    public DateTime TimeStartOfDelivery { get; set; }
+    public double Distance { get; set; }
+    public DeliveryStatus StatusOfTheEndDelivery { get; set; }
+    public DateTime? TimeEndOfDelivery { get; set; }
 }
