@@ -1,7 +1,9 @@
 ﻿
 
 namespace DalApi;
+
 using Do;
+
 public interface IOrder
 {
     void Create(IOrder item);

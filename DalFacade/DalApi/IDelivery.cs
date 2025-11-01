@@ -1,7 +1,9 @@
 ﻿
 
 namespace DalApi;
+
 using Do;
+
 public interface IDelivery
 {
     void Create(IDelivery item);

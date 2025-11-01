@@ -1,7 +1,6 @@
 ﻿
 
 namespace DalApi;
-using DO;
 public interface ICourier
 {
     void Create(ICourier item);
