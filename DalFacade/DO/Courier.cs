@@ -9,7 +9,7 @@ public record Courier
     string email;
     string Password;
     bool Active;
-    double MaxDistance;
+    double ?MaxDistance;
     enum typeOfVehicle;
     DateTime startToWork;
     }
