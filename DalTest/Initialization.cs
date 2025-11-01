@@ -1,5 +1,7 @@
 ﻿
 namespace DalTest;
+
+using Dal;
 using DalApi;
 using DO;
 public class Initialization
