@@ -4,8 +4,14 @@ namespace DO;
 
 public record Order
 {
-    int NumberOfOrder;
+    int Id;
     enum OrderType;
-
+    string OrderDescription;
+    string OrderAddress;
+    double Latitude;
+    double Longitude;
     string CustomerName;
+    string CustomerPhone;
+
+
 }
