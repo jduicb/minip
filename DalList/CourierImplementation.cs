@@ -13,8 +13,9 @@ public class CourierImplementation : ICourier
         public void Delete(int id) => throw new NotImplementedException();
         public void DeleteAll() => throw new NotImplementedException();
 
-    public void Create(ICourier item)
+    public void Create(Delivery item)
     {
-        throw new NotImplementedException();
+        item.Id = Config.NextDeliveryId;
+        DataSource.Deliveries.Add(item);
     }
 }

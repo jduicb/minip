@@ -1,5 +1,7 @@
 ﻿namespace Dal;
 using DO;
+using DalApi;
+using System.Collections.Generic;
 
 public class DeliveryImplementation : IDelivery
 {
@@ -36,4 +38,30 @@ public class DeliveryImplementation : IDelivery
     }
 
     public void DeleteAll() => DataSource.Deliveries.Clear();
+
+    public void Create(Delivery item)
+    {
+        item.Id = Config.NextDeliveryId;
+        DataSource.Deliveries.Add(item);
+    }
+
+    IDelivery? IDelivery.Read(int id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public List<IOrder> ReadAll()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Update(IOrder item)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Create(IDelivery item)
+    {
+        throw new NotImplementedException();
+    }
 }
