@@ -29,4 +29,27 @@ internal static class Config
     internal static TimeSpan OrderTakingTime { get; set; }
     internal static TimeSpan RiskRange { get; set; }
     internal static TimeSpan inactivity { get; set; }
+    internal static void Reset()
+    {
+        nextOrderId = startOrderId;
+        nextDeliveryId = startDeliveryId;
+        Clock = DateTime.Now;
+
+        MangerId = 0;
+        MangerPassword = string.Empty;
+
+        companyAddress = null;
+        Latitude = null;
+        Longitude = null;
+        MaxDeliveryDistance = null;
+
+        AvgSpeedCar = 0;
+        AvgSpeedBike = 0;
+        AvgSpeedBicycle = 0;
+        AvgSpeedOnFoot = 0;
+
+        OrderTakingTime = TimeSpan.Zero;
+        RiskRange = TimeSpan.Zero;
+        inactivity = TimeSpan.Zero;
+    }
 }
