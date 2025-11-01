@@ -1,48 +1,45 @@
 ﻿namespace Dal;
-using DO;
-using DalApi;
+
+using System;
 using System.Collections.Generic;
+using DalApi;
+using DO;
 
 public class DeliveryImplementation : IDelivery
 {
-    public int Create(Delivery item)
+    public void Create(Delivery item)
     {
-        if (item is null) throw new ArgumentNullException(nameof(item));
-        var id = item.Id != 0 ? item.Id : Config.AllocateDeliveryId();
-        if (DataSource.Deliveries.Any(d => d.Id == id))
-            throw new InvalidOperationException($"Delivery with id {id} already exists.");
-
-        item.Id = id;
+        item.Id = Config.NextDeliveryId;
         DataSource.Deliveries.Add(item);
-        return id;
     }
 
     public Delivery? Read(int id) =>
-        DataSource.Deliveries.FirstOrDefault(d => d.Id == id);
+        DataSource.Deliveries.Find(d => d.Id == id);
 
-    public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? predicate = null) =>
-        predicate is null ? DataSource.Deliveries.ToList() : DataSource.Deliveries.Where(predicate).ToList();
+    public List<Delivery> ReadAll() =>
+        new List<Delivery>(DataSource.Deliveries);
 
     public void Update(Delivery item)
     {
-        if (item is null) throw new ArgumentNullException(nameof(item));
         int idx = DataSource.Deliveries.FindIndex(d => d.Id == item.Id);
-        if (idx < 0) throw new KeyNotFoundException($"Delivery {item.Id} not found.");
+        if (idx < 0)
+            throw new Exception($"Delivery with ID={item.Id} not found");
         DataSource.Deliveries[idx] = item;
     }
 
     public void Delete(int id)
     {
         int removed = DataSource.Deliveries.RemoveAll(d => d.Id == id);
-        if (removed == 0) throw new KeyNotFoundException($"Delivery {id} not found.");
+        if (removed == 0)
+            throw new Exception($"Delivery with ID={id} not found");
     }
 
-    public void DeleteAll() => DataSource.Deliveries.Clear();
+    public void DeleteAll() =>
+        DataSource.Deliveries.Clear();
 
-    public void Create(Delivery item)
+    public void Create(IDelivery item)
     {
-        item.Id = Config.NextDeliveryId;
-        DataSource.Deliveries.Add(item);
+        throw new NotImplementedException();
     }
 
     IDelivery? IDelivery.Read(int id)
@@ -50,17 +47,12 @@ public class DeliveryImplementation : IDelivery
         throw new NotImplementedException();
     }
 
-    public List<IOrder> ReadAll()
+    List<IOrder> IDelivery.ReadAll()
     {
         throw new NotImplementedException();
     }
 
     public void Update(IOrder item)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Create(IDelivery item)
     {
         throw new NotImplementedException();
     }

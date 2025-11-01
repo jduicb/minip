@@ -10,6 +10,8 @@ internal static class Config
     private static int nextOrderId = startOrderId;
     private static int nextDeliveryId = startDeliveryId;
 
+    public static int MaxRange { get; internal set; }
+
     internal static int NextOrderId => nextOrderId++;
     internal static int NextDeliveryId => nextDeliveryId++;
 

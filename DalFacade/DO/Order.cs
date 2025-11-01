@@ -4,7 +4,7 @@
 public class Order
 {
     public int Id { get; set; }
-    public OrderType TypeOfOrder { get; set; }
+    public DeliveryType TypeOfOrder { get; set; }
     public string? OrderDescription { get; set; }
     public string OrderAddress { get; set; }
     public double Latitude { get; set; }
