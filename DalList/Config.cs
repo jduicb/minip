@@ -1,24 +1,32 @@
-﻿
+﻿namespace Dal;
 
-namespace Dal;
-
-static internal class Config
+internal static class Config
 {
-     int NextOrderId;
-    int NextDeliveryId;
-    DateTime Clock;
-    int MangerId;
-    string MangerPassword;
-    string? companyAddress;
-    Double? Latitude;
-    Double? Longitude;
-    double? MaxDeliveryDistance;
-    double AvgSpeedCar;
-    double AvgSpeedBike;
-    double AvgSpeedBicycle;
-    double  AvgSpeedOnFoot;
-    TimeSpan OrderTakingTime;
-    TimeSpan RiskRange;
-    TimeSpan inactivity;
+    internal const int startOrderId = 1;
+    internal const int startDeliveryId = 1;
 
+    private static int nextOrderId = startOrderId;
+    private static int nextDeliveryId = startDeliveryId;
+
+    internal static int NextOrderId => nextOrderId++;
+    internal static int NextDeliveryId => nextDeliveryId++;
+
+    internal static DateTime Clock { get; set; } = DateTime.Now;
+
+    internal static int MangerId { get; set; }
+    internal static string MangerPassword { get; set; }
+
+    internal static string? companyAddress { get; set; }
+    internal static Double? Latitude { get; set; }
+    internal static Double? Longitude { get; set; }
+    internal static double? MaxDeliveryDistance { get; set; }
+
+    internal static double AvgSpeedCar { get; set; }
+    internal static double AvgSpeedBike { get; set; }
+    internal static double AvgSpeedBicycle { get; set; }
+    internal static double AvgSpeedOnFoot { get; set; }
+
+    internal static TimeSpan OrderTakingTime { get; set; }
+    internal static TimeSpan RiskRange { get; set; }
+    internal static TimeSpan inactivity { get; set; }
 }
