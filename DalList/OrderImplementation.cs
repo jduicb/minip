@@ -1,23 +1,25 @@
 ﻿namespace Dal;
-
-
 using DalApi;
 using DO;
 using System.Collections.Generic;
+using System.Linq;
 
 public class OrderImplementation : IOrder
 {
-    public void Create(Delivery item)
+    public int Create(Order item)
     {
-        item.Id = Config.NextDeliveryId;
-        DataSource.Deliveries.Add(item);
+        item.Id = Config.NextOrderId; // לא NextDeliveryId!
+        DataSource.Orders.Add(item);
+        return item.Id;
     }
 
     public Order? Read(int id) =>
         DataSource.Orders.FirstOrDefault(o => o.Id == id);
 
     public IEnumerable<Order> ReadAll(Func<Order, bool>? predicate = null) =>
-        predicate is null ? DataSource.Orders.ToList() : DataSource.Orders.Where(predicate).ToList();
+        predicate is null
+            ? DataSource.Orders.ToList()
+            : DataSource.Orders.Where(predicate).ToList();
 
     public void Update(Order item)
     {
@@ -34,29 +36,4 @@ public class OrderImplementation : IOrder
     }
 
     public void DeleteAll() => DataSource.Orders.Clear();
-
-    public void Create(IOrder item)
-    {
-        throw new NotImplementedException();
-    }
-
-    IOrder? IOrder.Read(int id)
-    {
-        throw new NotImplementedException();
-    }
-
-    public List<IOrder> ReadAll()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Update(IOrder item)
-    {
-        throw new NotImplementedException();
-    }
-
-    public int Create(Order item)
-    {
-        throw new NotImplementedException();
-    }
 }
