@@ -7,11 +7,9 @@ using DO;
 
 public static class Initialization
 {
-    private static IDelivery? s_deliveryDal;
-    private static IOrder? s_orderDal;
-    private static ICourier? s_courierDal;
-
-    private static readonly Random s_rand = new();
+    private static IDelivery s_deliveryDal;
+    private static IOrder s_orderDal;
+    private static ICourier s_courierDal;
 
     public static void Initialize()
     {
@@ -30,17 +28,18 @@ public static class Initialization
         {
             var c = new Courier
             {
-                Id = i,
+                Id = i,                                  // לשליחים אפשר ידני
                 FullName = $"Courier {i}",
                 PhoneNumber = $"050-0000{i:D3}",
                 Email = $"courier{i}@mail.com",
                 Password = $"pw{i}",
                 Active = true,
-                MaxDistance = null,
-                TypeOfVehicle = null,
-                StartToWork = null
+                MaxDistance = 30,                        // לא null
+                TypeOfVehicle = VehicleType.Car,         // לא null
+                StartToWork = DateTime.Now.AddDays(-i)   // לא null
             };
-            s_courierDal!.Create(c);
+
+            s_courierDal.Create(c);
         }
     }
 
@@ -50,16 +49,17 @@ public static class Initialization
         {
             var o = new Order
             {
-                Id = Config.NextOrderId,
-                OrderType = OrderType.Regular,
-                OrderDescription = null,
+                // Id לא צריך – ה-DAL יקצה
+                TypeOfOrder = DeliveryType.Regular,         // השם הנכון של המאפיין
+                OrderDescription = $"Order {i}",
                 OrderAddress = $"Street {i}",
-                Latitude = 0,
-                Longitude = 0,
+                Latitude = 31.0,
+                Longitude = 34.0,
                 CustomerName = $"Customer {i}",
                 CustomerPhone = $"052-0000{i:D3}"
             };
-            s_orderDal!.Create(o);
+
+            s_orderDal.Create(o);
         }
     }
 
@@ -69,16 +69,17 @@ public static class Initialization
         {
             var d = new Delivery
             {
-                Id = Config.NextDeliveryId,
-                OrderId = i,
-                CourierId = i <= 5 ? i : 1,
+                // Id לא צריך – ה-DAL יקצה
+                OrderId = i,                             // כי יצרנו 5 הזמנות
+                CourierId = i,                           // כי יצרנו 5 שליחים
                 TypeOfDelivery = DeliveryType.Regular,
-                TimeStartOfDelivery = Config.Clock,
-                Distance = 0,
+                TimeStartOfDelivery = DateTime.Now,
+                Distance = 10,
                 StatusOfTheEndDelivery = DeliveryStatus.Created,
                 TimeEndOfDelivery = null
             };
-            s_deliveryDal!.Create(d);
+
+            s_deliveryDal.Create(d);
         }
     }
 }

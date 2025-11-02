@@ -56,4 +56,14 @@ public class DeliveryImplementation : IDelivery
     {
         throw new NotImplementedException();
     }
+
+    int ICrud<Delivery>.Create(Delivery item)
+    {
+        throw new NotImplementedException();
+    }
+
+    public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? predicate = null)
+    {
+        throw new NotImplementedException();
+    }
 }
