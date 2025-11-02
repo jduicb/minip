@@ -37,26 +37,6 @@ public class DeliveryImplementation : IDelivery
     public void DeleteAll() =>
         DataSource.Deliveries.Clear();
 
-    public void Create(IDelivery item)
-    {
-        throw new NotImplementedException();
-    }
-
-    IDelivery? IDelivery.Read(int id)
-    {
-        throw new NotImplementedException();
-    }
-
-    List<IOrder> IDelivery.ReadAll()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Update(IOrder item)
-    {
-        throw new NotImplementedException();
-    }
-
     int ICrud<Delivery>.Create(Delivery item)
     {
         throw new NotImplementedException();
