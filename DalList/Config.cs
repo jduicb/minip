@@ -1,7 +1,7 @@
 ﻿namespace Dal;
-using DalApi;
 
-using DO;
+using System;
+
 internal static class Config
 {
     internal const int startOrderId = 1;
@@ -17,43 +17,40 @@ internal static class Config
 
     internal static DateTime Clock { get; set; } = DateTime.Now;
 
-    internal static int MangerId { get; set; }
-    internal static string MangerPassword { get; set; }
+    internal static int ManagerId { get; set; } = 0;
+    internal static string ManagerPassword { get; set; } = string.Empty;
 
-    internal static string? companyAddress { get; set; }
-    internal static Double? Latitude { get; set; }
-    internal static Double? Longitude { get; set; }
-    internal static double? MaxDeliveryDistance { get; set; }
+    internal static string? CompanyAddress { get; set; } = null;
+    internal static double? Latitude { get; set; } = null;
+    internal static double? Longitude { get; set; } = null;
+    internal static double? MaxDeliveryDistance { get; set; } = null;
 
-    internal static double AvgSpeedCar { get; set; }
-    internal static double AvgSpeedBike { get; set; }
-    internal static double AvgSpeedBicycle { get; set; }
-    internal static double AvgSpeedOnFoot { get; set; }
+    internal static double AvgSpeedCar { get; set; } = 0;
+    internal static double AvgSpeedBike { get; set; } = 0;
+    internal static double AvgSpeedBicycle { get; set; } = 0;
+    internal static double AvgSpeedOnFoot { get; set; } = 0;
 
-    internal static TimeSpan OrderTakingTime { get; set; }
-    internal static TimeSpan RiskRange { get; set; }
-    internal static TimeSpan inactivity { get; set; }
+    internal static TimeSpan OrderTakingTime { get; set; } = TimeSpan.Zero;
+    internal static TimeSpan RiskRange { get; set; } = TimeSpan.Zero;
+    internal static TimeSpan Inactivity { get; set; } = TimeSpan.Zero;
+
     internal static void Reset()
     {
         nextOrderId = startOrderId;
         nextDeliveryId = startDeliveryId;
         Clock = DateTime.Now;
-
-        MangerId = 0;
-        MangerPassword = string.Empty;
-
-        companyAddress = null;
+        ManagerId = 0;
+        ManagerPassword = string.Empty;
+        CompanyAddress = null;
         Latitude = null;
         Longitude = null;
         MaxDeliveryDistance = null;
-
         AvgSpeedCar = 0;
         AvgSpeedBike = 0;
         AvgSpeedBicycle = 0;
         AvgSpeedOnFoot = 0;
-
         OrderTakingTime = TimeSpan.Zero;
         RiskRange = TimeSpan.Zero;
-        inactivity = TimeSpan.Zero;
+        Inactivity = TimeSpan.Zero;
     }
 }
