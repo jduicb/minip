@@ -2,6 +2,7 @@
 
 using DalApi;
 using DO;
+using System.Collections.Generic;
 
 public class CourierImplementation : ICourier
 {
@@ -17,5 +18,25 @@ public class CourierImplementation : ICourier
     {
         item.Id = Config.NextDeliveryId;
         DataSource.Deliveries.Add(item);
+    }
+
+    public int Create(Courier item)
+    {
+        throw new NotImplementedException();
+    }
+
+    Courier? ICrud<Courier>.Read(int id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public IEnumerable<Courier> ReadAll(Func<Courier, bool>? predicate = null)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Update(Courier item)
+    {
+        throw new NotImplementedException();
     }
 }
