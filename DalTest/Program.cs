@@ -5,13 +5,11 @@ using System;
 using System.Globalization;
 
 namespace DalTest;
+using DalList;
 
-internal static class Program
+internal class Program
 {
-    private static IOrder? s_dalOrder = new OrderImplementation();
-    private static ICourier? s_dalCourier = new CourierImplementation();
-    private static IDelivery? s_dalDelivery = new DeliveryImplementation();
-    private static IConfig? s_dalConfig = new ConfigImplementation();
+    static readonly IDal s_dal = new DalList();
 
     private enum MainMenu
     {
@@ -90,12 +88,12 @@ internal static class Program
 
                 case ConfigMenu.ResetConfig:
                     // try 1: through the interface (most likely)
-                    if (s_dalConfig != null)
+                    if (s_dal!.Config != null)
                     {
                         // if your interface has Reset()
                         try
                         {
-                            s_dalConfig.Reset();
+                            s_dal!.Config.Reset();
                             Console.WriteLine("Configuration was reset.");
                         }
                         catch
@@ -180,19 +178,19 @@ internal static class Program
         if (entity == "Order")
         {
             var o = new DO.Order { Id = id };
-            s_dalOrder!.Create(o);
+            s_dal!.Order!.Create(o);
             Console.WriteLine("Order created.");
         }
         else if (entity == "Delivery")
         {
             var d = new DO.Delivery { Id = id };
-            s_dalDelivery!.Create(d);
+            s_dal!.Delivery!.Create(d);
             Console.WriteLine("Delivery created.");
         }
         else
         {
             var c = new DO.Courier { Id = id };
-            s_dalCourier!.Create(c);
+            s_dal!.Courier!.Create(c);
             Console.WriteLine("Courier created.");
         }
     }
@@ -203,17 +201,17 @@ internal static class Program
 
         if (entity == "Order")
         {
-            var o = s_dalOrder!.Read(id);
+            var o = s_dal!.Order!.Read(id);
             Console.WriteLine(o == null ? "Not found." : o.ToString());
         }
         else if (entity == "Delivery")
         {
-            var d = s_dalDelivery!.Read(id);
+            var d = s_dal!.Delivery!.Read(id);
             Console.WriteLine(d == null ? "Not found." : d.ToString());
         }
         else
         {
-            var c = s_dalCourier!.Read(id);
+            var c = s_dal!.Courier!.Read(id);
             Console.WriteLine(c == null ? "Not found." : c.ToString());
         }
     }
@@ -222,17 +220,17 @@ internal static class Program
     {
         if (entity == "Order")
         {
-            foreach (var o in s_dalOrder!.ReadAll())
+            foreach (var o in s_dal!.Order!.ReadAll())
                 Console.WriteLine(o);
         }
         else if (entity == "Delivery")
         {
-            foreach (var d in s_dalDelivery!.ReadAll())
+            foreach (var d in s_dal!.Delivery!.ReadAll())
                 Console.WriteLine(d);
         }
         else
         {
-            foreach (var c in s_dalCourier!.ReadAll())
+            foreach (var c in s_dal!.Courier!.ReadAll())
                 Console.WriteLine(c);
         }
     }
@@ -244,19 +242,19 @@ internal static class Program
         if (entity == "Order")
         {
             var o = new DO.Order { Id = id };
-            s_dalOrder!.Update(o);
+            s_dal!.Order!.Update(o);
             Console.WriteLine("Order updated.");
         }
         else if (entity == "Delivery")
         {
             var d = new DO.Delivery { Id = id };
-            s_dalDelivery!.Update(d);
+            s_dal!.Delivery!.Update(d);
             Console.WriteLine("Delivery updated.");
         }
         else
         {
             var c = new DO.Courier { Id = id };
-            s_dalCourier!.Update(c);
+            s_dal!.Courier!.Update(c);
             Console.WriteLine("Courier updated.");
         }
     }
@@ -266,11 +264,11 @@ internal static class Program
         int id = AskInt("Enter ID to delete: ", 1, int.MaxValue);
 
         if (entity == "Order")
-            s_dalOrder!.Delete(id);
+            s_dal!.Order!.Delete(id);
         else if (entity == "Delivery")
-            s_dalDelivery!.Delete(id);
+            s_dal!.Delivery!.Delete(id);
         else
-            s_dalCourier!.Delete(id);
+            s_dal!.Courier!.Delete(id);
 
         Console.WriteLine("Deleted.");
     }
@@ -278,11 +276,11 @@ internal static class Program
     private static void DoDeleteAll(string entity)
     {
         if (entity == "Order")
-            s_dalOrder!.DeleteAll();
+            s_dal!.Order!.DeleteAll();
         else if (entity == "Delivery")
-            s_dalDelivery!.DeleteAll();
+            s_dal!.Delivery!.DeleteAll();
         else
-            s_dalCourier!.DeleteAll();
+            s_dal!.Courier!.DeleteAll();
 
         Console.WriteLine("All items deleted.");
     }
@@ -290,11 +288,11 @@ internal static class Program
     private static void DoCount(string entity)
     {
         if (entity == "Order")
-            Console.WriteLine("Orders count: " + s_dalOrder!.ReadAll().Count());
+            Console.WriteLine("Orders count: " + s_dal!.Order!.ReadAll().Count());
         else if (entity == "Delivery")
-            Console.WriteLine("Deliveries count: " + s_dalDelivery!.ReadAll().Count());
+            Console.WriteLine("Deliveries count: " + s_dal!.Delivery!.ReadAll().Count());
         else
-            Console.WriteLine("Couriers count: " + s_dalCourier!.ReadAll().Count());
+            Console.WriteLine("Couriers count: " + s_dal!.Courier!.ReadAll().Count());
     }
 
     private static int AskInt(string prompt, int min, int max)
