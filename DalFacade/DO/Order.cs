@@ -1,6 +1,9 @@
 ﻿namespace DO;
 
 
+/// <summary>
+/// Represents a customer order requesting a delivery service.
+/// </summary>
 public class Order
 {
     public int Id { get; set; }
