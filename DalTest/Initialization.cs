@@ -7,15 +7,19 @@ using DO;
 
 public static class Initialization
 {
-    private static IDelivery s_deliveryDal;
-    private static IOrder s_orderDal;
-    private static ICourier s_courierDal;
+    private static IDal? s_dal;
 
-    public static void Initialize()
+    
+
+    public static void Do(IDal dal)
     {
-        s_deliveryDal = new DeliveryImplementation();
-        s_orderDal = new OrderImplementation();
-        s_courierDal = new CourierImplementation();
+
+        s_dal = dal ?? throw new NullReferenceException("DAL object can not be null!");
+
+        Console.WriteLine("Reset Configuration values and List values...");
+
+        s_dal.ResetDB();
+
 
         CreateCouriers();
         CreateOrders();
@@ -39,7 +43,7 @@ public static class Initialization
                 StartToWork = DateTime.Now.AddDays(-i)   // לא null
             };
 
-            s_courierDal.Create(c);
+            s_dal!.Courier.Create(c);
         }
     }
 
@@ -59,7 +63,7 @@ public static class Initialization
                 CustomerPhone = $"052-0000{i:D3}"
             };
 
-            s_orderDal.Create(o);
+            s_dal!.Order.Create(o);
         }
     }
 
@@ -79,7 +83,7 @@ public static class Initialization
                 TimeEndOfDelivery = null
             };
 
-            s_deliveryDal.Create(d);
+            s_dal!.Delivery.Create(d);
         }
     }
 }

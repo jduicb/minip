@@ -7,7 +7,7 @@ using System.Linq;
 /// <summary>
 /// Provides CRUD operations for order entities in the in-memory store.
 /// </summary>
-public class OrderImplementation : IOrder
+internal class OrderImplementation : IOrder
 {
     /// <summary>
     /// Creates a new entity in the data source.

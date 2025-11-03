@@ -8,7 +8,7 @@ using DO;
 /// <summary>
 /// Provides CRUD operations for delivery entities in the in-memory store.
 /// </summary>
-public class DeliveryImplementation : IDelivery
+internal class DeliveryImplementation : IDelivery
 {
     /// <summary>
     /// Creates a new entity in the data source.

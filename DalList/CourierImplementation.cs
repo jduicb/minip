@@ -7,7 +7,7 @@ using System.Collections.Generic;
 /// <summary>
 /// Provides CRUD operations for courier entities in the in-memory store.
 /// </summary>
-public class CourierImplementation : ICourier
+internal class CourierImplementation : ICourier
 {
     
         /// <summary>

@@ -6,7 +6,7 @@ using DO;
 /// <summary>
 /// Provides access to configuration values backed by in-memory storage.
 /// </summary>
-public class ConfigImplementation : IConfig
+internal class ConfigImplementation : IConfig
 {
     public DateTime Clock
     {
