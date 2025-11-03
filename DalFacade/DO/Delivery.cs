@@ -1,6 +1,9 @@
 ﻿namespace DO;
 
 
+/// <summary>
+/// Represents a delivery task assigned to a courier.
+/// </summary>
 public class Delivery
 {
     public int Id { get; set; }

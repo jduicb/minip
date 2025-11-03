@@ -3,6 +3,9 @@
 namespace Dal;
 using DalApi;
 using DO;
+/// <summary>
+/// Provides configuration values for the data layer.
+/// </summary>
 public class ConfigImplementation : IConfig
 {
     public DateTime Clock
@@ -16,6 +19,9 @@ public class ConfigImplementation : IConfig
         set => Config.MaxRange = value;
     }
     //...
+    /// <summary>
+    /// Resets all configuration values to their initial defaults.
+    /// </summary>
     public void Reset()
     {
         Config.Reset();

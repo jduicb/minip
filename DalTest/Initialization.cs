@@ -5,12 +5,18 @@ using Dal;
 using DalApi;
 using DO;
 
+/// <summary>
+/// Seeds the data layer with initial entities for testing scenarios.
+/// </summary>
 public static class Initialization
 {
     private static IDelivery s_deliveryDal;
     private static IOrder s_orderDal;
     private static ICourier s_courierDal;
 
+    /// <summary>
+    /// Initializes the DAL implementations with seeded couriers, orders, and deliveries.
+    /// </summary>
     public static void Initialize()
     {
         s_deliveryDal = new DeliveryImplementation();
