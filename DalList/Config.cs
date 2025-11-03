@@ -1,7 +1,23 @@
-﻿namespace Dal;
+/*
+ * File Name: Config.cs
+ * Project: dotNet5786_minip
+ * Description: Provides configuration state, identifiers, and runtime
+ *              parameters for the in-memory DAL implementation.
+ * Author: Yossi Yossi
+ * Creation Date: 03/11/2025
+ */
+
+namespace Dal;
 
 using System;
 
+/// <summary>
+/// Maintains configuration values and runtime settings for the data layer.
+/// </summary>
+/// <remarks>
+/// Responsible for tracking identifiers, global parameters, and timing values
+/// used across the in-memory data access layer components.
+/// </remarks>
 internal static class Config
 {
     internal const int startOrderId = 1;
@@ -34,6 +50,9 @@ internal static class Config
     internal static TimeSpan RiskRange { get; set; } = TimeSpan.Zero;
     internal static TimeSpan Inactivity { get; set; } = TimeSpan.Zero;
 
+    /// <summary>
+    /// Restores configuration values to their initial defaults.
+    /// </summary>
     internal static void Reset()
     {
         nextOrderId = startOrderId;
