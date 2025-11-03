@@ -1,7 +1,6 @@
-﻿namespace DalTest;
+namespace DalTest;
 
 using System;
-using Dal;
 using DalApi;
 using DO;
 
@@ -9,17 +8,13 @@ public static class Initialization
 {
     private static IDal? s_dal;
 
-    
-
     public static void Do(IDal dal)
     {
-
         s_dal = dal ?? throw new NullReferenceException("DAL object can not be null!");
 
         Console.WriteLine("Reset Configuration values and List values...");
 
         s_dal.ResetDB();
-
 
         CreateCouriers();
         CreateOrders();
@@ -28,6 +23,8 @@ public static class Initialization
 
     private static void CreateCouriers()
     {
+        DateTime baseTime = s_dal!.Config.Clock;
+
         for (int i = 1; i <= 5; i++)
         {
             var c = new Courier
@@ -40,7 +37,7 @@ public static class Initialization
                 Active = true,
                 MaxDistance = 30,                        // לא null
                 TypeOfVehicle = VehicleType.Car,         // לא null
-                StartToWork = DateTime.Now.AddDays(-i)   // לא null
+                StartToWork = baseTime.AddDays(-i)       // לא null
             };
 
             s_dal!.Courier.Create(c);
@@ -69,6 +66,8 @@ public static class Initialization
 
     private static void CreateDeliveries()
     {
+        DateTime baseTime = s_dal!.Config.Clock;
+
         for (int i = 1; i <= 5; i++)
         {
             var d = new Delivery
@@ -77,7 +76,7 @@ public static class Initialization
                 OrderId = i,                             // כי יצרנו 5 הזמנות
                 CourierId = i,                           // כי יצרנו 5 שליחים
                 TypeOfDelivery = DeliveryType.Regular,
-                TimeStartOfDelivery = DateTime.Now,
+                TimeStartOfDelivery = baseTime.AddHours(i),
                 Distance = 10,
                 StatusOfTheEndDelivery = DeliveryStatus.Created,
                 TimeEndOfDelivery = null

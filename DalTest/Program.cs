@@ -1,11 +1,9 @@
-﻿namespace DalTest;
+namespace DalTest;
 using Dal;
 using DalApi;
-using DalList;
 using System;
 using System.Globalization;
 using System.Linq;
-
 
 internal class Program
 {
@@ -17,13 +15,15 @@ internal class Program
         Config = 1,
         Orders = 2,
         Deliveries = 3,
-        Couriers = 4
+        Couriers = 4,
+        ResetDatabase = 5
     }
 
     private enum ConfigMenu
     {
         Back = 0,
-        ResetConfig = 1
+        ResetConfig = 1,
+        ResetDatabase = 2
     }
 
     private enum EntityMenu
@@ -48,8 +48,9 @@ internal class Program
                 "2. Orders\n" +
                 "3. Deliveries\n" +
                 "4. Couriers\n" +
+                "5. Reset database\n" +
                 "0. Exit\n" +
-                "Enter choice: ", 0, 4);
+                "Enter choice: ", 0, 5);
 
             switch ((MainMenu)choice)
             {
@@ -67,8 +68,23 @@ internal class Program
                 case MainMenu.Couriers:
                     RunEntityMenu("Courier");
                     break;
+                case MainMenu.ResetDatabase:
+                    ConfirmAndResetDatabase();
+                    break;
             }
         }
+    }
+
+    private static void ConfirmAndResetDatabase()
+    {
+        Console.Write("Are you sure you want to reset the database? (y/n): ");
+        string? answer = Console.ReadLine();
+        if (string.Equals(answer, "y", StringComparison.OrdinalIgnoreCase))
+        {
+            s_dal.ResetDB();
+            Console.WriteLine("Database reset and initialized successfully!");
+        }
+        Pause();
     }
 
     private static void RunConfigMenu()
@@ -78,8 +94,9 @@ internal class Program
             int choice = AskInt(
                 "Config Menu:\n" +
                 "1. Reset configuration\n" +
+                "2. Reset database\n" +
                 "0. Back\n" +
-                "Enter choice: ", 0, 1);
+                "Enter choice: ", 0, 2);
 
             switch ((ConfigMenu)choice)
             {
@@ -87,10 +104,8 @@ internal class Program
                     return;
 
                 case ConfigMenu.ResetConfig:
-                    // try 1: through the interface (most likely)
                     if (s_dal!.Config != null)
                     {
-                        // if your interface has Reset()
                         try
                         {
                             s_dal!.Config.Reset();
@@ -106,6 +121,12 @@ internal class Program
                         Console.WriteLine("Config object is not available.");
                     }
 
+                    Pause();
+                    break;
+
+                case ConfigMenu.ResetDatabase:
+                    s_dal.ResetDB();
+                    Console.WriteLine("Database was reset.");
                     Pause();
                     break;
             }
@@ -173,23 +194,68 @@ internal class Program
 
     private static void DoCreate(string entity)
     {
-        int id = AskInt("Enter ID: ", 1, int.MaxValue);
-
         if (entity == "Order")
         {
-            var o = new DO.Order { Id = id };
-            s_dal!.Order!.Create(o);
-            Console.WriteLine("Order created.");
+            string description = AskString("Enter order description: ");
+            string address = AskString("Enter order address: ");
+            string customerName = AskString("Enter customer name: ");
+            string customerPhone = AskString("Enter customer phone: ");
+
+            var o = new DO.Order
+            {
+                TypeOfOrder = DO.DeliveryType.Regular,
+                OrderDescription = description,
+                OrderAddress = address,
+                Latitude = 0,
+                Longitude = 0,
+                CustomerName = customerName,
+                CustomerPhone = customerPhone
+            };
+
+            int id = s_dal!.Order!.Create(o);
+            Console.WriteLine($"Order created with ID {id}.");
         }
         else if (entity == "Delivery")
         {
-            var d = new DO.Delivery { Id = id };
-            s_dal!.Delivery!.Create(d);
-            Console.WriteLine("Delivery created.");
+            int orderId = AskInt("Enter order ID: ", 1, int.MaxValue);
+            int courierId = AskInt("Enter courier ID: ", 1, int.MaxValue);
+            double distance = AskDouble("Enter distance: ");
+
+            var d = new DO.Delivery
+            {
+                OrderId = orderId,
+                CourierId = courierId,
+                TypeOfDelivery = DO.DeliveryType.Regular,
+                TimeStartOfDelivery = s_dal!.Config.Clock,
+                Distance = distance,
+                StatusOfTheEndDelivery = DO.DeliveryStatus.Created,
+                TimeEndOfDelivery = null
+            };
+
+            int id = s_dal!.Delivery!.Create(d);
+            Console.WriteLine($"Delivery created with ID {id}.");
         }
         else
         {
-            var c = new DO.Courier { Id = id };
+            int id = AskInt("Enter courier ID: ", 1, int.MaxValue);
+            string name = AskString("Enter courier name: ");
+            string phone = AskString("Enter courier phone: ");
+            string email = AskString("Enter courier email: ");
+
+            // Courier IDs remain manually assigned per project decision.
+            var c = new DO.Courier
+            {
+                Id = id,
+                FullName = name,
+                PhoneNumber = phone,
+                Email = email,
+                Password = "",
+                Active = true,
+                MaxDistance = null,
+                TypeOfVehicle = DO.VehicleType.Car,
+                StartToWork = s_dal!.Config.Clock
+            };
+
             s_dal!.Courier!.Create(c);
             Console.WriteLine("Courier created.");
         }
@@ -305,6 +371,24 @@ internal class Program
                 return v;
             Console.WriteLine("Invalid input.");
         }
+    }
+
+    private static double AskDouble(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            string? s = Console.ReadLine();
+            if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double v))
+                return v;
+            Console.WriteLine("Invalid input.");
+        }
+    }
+
+    private static string AskString(string prompt)
+    {
+        Console.Write(prompt);
+        return Console.ReadLine() ?? string.Empty;
     }
 
     private static DateTime AskDateTime(string prompt)

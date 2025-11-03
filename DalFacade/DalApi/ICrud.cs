@@ -33,14 +33,14 @@ public interface ICrud<T>
     /// Updates an existing entity in the data source.
     /// </summary>
     /// <param name="item">The entity instance to update.</param>
-    /// <exception cref="DalDoesNotExistException">Thrown when the entity does not exist.</exception>
+    /// <exception cref="DO.DalDoesNotExistException">Thrown when the entity does not exist.</exception>
     void Update(T item);
 
     /// <summary>
     /// Deletes an entity from the data source by identifier.
     /// </summary>
     /// <param name="id">The identifier of the entity to delete.</param>
-    /// <exception cref="DalDoesNotExistException">Thrown when the entity does not exist.</exception>
+    /// <exception cref="DO.DalDoesNotExistException">Thrown when the entity does not exist.</exception>
     void Delete(int id);
 
     /// <summary>

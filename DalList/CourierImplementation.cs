@@ -1,90 +1,55 @@
-﻿namespace Dal;
+namespace Dal;
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using DalApi;
 using DO;
-using System.Collections.Generic;
 
-/// <summary>
-/// Provides CRUD operations for courier entities in the in-memory store.
-/// </summary>
 internal class CourierImplementation : ICourier
 {
-    
-        /// <summary>
-        /// Creates a new entity in the data source.
-        /// </summary>
-        /// <param name="item">The courier entity to create.</param>
-        public void Create(ICourier item) => throw new NotImplementedException();
-        /// <summary>
-        /// Retrieves an entity by its identifier.
-        /// </summary>
-        /// <param name="id">The identifier of the entity to retrieve.</param>
-        /// <returns>The entity if found; otherwise, null.</returns>
-        public ICourier? Read(int id) => throw new NotImplementedException();
-        /// <summary>
-        /// Retrieves all entities from the data source.
-        /// </summary>
-        /// <returns>An enumerable sequence of entities.</returns>
-        public List<ICourier> ReadAll() => throw new NotImplementedException();
-        /// <summary>
-        /// Updates an existing entity in the data source.
-        /// </summary>
-        /// <param name="item">The courier entity to update.</param>
-        /// <exception cref="DalDoesNotExistException">Thrown when the entity does not exist.</exception>
-        public void Update(ICourier item) => throw new NotImplementedException();
-        /// <summary>
-        /// Deletes an entity from the data source by identifier.
-        /// </summary>
-        /// <param name="id">The identifier of the entity to delete.</param>
-        /// <exception cref="DalDoesNotExistException">Thrown when the entity does not exist.</exception>
-        public void Delete(int id) => throw new NotImplementedException();
-        /// <summary>
-        /// Deletes all entities from the data source.
-        /// </summary>
-        public void DeleteAll() => throw new NotImplementedException();
-
-    /// <summary>
-    /// Creates a new entity in the data source.
-    /// </summary>
-    /// <param name="item">The delivery entity to create.</param>
-    public void Create(Delivery item)
-    {
-        item.Id = Config.NextDeliveryId;
-        DataSource.Deliveries.Add(item);
-    }
-
-    /// <summary>
-    /// Creates a new entity in the data source.
-    /// </summary>
-    /// <param name="item">The courier entity to create.</param>
-    /// <returns>The identifier assigned to the created entity.</returns>
     public int Create(Courier item)
     {
-        throw new NotImplementedException();
+        if (item is null)
+            throw new DalInvalidArgumentException("Courier instance cannot be null.");
+
+        if (item.Id <= 0)
+            throw new DalInvalidArgumentException("Courier ID must be positive");
+
+        if (DataSource.Couriers.Any(c => c.Id == item.Id))
+            throw new DalAlreadyExistsException($"Courier with ID {item.Id} already exists");
+
+        DataSource.Couriers.Add(item);
+        return item.Id;
     }
 
-    Courier? ICrud<Courier>.Read(int id)
-    {
-        throw new NotImplementedException();
-    }
+    public Courier? Read(int id) =>
+        DataSource.Couriers.FirstOrDefault(c => c.Id == id);
 
-    /// <summary>
-    /// Retrieves all entities from the data source.
-    /// </summary>
-    /// <param name="predicate">Optional filter to apply to the result set.</param>
-    /// <returns>An enumerable sequence of entities.</returns>
-    public IEnumerable<Courier> ReadAll(Func<Courier, bool>? predicate = null)
-    {
-        throw new NotImplementedException();
-    }
+    public IEnumerable<Courier> ReadAll(Func<Courier, bool>? predicate = null) =>
+        predicate == null
+            ? DataSource.Couriers.ToList()
+            : DataSource.Couriers.Where(predicate);
 
-    /// <summary>
-    /// Updates an existing entity in the data source.
-    /// </summary>
-    /// <param name="item">The courier entity to update.</param>
-    /// <exception cref="DalDoesNotExistException">Thrown when the entity does not exist.</exception>
     public void Update(Courier item)
     {
-        throw new NotImplementedException();
+        if (item is null)
+            throw new DalInvalidArgumentException("Courier instance cannot be null.");
+
+        var index = DataSource.Couriers.FindIndex(c => c.Id == item.Id);
+        if (index < 0)
+            throw new DalDoesNotExistException($"Courier with ID {item.Id} does not exist");
+
+        DataSource.Couriers[index] = item;
     }
+
+    public void Delete(int id)
+    {
+        int removed = DataSource.Couriers.RemoveAll(c => c.Id == id);
+        if (removed == 0)
+            throw new DalDoesNotExistException($"Courier with ID {id} does not exist");
+    }
+
+    public void DeleteAll() =>
+        DataSource.Couriers.Clear();
 }
