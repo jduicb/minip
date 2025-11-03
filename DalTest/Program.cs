@@ -1,15 +1,14 @@
-﻿namespace DalTest;
+namespace DalTest;
 using Dal;
 using DalApi;
-using DalList;
 using System;
 using System.Globalization;
 using System.Linq;
 
-
 internal class Program
 {
     static readonly IDal s_dal = new DalList();
+    private const string DateTimeFormat = "dd/MM/yyyy HH:mm:ss";
 
     private enum MainMenu
     {
@@ -23,7 +22,8 @@ internal class Program
     private enum ConfigMenu
     {
         Back = 0,
-        ResetConfig = 1
+        ResetConfig = 1,
+        ResetDatabase = 2
     }
 
     private enum EntityMenu
@@ -78,8 +78,9 @@ internal class Program
             int choice = AskInt(
                 "Config Menu:\n" +
                 "1. Reset configuration\n" +
+                "2. Reset database\n" +
                 "0. Back\n" +
-                "Enter choice: ", 0, 1);
+                "Enter choice: ", 0, 2);
 
             switch ((ConfigMenu)choice)
             {
@@ -87,10 +88,8 @@ internal class Program
                     return;
 
                 case ConfigMenu.ResetConfig:
-                    // try 1: through the interface (most likely)
                     if (s_dal!.Config != null)
                     {
-                        // if your interface has Reset()
                         try
                         {
                             s_dal!.Config.Reset();
@@ -106,6 +105,12 @@ internal class Program
                         Console.WriteLine("Config object is not available.");
                     }
 
+                    Pause();
+                    break;
+
+                case ConfigMenu.ResetDatabase:
+                    s_dal.ResetDB();
+                    Console.WriteLine("Database was reset.");
                     Pause();
                     break;
             }
@@ -173,23 +178,67 @@ internal class Program
 
     private static void DoCreate(string entity)
     {
-        int id = AskInt("Enter ID: ", 1, int.MaxValue);
-
         if (entity == "Order")
         {
-            var o = new DO.Order { Id = id };
-            s_dal!.Order!.Create(o);
-            Console.WriteLine("Order created.");
+            string description = AskString("Enter order description: ");
+            string address = AskString("Enter order address: ");
+            string customerName = AskString("Enter customer name: ");
+            string customerPhone = AskString("Enter customer phone: ");
+
+            var o = new DO.Order
+            {
+                TypeOfOrder = DO.DeliveryType.Regular,
+                OrderDescription = description,
+                OrderAddress = address,
+                Latitude = 0,
+                Longitude = 0,
+                CustomerName = customerName,
+                CustomerPhone = customerPhone
+            };
+
+            int id = s_dal!.Order!.Create(o);
+            Console.WriteLine($"Order created with ID {id}.");
         }
         else if (entity == "Delivery")
         {
-            var d = new DO.Delivery { Id = id };
-            s_dal!.Delivery!.Create(d);
-            Console.WriteLine("Delivery created.");
+            int orderId = AskInt("Enter order ID: ", 1, int.MaxValue);
+            int courierId = AskInt("Enter courier ID: ", 1, int.MaxValue);
+            double distance = AskDouble("Enter distance: ");
+
+            var d = new DO.Delivery
+            {
+                OrderId = orderId,
+                CourierId = courierId,
+                TypeOfDelivery = DO.DeliveryType.Regular,
+                TimeStartOfDelivery = s_dal!.Config.Clock,
+                Distance = distance,
+                StatusOfTheEndDelivery = DO.DeliveryStatus.Created,
+                TimeEndOfDelivery = null
+            };
+
+            int id = s_dal!.Delivery!.Create(d);
+            Console.WriteLine($"Delivery created with ID {id}.");
         }
         else
         {
-            var c = new DO.Courier { Id = id };
+            int id = AskInt("Enter courier ID: ", 1, int.MaxValue);
+            string name = AskString("Enter courier name: ");
+            string phone = AskString("Enter courier phone: ");
+            string email = AskString("Enter courier email: ");
+
+            var c = new DO.Courier
+            {
+                Id = id,
+                FullName = name,
+                PhoneNumber = phone,
+                Email = email,
+                Password = "",
+                Active = true,
+                MaxDistance = null,
+                TypeOfVehicle = DO.VehicleType.Car,
+                StartToWork = s_dal!.Config.Clock
+            };
+
             s_dal!.Courier!.Create(c);
             Console.WriteLine("Courier created.");
         }
@@ -241,20 +290,63 @@ internal class Program
 
         if (entity == "Order")
         {
-            var o = new DO.Order { Id = id };
-            s_dal!.Order!.Update(o);
+            var order = s_dal!.Order!.Read(id);
+            if (order is null)
+            {
+                Console.WriteLine("Order not found.");
+                return;
+            }
+
+            order.TypeOfOrder = AskOptionalEnum("Enter order type", order.TypeOfOrder);
+            order.OrderDescription = AskOptionalString("Enter order description", order.OrderDescription);
+            order.OrderAddress = AskOptionalString("Enter order address", order.OrderAddress);
+            order.Latitude = AskOptionalDouble("Enter latitude", order.Latitude);
+            order.Longitude = AskOptionalDouble("Enter longitude", order.Longitude);
+            order.CustomerName = AskOptionalString("Enter customer name", order.CustomerName);
+            order.CustomerPhone = AskOptionalString("Enter customer phone", order.CustomerPhone);
+
+            s_dal!.Order!.Update(order);
             Console.WriteLine("Order updated.");
         }
         else if (entity == "Delivery")
         {
-            var d = new DO.Delivery { Id = id };
-            s_dal!.Delivery!.Update(d);
+            var delivery = s_dal!.Delivery!.Read(id);
+            if (delivery is null)
+            {
+                Console.WriteLine("Delivery not found.");
+                return;
+            }
+
+            delivery.OrderId = AskOptionalInt("Enter order ID", delivery.OrderId, 1, int.MaxValue);
+            delivery.CourierId = AskOptionalInt("Enter courier ID", delivery.CourierId, 1, int.MaxValue);
+            delivery.TypeOfDelivery = AskOptionalEnum("Enter delivery type", delivery.TypeOfDelivery);
+            delivery.TimeStartOfDelivery = AskOptionalDateTime("Enter delivery start time", delivery.TimeStartOfDelivery);
+            delivery.Distance = AskOptionalDouble("Enter distance", delivery.Distance);
+            delivery.StatusOfTheEndDelivery = AskOptionalEnum("Enter delivery status", delivery.StatusOfTheEndDelivery);
+            delivery.TimeEndOfDelivery = AskOptionalNullableDateTime("Enter delivery end time", delivery.TimeEndOfDelivery);
+
+            s_dal!.Delivery!.Update(delivery);
             Console.WriteLine("Delivery updated.");
         }
         else
         {
-            var c = new DO.Courier { Id = id };
-            s_dal!.Courier!.Update(c);
+            var courier = s_dal!.Courier!.Read(id);
+            if (courier is null)
+            {
+                Console.WriteLine("Courier not found.");
+                return;
+            }
+
+            courier.FullName = AskOptionalString("Enter courier name", courier.FullName);
+            courier.PhoneNumber = AskOptionalString("Enter courier phone", courier.PhoneNumber);
+            courier.Email = AskOptionalString("Enter courier email", courier.Email);
+            courier.Password = AskOptionalString("Enter courier password", courier.Password);
+            courier.Active = AskOptionalBool("Is courier active? (y/n)", courier.Active);
+            courier.MaxDistance = AskOptionalNullableDouble("Enter max distance", courier.MaxDistance);
+            courier.TypeOfVehicle = AskOptionalEnum("Enter vehicle type", courier.TypeOfVehicle);
+            courier.StartToWork = AskOptionalDateTime("Enter start work time", courier.StartToWork);
+
+            s_dal!.Courier!.Update(courier);
             Console.WriteLine("Courier updated.");
         }
     }
@@ -307,11 +399,151 @@ internal class Program
         }
     }
 
+    private static double AskDouble(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            string? s = Console.ReadLine();
+            if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double v))
+                return v;
+            Console.WriteLine("Invalid input.");
+        }
+    }
+
+    private static string AskOptionalString(string prompt, string current)
+    {
+        Console.Write($"{prompt} (leave empty to keep \"{current}\"): ");
+        string? input = Console.ReadLine();
+        return string.IsNullOrWhiteSpace(input) ? current : input.Trim();
+    }
+
+    private static int AskOptionalInt(string prompt, int current, int min, int max)
+    {
+        while (true)
+        {
+            Console.Write($"{prompt} (leave empty to keep {current}): ");
+            string? input = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(input))
+                return current;
+            if (int.TryParse(input, out int value) && value >= min && value <= max)
+                return value;
+            Console.WriteLine("Invalid input.");
+        }
+    }
+
+    private static double AskOptionalDouble(string prompt, double current)
+    {
+        while (true)
+        {
+            Console.Write($"{prompt} (leave empty to keep {current.ToString(CultureInfo.InvariantCulture)}): ");
+            string? input = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(input))
+                return current;
+            if (double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+                return value;
+            Console.WriteLine("Invalid input.");
+        }
+    }
+
+    private static double? AskOptionalNullableDouble(string prompt, double? current)
+    {
+        while (true)
+        {
+            string display = current?.ToString(CultureInfo.InvariantCulture) ?? "empty";
+            Console.Write($"{prompt} (leave empty to keep {display}, type 'null' to clear): ");
+            string? input = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(input))
+                return current;
+            if (string.Equals(input.Trim(), "null", StringComparison.OrdinalIgnoreCase))
+                return null;
+            if (double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+                return value;
+            Console.WriteLine("Invalid input.");
+        }
+    }
+
+    private static DateTime AskOptionalDateTime(string prompt, DateTime current)
+    {
+        while (true)
+        {
+            Console.Write($"{prompt} (leave empty to keep {current.ToString(DateTimeFormat, CultureInfo.InvariantCulture)}): ");
+            string? input = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(input))
+                return current;
+            if (DateTime.TryParseExact(input, DateTimeFormat, CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out DateTime value))
+                return value;
+            Console.WriteLine($"Invalid date/time format. Use {DateTimeFormat}.");
+        }
+    }
+
+    private static DateTime? AskOptionalNullableDateTime(string prompt, DateTime? current)
+    {
+        while (true)
+        {
+            string display = current.HasValue
+                ? current.Value.ToString(DateTimeFormat, CultureInfo.InvariantCulture)
+                : "empty";
+            Console.Write($"{prompt} (leave empty to keep {display}, type 'null' to clear): ");
+            string? input = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(input))
+                return current;
+            if (string.Equals(input.Trim(), "null", StringComparison.OrdinalIgnoreCase))
+                return null;
+            if (DateTime.TryParseExact(input, DateTimeFormat, CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out DateTime value))
+                return value;
+            Console.WriteLine($"Invalid date/time format. Use {DateTimeFormat}.");
+        }
+    }
+
+    private static bool AskOptionalBool(string prompt, bool current)
+    {
+        while (true)
+        {
+            Console.Write($"{prompt} (leave empty to keep {(current ? "yes" : "no")}, enter y/n): ");
+            string? input = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(input))
+                return current;
+
+            string normalized = input.Trim().ToLowerInvariant();
+            if (normalized is "y" or "yes" or "true")
+                return true;
+            if (normalized is "n" or "no" or "false")
+                return false;
+
+            Console.WriteLine("Invalid input.");
+        }
+    }
+
+    private static TEnum AskOptionalEnum<TEnum>(string prompt, TEnum current)
+        where TEnum : struct, Enum
+    {
+        string options = string.Join(", ", Enum.GetNames(typeof(TEnum)));
+        while (true)
+        {
+            Console.Write($"{prompt} ({options}, leave empty to keep {current}): ");
+            string? input = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(input))
+                return current;
+            if (Enum.TryParse<TEnum>(input, true, out var value))
+                return value;
+            Console.WriteLine("Invalid input.");
+        }
+    }
+
+    private static string AskString(string prompt)
+    {
+        Console.Write(prompt);
+        return Console.ReadLine() ?? string.Empty;
+    }
+
     private static DateTime AskDateTime(string prompt)
     {
         Console.Write(prompt);
         string? s = Console.ReadLine();
-        if (DateTime.TryParseExact(s, "dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture,
+        if (DateTime.TryParseExact(s, DateTimeFormat, CultureInfo.InvariantCulture,
                 DateTimeStyles.None, out DateTime dt))
             return dt;
         throw new FormatException("Invalid date/time format.");
