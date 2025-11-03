@@ -1,11 +1,11 @@
-﻿using Dal;
+﻿namespace DalTest;
+using Dal;
 using DalApi;
 using DalList;
 using System;
 using System.Globalization;
+using System.Linq;
 
-namespace DalTest;
-using DalList;
 
 internal class Program
 {
@@ -38,7 +38,7 @@ internal class Program
         Count = 7
     }
 
-    private static void Main()
+    private static void Main(string[] args)
     {
         while (true)
         {
