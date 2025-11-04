@@ -26,7 +26,7 @@ internal class DeliveryImplementation : IDelivery
     /// <param name="id">The identifier of the entity to retrieve.</param>
     /// <returns>The entity if found; otherwise, null.</returns>
     public Delivery? Read(int id) =>
-        DataSource.Deliveries.Find(d => d.Id == id);
+        DataSource.Deliveries.FirstOrDefault(item => item.Id == id);
 
     /// <summary>
     /// Retrieves all entities from the data source.

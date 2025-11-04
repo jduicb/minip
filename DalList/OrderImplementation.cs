@@ -27,7 +27,7 @@ internal class OrderImplementation : IOrder
     /// <param name="id">The identifier of the entity to retrieve.</param>
     /// <returns>The entity if found; otherwise, null.</returns>
     public Order? Read(int id) =>
-        DataSource.Orders.FirstOrDefault(o => o.Id == id);
+        DataSource.Orders.FirstOrDefault(item => item.Id == id);
 
     /// <summary>
     /// Retrieves all entities from the data source.
