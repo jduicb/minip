@@ -143,4 +143,13 @@ internal class CourierImplementation : ICourier
             DataSource.Couriers.Clear();
         }
     }
+
+    public Courier? Read(Func<Courier, bool> filter)
+    {
+        lock (DataSource.SyncRoot)
+        {
+            var entity = DataSource.Couriers.FirstOrDefault(o => filter(o));
+            return entity is null ? null : Clone(entity);
+        }
+    }
 }

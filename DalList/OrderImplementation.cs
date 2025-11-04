@@ -22,6 +22,8 @@ internal class OrderImplementation : IOrder
         CustomerPhone = source.CustomerPhone,
     };
 
+
+
     /// <summary>
     /// Creates a new entity in the data source.
     /// </summary>
@@ -143,6 +145,15 @@ internal class OrderImplementation : IOrder
         lock (DataSource.SyncRoot)
         {
             DataSource.Orders.Clear();
+        }
+    }
+
+    public Order? Read(Func<Order, bool> filter)
+    {
+        lock (DataSource.SyncRoot)
+        {
+            var entity = DataSource.Orders.FirstOrDefault(o => filter(o));
+            return entity is null ? null : Clone(entity);
         }
     }
 }

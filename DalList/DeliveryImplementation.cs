@@ -163,4 +163,13 @@ internal class DeliveryImplementation : IDelivery
             DataSource.Deliveries.Clear();
         }
     }
+
+    public Delivery? Read(Func<Delivery, bool> filter)
+    {
+        lock (DataSource.SyncRoot)
+        {
+            var entity = DataSource.Deliveries.FirstOrDefault(o => filter(o));
+            return entity is null ? null : Clone(entity);
+        }
+    }
 }

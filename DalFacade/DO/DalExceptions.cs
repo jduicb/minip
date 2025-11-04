@@ -1,4 +1,4 @@
-namespace DalApi;
+namespace DO;
 
 using System;
 using System.Runtime.Serialization;

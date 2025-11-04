@@ -1,5 +1,6 @@
 ﻿namespace DalApi;
 
+using DO;
 using System;
 using System.Collections.Generic;
 
@@ -21,6 +22,9 @@ public interface ICrud<T>
     /// <param name="id">The identifier of the entity to retrieve.</param>
     /// <returns>The entity if found; otherwise, null.</returns>
     T? Read(int id);
+
+
+    T? Read(Func<T, bool> filter);
 
     /// <summary>
     /// Retrieves all entities from the data source.
