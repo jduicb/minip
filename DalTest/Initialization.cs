@@ -1,7 +1,6 @@
-﻿namespace DalTest;
+namespace DalTest;
 
 using System;
-using Dal;
 using DalApi;
 using DO;
 
@@ -9,17 +8,13 @@ public static class Initialization
 {
     private static IDal? s_dal;
 
-    
-
     public static void Do(IDal dal)
     {
-
         s_dal = dal ?? throw new NullReferenceException("DAL object can not be null!");
 
         Console.WriteLine("Reset Configuration values and List values...");
 
         s_dal.ResetDB();
-
 
         CreateCouriers();
         CreateOrders();
@@ -28,19 +23,21 @@ public static class Initialization
 
     private static void CreateCouriers()
     {
+        DateTime baseTime = s_dal!.Config.Clock;
+
         for (int i = 1; i <= 5; i++)
         {
             var c = new Courier
             {
-                Id = i,                                  // לשליחים אפשר ידני
+                Id = i,                                  // manual identifiers are allowed for couriers
                 FullName = $"Courier {i}",
                 PhoneNumber = $"050-0000{i:D3}",
                 Email = $"courier{i}@mail.com",
                 Password = $"pw{i}",
                 Active = true,
-                MaxDistance = 30,                        // לא null
-                TypeOfVehicle = VehicleType.Car,         // לא null
-                StartToWork = DateTime.Now.AddDays(-i)   // לא null
+                MaxDistance = 30,
+                TypeOfVehicle = VehicleType.Car,
+                StartToWork = baseTime.AddDays(-i)
             };
 
             s_dal!.Courier.Create(c);
@@ -53,8 +50,8 @@ public static class Initialization
         {
             var o = new Order
             {
-                // Id לא צריך – ה-DAL יקצה
-                TypeOfOrder = DeliveryType.Regular,         // השם הנכון של המאפיין
+                // the DAL assigns identifiers automatically
+                TypeOfOrder = DeliveryType.Regular,
                 OrderDescription = $"Order {i}",
                 OrderAddress = $"Street {i}",
                 Latitude = 31.0,
@@ -69,15 +66,17 @@ public static class Initialization
 
     private static void CreateDeliveries()
     {
+        DateTime baseTime = s_dal!.Config.Clock;
+
         for (int i = 1; i <= 5; i++)
         {
             var d = new Delivery
             {
-                // Id לא צריך – ה-DAL יקצה
-                OrderId = i,                             // כי יצרנו 5 הזמנות
-                CourierId = i,                           // כי יצרנו 5 שליחים
+                // the DAL assigns identifiers automatically
+                OrderId = i,
+                CourierId = i,
                 TypeOfDelivery = DeliveryType.Regular,
-                TimeStartOfDelivery = DateTime.Now,
+                TimeStartOfDelivery = baseTime.AddHours(i),
                 Distance = 10,
                 StatusOfTheEndDelivery = DeliveryStatus.Created,
                 TimeEndOfDelivery = null

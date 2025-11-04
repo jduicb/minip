@@ -1,7 +1,8 @@
-﻿namespace Dal;
+namespace Dal;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using DalApi;
 using DO;
 
@@ -10,14 +11,58 @@ using DO;
 /// </summary>
 internal class DeliveryImplementation : IDelivery
 {
+    private static Delivery Clone(Delivery source) => new()
+    {
+        Id = source.Id,
+        OrderId = source.OrderId,
+        CourierId = source.CourierId,
+        TypeOfDelivery = source.TypeOfDelivery,
+        TimeStartOfDelivery = source.TimeStartOfDelivery,
+        Distance = source.Distance,
+        StatusOfTheEndDelivery = source.StatusOfTheEndDelivery,
+        TimeEndOfDelivery = source.TimeEndOfDelivery,
+    };
+
     /// <summary>
     /// Creates a new entity in the data source.
     /// </summary>
     /// <param name="item">The delivery entity to create.</param>
-    public void Create(Delivery item)
+    /// <returns>The identifier assigned to the created entity.</returns>
+    public int Create(Delivery item)
     {
-        item.Id = Config.NextDeliveryId;
-        DataSource.Deliveries.Add(item);
+        if (item is null)
+            throw new DalInvalidArgumentException("Delivery instance cannot be null.");
+
+        if (item.Id != 0)
+            throw new DalInvalidArgumentException("Delivery identifier must be left unset.");
+
+        if (item.OrderId <= 0)
+            throw new DalInvalidArgumentException("Order identifier must be positive.");
+
+        if (item.CourierId <= 0)
+            throw new DalInvalidArgumentException("Courier identifier must be positive.");
+
+        if (item.Distance < 0)
+            throw new DalInvalidArgumentException("Delivery distance cannot be negative.");
+
+        if (item.TimeEndOfDelivery is DateTime end && end < item.TimeStartOfDelivery)
+            throw new DalInvalidArgumentException("Delivery end time cannot precede the start time.");
+
+        lock (DataSource.SyncRoot)
+        {
+            if (!DataSource.Orders.Any(o => o.Id == item.OrderId))
+                throw new DalInvalidArgumentException($"Order {item.OrderId} does not exist.");
+
+            if (!DataSource.Couriers.Any(c => c.Id == item.CourierId))
+                throw new DalInvalidArgumentException($"Courier {item.CourierId} does not exist.");
+
+            int newId = Config.NextDeliveryId;
+            var entityToAdd = Clone(item);
+            entityToAdd.Id = newId;
+
+            DataSource.Deliveries.Add(entityToAdd);
+            return newId;
+        }
     }
 
     /// <summary>
@@ -25,50 +70,13 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="id">The identifier of the entity to retrieve.</param>
     /// <returns>The entity if found; otherwise, null.</returns>
-    public Delivery? Read(int id) =>
-        DataSource.Deliveries.FirstOrDefault(item => item.Id == id);
-
-    /// <summary>
-    /// Retrieves all entities from the data source.
-    /// </summary>
-    /// <returns>An enumerable sequence of entities.</returns>
-    public List<Delivery> ReadAll() =>
-        new List<Delivery>(DataSource.Deliveries);
-
-    /// <summary>
-    /// Updates an existing entity in the data source.
-    /// </summary>
-    /// <param name="item">The delivery entity to update.</param>
-    /// <exception cref="Exception">Thrown when the delivery does not exist.</exception>
-    public void Update(Delivery item)
+    public Delivery? Read(int id)
     {
-        int idx = DataSource.Deliveries.FindIndex(d => d.Id == item.Id);
-        if (idx < 0)
-            throw new Exception($"Delivery with ID={item.Id} not found");
-        DataSource.Deliveries[idx] = item;
-    }
-
-    /// <summary>
-    /// Deletes an entity from the data source by identifier.
-    /// </summary>
-    /// <param name="id">The identifier of the entity to delete.</param>
-    /// <exception cref="Exception">Thrown when the delivery does not exist.</exception>
-    public void Delete(int id)
-    {
-        int removed = DataSource.Deliveries.RemoveAll(d => d.Id == id);
-        if (removed == 0)
-            throw new Exception($"Delivery with ID={id} not found");
-    }
-
-    /// <summary>
-    /// Deletes all entities from the data source.
-    /// </summary>
-    public void DeleteAll() =>
-        DataSource.Deliveries.Clear();
-
-    int ICrud<Delivery>.Create(Delivery item)
-    {
-        throw new NotImplementedException();
+        lock (DataSource.SyncRoot)
+        {
+            var entity = DataSource.Deliveries.FirstOrDefault(d => d.Id == id);
+            return entity is null ? null : Clone(entity);
+        }
     }
 
     /// <summary>
@@ -78,6 +86,81 @@ internal class DeliveryImplementation : IDelivery
     /// <returns>An enumerable sequence of entities.</returns>
     public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? predicate = null)
     {
-        throw new NotImplementedException();
+        lock (DataSource.SyncRoot)
+        {
+            IEnumerable<Delivery> query = DataSource.Deliveries;
+            if (predicate is not null)
+            {
+                query = query.Where(predicate);
+            }
+
+            return query.Select(Clone).ToList();
+        }
+    }
+
+    /// <summary>
+    /// Updates an existing entity in the data source.
+    /// </summary>
+    /// <param name="item">The delivery entity to update.</param>
+    /// <exception cref="DalDoesNotExistException">Thrown when the delivery does not exist.</exception>
+    public void Update(Delivery item)
+    {
+        if (item is null)
+            throw new DalInvalidArgumentException("Delivery instance cannot be null.");
+
+        if (item.TimeEndOfDelivery is DateTime end && end < item.TimeStartOfDelivery)
+            throw new DalInvalidArgumentException("Delivery end time cannot precede the start time.");
+
+        lock (DataSource.SyncRoot)
+        {
+            int idx = DataSource.Deliveries.FindIndex(d => d.Id == item.Id);
+            if (idx < 0)
+                throw new DalDoesNotExistException(item.Id, typeof(Delivery));
+
+            if (item.OrderId <= 0)
+                throw new DalInvalidArgumentException("Order identifier must be positive.");
+
+            if (item.CourierId <= 0)
+                throw new DalInvalidArgumentException("Courier identifier must be positive.");
+
+            if (item.Distance < 0)
+                throw new DalInvalidArgumentException("Delivery distance cannot be negative.");
+
+            if (!DataSource.Orders.Any(o => o.Id == item.OrderId))
+                throw new DalInvalidArgumentException($"Order {item.OrderId} does not exist.");
+
+            if (!DataSource.Couriers.Any(c => c.Id == item.CourierId))
+                throw new DalInvalidArgumentException($"Courier {item.CourierId} does not exist.");
+
+            DataSource.Deliveries[idx] = Clone(item);
+        }
+    }
+
+    /// <summary>
+    /// Deletes an entity from the data source by identifier.
+    /// </summary>
+    /// <param name="id">The identifier of the entity to delete.</param>
+    /// <exception cref="DalDoesNotExistException">Thrown when the delivery does not exist.</exception>
+    public void Delete(int id)
+    {
+        lock (DataSource.SyncRoot)
+        {
+            int idx = DataSource.Deliveries.FindIndex(d => d.Id == id);
+            if (idx < 0)
+                throw new DalDoesNotExistException(id, typeof(Delivery));
+
+            DataSource.Deliveries.RemoveAt(idx);
+        }
+    }
+
+    /// <summary>
+    /// Deletes all entities from the data source.
+    /// </summary>
+    public void DeleteAll()
+    {
+        lock (DataSource.SyncRoot)
+        {
+            DataSource.Deliveries.Clear();
+        }
     }
 }
