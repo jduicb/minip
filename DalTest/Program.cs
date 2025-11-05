@@ -411,11 +411,12 @@ internal class Program
         }
     }
 
-    private static string AskOptionalString(string prompt, string current)
+    private static string AskOptionalString(string prompt, string? current)
     {
-        Console.Write($"{prompt} (leave empty to keep \"{current}\"): ");
+        string displayValue = current ?? "empty";
+        Console.Write($"{prompt} (leave empty to keep \"{displayValue}\"): ");
         string? input = Console.ReadLine();
-        return string.IsNullOrWhiteSpace(input) ? current : input.Trim();
+        return string.IsNullOrWhiteSpace(input) ? (current ?? string.Empty) : input.Trim();
     }
 
     private static int AskOptionalInt(string prompt, int current, int min, int max)
