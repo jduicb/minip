@@ -5,7 +5,7 @@ using System;
 /// <summary>
 /// Represents a courier responsible for fulfilling deliveries.
 /// </summary>
-public class Courier
+public record Courier
 {
     public int Id { get; set; }
     public string FullName { get; set; }

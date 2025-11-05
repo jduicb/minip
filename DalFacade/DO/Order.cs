@@ -4,7 +4,7 @@
 /// <summary>
 /// Represents a customer order requesting a delivery service.
 /// </summary>
-public class Order
+public record Order
 {
     public int Id { get; set; }
     public DeliveryType TypeOfOrder { get; set; }
