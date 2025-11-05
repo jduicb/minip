@@ -22,8 +22,6 @@ internal class OrderImplementation : IOrder
         CustomerPhone = source.CustomerPhone,
     };
 
-
-
     /// <summary>
     /// Creates a new entity in the data source.
     /// </summary>
@@ -49,15 +47,12 @@ internal class OrderImplementation : IOrder
         if (string.IsNullOrWhiteSpace(item.CustomerPhone))
             throw new DalInvalidArgumentException("Order must include a customer phone.");
 
-        lock (DataSource.SyncRoot)
-        {
-            int newId = Config.NextOrderId; // ensure we use the order sequence
-            var entityToAdd = Clone(item);
-            entityToAdd.Id = newId;
+        int newId = Config.NextOrderId;
+        var entityToAdd = Clone(item);
+        entityToAdd.Id = newId;
 
-            DataSource.Orders.Add(entityToAdd);
-            return newId;
-        }
+        DataSource.Orders.Add(entityToAdd);
+        return newId;
     }
 
     /// <summary>
@@ -67,11 +62,23 @@ internal class OrderImplementation : IOrder
     /// <returns>The entity if found; otherwise, null.</returns>
     public Order? Read(int id)
     {
-        lock (DataSource.SyncRoot)
-        {
-            var entity = DataSource.Orders.FirstOrDefault(o => o.Id == id);
-            return entity is null ? null : Clone(entity);
-        }
+        var entity = DataSource.Orders.FirstOrDefault(o => o.Id == id);
+        return entity is null ? null : Clone(entity);
+    }
+
+    /// <summary>
+    /// Retrieves the first entity matching the provided filter.
+    /// </summary>
+    /// <param name="filter">The predicate to filter entities.</param>
+    /// <returns>The first matching entity if found; otherwise, null.</returns>
+    /// <exception cref="DalInvalidArgumentException">Thrown when filter is null.</exception>
+    public Order? Read(Func<Order, bool> filter)
+    {
+        if (filter is null)
+            throw new DalInvalidArgumentException("Filter cannot be null.");
+
+        var entity = DataSource.Orders.FirstOrDefault(filter);
+        return entity is null ? null : Clone(entity);
     }
 
     /// <summary>
@@ -81,16 +88,13 @@ internal class OrderImplementation : IOrder
     /// <returns>An enumerable sequence of entities.</returns>
     public IEnumerable<Order> ReadAll(Func<Order, bool>? predicate = null)
     {
-        lock (DataSource.SyncRoot)
+        IEnumerable<Order> query = DataSource.Orders;
+        if (predicate is not null)
         {
-            IEnumerable<Order> query = DataSource.Orders;
-            if (predicate is not null)
-            {
-                query = query.Where(predicate);
-            }
-
-            return query.Select(Clone).ToList();
+            query = query.Where(predicate);
         }
+
+        return query.Select(Clone).ToList();
     }
 
     /// <summary>
@@ -100,26 +104,26 @@ internal class OrderImplementation : IOrder
     /// <exception cref="DalDoesNotExistException">Thrown when the order does not exist.</exception>
     public void Update(Order item)
     {
-        if (item is null) throw new DalInvalidArgumentException("Order instance cannot be null.");
-        lock (DataSource.SyncRoot)
-        {
-            int idx = DataSource.Orders.FindIndex(o => o.Id == item.Id);
-            if (idx < 0) throw new DalDoesNotExistException(item.Id, typeof(Order));
+        if (item is null)
+            throw new DalInvalidArgumentException("Order instance cannot be null.");
 
-            if (string.IsNullOrWhiteSpace(item.OrderDescription))
-                throw new DalInvalidArgumentException("Order must include a description.");
+        int idx = DataSource.Orders.FindIndex(o => o.Id == item.Id);
+        if (idx < 0)
+            throw new DalDoesNotExistException(item.Id, typeof(Order));
 
-            if (string.IsNullOrWhiteSpace(item.OrderAddress))
-                throw new DalInvalidArgumentException("Order must include an address.");
+        if (string.IsNullOrWhiteSpace(item.OrderDescription))
+            throw new DalInvalidArgumentException("Order must include a description.");
 
-            if (string.IsNullOrWhiteSpace(item.CustomerName))
-                throw new DalInvalidArgumentException("Order must include a customer name.");
+        if (string.IsNullOrWhiteSpace(item.OrderAddress))
+            throw new DalInvalidArgumentException("Order must include an address.");
 
-            if (string.IsNullOrWhiteSpace(item.CustomerPhone))
-                throw new DalInvalidArgumentException("Order must include a customer phone.");
+        if (string.IsNullOrWhiteSpace(item.CustomerName))
+            throw new DalInvalidArgumentException("Order must include a customer name.");
 
-            DataSource.Orders[idx] = Clone(item);
-        }
+        if (string.IsNullOrWhiteSpace(item.CustomerPhone))
+            throw new DalInvalidArgumentException("Order must include a customer phone.");
+
+        DataSource.Orders[idx] = Clone(item);
     }
 
     /// <summary>
@@ -129,12 +133,11 @@ internal class OrderImplementation : IOrder
     /// <exception cref="DalDoesNotExistException">Thrown when the order does not exist.</exception>
     public void Delete(int id)
     {
-        lock (DataSource.SyncRoot)
-        {
-            int idx = DataSource.Orders.FindIndex(o => o.Id == id);
-            if (idx < 0) throw new DalDoesNotExistException(id, typeof(Order));
-            DataSource.Orders.RemoveAt(idx);
-        }
+        int idx = DataSource.Orders.FindIndex(o => o.Id == id);
+        if (idx < 0)
+            throw new DalDoesNotExistException(id, typeof(Order));
+
+        DataSource.Orders.RemoveAt(idx);
     }
 
     /// <summary>
@@ -142,18 +145,6 @@ internal class OrderImplementation : IOrder
     /// </summary>
     public void DeleteAll()
     {
-        lock (DataSource.SyncRoot)
-        {
-            DataSource.Orders.Clear();
-        }
-    }
-
-    public Order? Read(Func<Order, bool> filter)
-    {
-        lock (DataSource.SyncRoot)
-        {
-            var entity = DataSource.Orders.FirstOrDefault(o => filter(o));
-            return entity is null ? null : Clone(entity);
-        }
+        DataSource.Orders.Clear();
     }
 }

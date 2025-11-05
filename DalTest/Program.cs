@@ -221,14 +221,12 @@ internal class Program
         }
         else
         {
-            int id = AskInt("Enter courier ID: ", 1, int.MaxValue);
             string name = AskString("Enter courier name: ");
             string phone = AskString("Enter courier phone: ");
             string email = AskString("Enter courier email: ");
 
             var c = new DO.Courier
             {
-                Id = id,
                 FullName = name,
                 PhoneNumber = phone,
                 Email = email,
@@ -239,8 +237,8 @@ internal class Program
                 StartToWork = s_dal!.Config.Clock
             };
 
-            s_dal!.Courier!.Create(c);
-            Console.WriteLine("Courier created.");
+            int id = s_dal!.Courier!.Create(c);
+            Console.WriteLine($"Courier created with ID {id}.");
         }
     }
 
