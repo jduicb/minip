@@ -48,21 +48,18 @@ internal class DeliveryImplementation : IDelivery
         if (item.TimeEndOfDelivery is DateTime end && end < item.TimeStartOfDelivery)
             throw new DalInvalidArgumentException("Delivery end time cannot precede the start time.");
 
-        lock (DataSource.SyncRoot)
-        {
-            if (!DataSource.Orders.Any(o => o.Id == item.OrderId))
-                throw new DalInvalidArgumentException($"Order {item.OrderId} does not exist.");
+        if (!DataSource.Orders.Any(o => o.Id == item.OrderId))
+            throw new DalInvalidArgumentException($"Order {item.OrderId} does not exist.");
 
-            if (!DataSource.Couriers.Any(c => c.Id == item.CourierId))
-                throw new DalInvalidArgumentException($"Courier {item.CourierId} does not exist.");
+        if (!DataSource.Couriers.Any(c => c.Id == item.CourierId))
+            throw new DalInvalidArgumentException($"Courier {item.CourierId} does not exist.");
 
-            int newId = Config.NextDeliveryId;
-            var entityToAdd = Clone(item);
-            entityToAdd.Id = newId;
+        int newId = Config.NextDeliveryId;
+        var entityToAdd = Clone(item);
+        entityToAdd.Id = newId;
 
-            DataSource.Deliveries.Add(entityToAdd);
-            return newId;
-        }
+        DataSource.Deliveries.Add(entityToAdd);
+        return newId;
     }
 
     /// <summary>
@@ -72,11 +69,23 @@ internal class DeliveryImplementation : IDelivery
     /// <returns>The entity if found; otherwise, null.</returns>
     public Delivery? Read(int id)
     {
-        lock (DataSource.SyncRoot)
-        {
-            var entity = DataSource.Deliveries.FirstOrDefault(d => d.Id == id);
-            return entity is null ? null : Clone(entity);
-        }
+        var entity = DataSource.Deliveries.FirstOrDefault(d => d.Id == id);
+        return entity is null ? null : Clone(entity);
+    }
+
+    /// <summary>
+    /// Retrieves the first entity matching the provided filter.
+    /// </summary>
+    /// <param name="filter">The predicate to filter entities.</param>
+    /// <returns>The first matching entity if found; otherwise, null.</returns>
+    /// <exception cref="DalInvalidArgumentException">Thrown when filter is null.</exception>
+    public Delivery? Read(Func<Delivery, bool> filter)
+    {
+        if (filter is null)
+            throw new DalInvalidArgumentException("Filter cannot be null.");
+
+        var entity = DataSource.Deliveries.FirstOrDefault(filter);
+        return entity is null ? null : Clone(entity);
     }
 
     /// <summary>
@@ -86,16 +95,13 @@ internal class DeliveryImplementation : IDelivery
     /// <returns>An enumerable sequence of entities.</returns>
     public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? predicate = null)
     {
-        lock (DataSource.SyncRoot)
+        IEnumerable<Delivery> query = DataSource.Deliveries;
+        if (predicate is not null)
         {
-            IEnumerable<Delivery> query = DataSource.Deliveries;
-            if (predicate is not null)
-            {
-                query = query.Where(predicate);
-            }
-
-            return query.Select(Clone).ToList();
+            query = query.Where(predicate);
         }
+
+        return query.Select(Clone).ToList();
     }
 
     /// <summary>
@@ -111,29 +117,26 @@ internal class DeliveryImplementation : IDelivery
         if (item.TimeEndOfDelivery is DateTime end && end < item.TimeStartOfDelivery)
             throw new DalInvalidArgumentException("Delivery end time cannot precede the start time.");
 
-        lock (DataSource.SyncRoot)
-        {
-            int idx = DataSource.Deliveries.FindIndex(d => d.Id == item.Id);
-            if (idx < 0)
-                throw new DalDoesNotExistException(item.Id, typeof(Delivery));
+        int idx = DataSource.Deliveries.FindIndex(d => d.Id == item.Id);
+        if (idx < 0)
+            throw new DalDoesNotExistException(item.Id, typeof(Delivery));
 
-            if (item.OrderId <= 0)
-                throw new DalInvalidArgumentException("Order identifier must be positive.");
+        if (item.OrderId <= 0)
+            throw new DalInvalidArgumentException("Order identifier must be positive.");
 
-            if (item.CourierId <= 0)
-                throw new DalInvalidArgumentException("Courier identifier must be positive.");
+        if (item.CourierId <= 0)
+            throw new DalInvalidArgumentException("Courier identifier must be positive.");
 
-            if (item.Distance < 0)
-                throw new DalInvalidArgumentException("Delivery distance cannot be negative.");
+        if (item.Distance < 0)
+            throw new DalInvalidArgumentException("Delivery distance cannot be negative.");
 
-            if (!DataSource.Orders.Any(o => o.Id == item.OrderId))
-                throw new DalInvalidArgumentException($"Order {item.OrderId} does not exist.");
+        if (!DataSource.Orders.Any(o => o.Id == item.OrderId))
+            throw new DalInvalidArgumentException($"Order {item.OrderId} does not exist.");
 
-            if (!DataSource.Couriers.Any(c => c.Id == item.CourierId))
-                throw new DalInvalidArgumentException($"Courier {item.CourierId} does not exist.");
+        if (!DataSource.Couriers.Any(c => c.Id == item.CourierId))
+            throw new DalInvalidArgumentException($"Courier {item.CourierId} does not exist.");
 
-            DataSource.Deliveries[idx] = Clone(item);
-        }
+        DataSource.Deliveries[idx] = Clone(item);
     }
 
     /// <summary>
@@ -143,14 +146,11 @@ internal class DeliveryImplementation : IDelivery
     /// <exception cref="DalDoesNotExistException">Thrown when the delivery does not exist.</exception>
     public void Delete(int id)
     {
-        lock (DataSource.SyncRoot)
-        {
-            int idx = DataSource.Deliveries.FindIndex(d => d.Id == id);
-            if (idx < 0)
-                throw new DalDoesNotExistException(id, typeof(Delivery));
+        int idx = DataSource.Deliveries.FindIndex(d => d.Id == id);
+        if (idx < 0)
+            throw new DalDoesNotExistException(id, typeof(Delivery));
 
-            DataSource.Deliveries.RemoveAt(idx);
-        }
+        DataSource.Deliveries.RemoveAt(idx);
     }
 
     /// <summary>
@@ -158,18 +158,6 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     public void DeleteAll()
     {
-        lock (DataSource.SyncRoot)
-        {
-            DataSource.Deliveries.Clear();
-        }
-    }
-
-    public Delivery? Read(Func<Delivery, bool> filter)
-    {
-        lock (DataSource.SyncRoot)
-        {
-            var entity = DataSource.Deliveries.FirstOrDefault(o => filter(o));
-            return entity is null ? null : Clone(entity);
-        }
+        DataSource.Deliveries.Clear();
     }
 }

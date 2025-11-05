@@ -22,14 +22,17 @@ internal static class Config
 {
     internal const int startOrderId = 1;
     internal const int startDeliveryId = 1;
+    internal const int startCourierId = 1;
 
     private static int nextOrderId = startOrderId;
     private static int nextDeliveryId = startDeliveryId;
+    private static int nextCourierId = startCourierId;
 
     public static int MaxRange { get; internal set; }
 
     internal static int NextOrderId => nextOrderId++;
     internal static int NextDeliveryId => nextDeliveryId++;
+    internal static int NextCourierId => nextCourierId++;
 
     internal static DateTime Clock { get; set; } = DateTime.Now;
 
@@ -57,6 +60,7 @@ internal static class Config
     {
         nextOrderId = startOrderId;
         nextDeliveryId = startDeliveryId;
+        nextCourierId = startCourierId;
         Clock = DateTime.Now;
         ManagerId = 0;
         ManagerPassword = string.Empty;

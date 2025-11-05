@@ -34,8 +34,8 @@ internal class CourierImplementation : ICourier
         if (item is null)
             throw new DalInvalidArgumentException("Courier instance cannot be null.");
 
-        if (item.Id <= 0)
-            throw new DalInvalidArgumentException("Courier identifier must be positive.");
+        if (item.Id != 0)
+            throw new DalInvalidArgumentException("Courier identifier must be left unset.");
 
         if (string.IsNullOrWhiteSpace(item.FullName))
             throw new DalInvalidArgumentException("Courier must have a full name.");
@@ -58,23 +58,11 @@ internal class CourierImplementation : ICourier
     /// <returns>The entity if found; otherwise, null.</returns>
     public Courier? Read(int id)
     {
-        var entity = DataSource.Couriers.FirstOrDefault(c => c.Id == id);
-        return entity is null ? null : Clone(entity);
-    }
-
-    /// <summary>
-    /// Retrieves the first entity matching the provided filter.
-    /// </summary>
-    /// <param name="filter">The predicate to filter entities.</param>
-    /// <returns>The first matching entity if found; otherwise, null.</returns>
-    /// <exception cref="DalInvalidArgumentException">Thrown when filter is null.</exception>
-    public Courier? Read(Func<Courier, bool> filter)
-    {
-        if (filter is null)
-            throw new DalInvalidArgumentException("Filter cannot be null.");
-
-        var entity = DataSource.Couriers.FirstOrDefault(filter);
-        return entity is null ? null : Clone(entity);
+        lock (DataSource.SyncRoot)
+        {
+            var entity = DataSource.Couriers.FirstOrDefault(c => c.Id == id);
+            return entity is null ? null : Clone(entity);
+        }
     }
 
     /// <summary>
@@ -84,13 +72,16 @@ internal class CourierImplementation : ICourier
     /// <returns>An enumerable sequence of entities.</returns>
     public IEnumerable<Courier> ReadAll(Func<Courier, bool>? predicate = null)
     {
-        IEnumerable<Courier> query = DataSource.Couriers;
-        if (predicate is not null)
+        lock (DataSource.SyncRoot)
         {
-            query = query.Where(predicate);
-        }
+            IEnumerable<Courier> query = DataSource.Couriers;
+            if (predicate is not null)
+            {
+                query = query.Where(predicate);
+            }
 
-        return query.Select(Clone).ToList();
+            return query.Select(Clone).ToList();
+        }
     }
 
     /// <summary>
@@ -103,20 +94,23 @@ internal class CourierImplementation : ICourier
         if (item is null)
             throw new DalInvalidArgumentException("Courier instance cannot be null.");
 
-        int idx = DataSource.Couriers.FindIndex(c => c.Id == item.Id);
-        if (idx < 0)
-            throw new DalDoesNotExistException(item.Id, typeof(Courier));
+        lock (DataSource.SyncRoot)
+        {
+            int idx = DataSource.Couriers.FindIndex(c => c.Id == item.Id);
+            if (idx < 0)
+                throw new DalDoesNotExistException(item.Id, typeof(Courier));
 
-        if (item.Id <= 0)
-            throw new DalInvalidArgumentException("Courier identifier must be positive.");
+            if (item.Id <= 0)
+                throw new DalInvalidArgumentException("Courier identifier must be positive.");
 
-        if (string.IsNullOrWhiteSpace(item.FullName))
-            throw new DalInvalidArgumentException("Courier must have a full name.");
+            if (string.IsNullOrWhiteSpace(item.FullName))
+                throw new DalInvalidArgumentException("Courier must have a full name.");
 
-        if (string.IsNullOrWhiteSpace(item.PhoneNumber))
-            throw new DalInvalidArgumentException("Courier must have a phone number.");
+            if (string.IsNullOrWhiteSpace(item.PhoneNumber))
+                throw new DalInvalidArgumentException("Courier must have a phone number.");
 
-        DataSource.Couriers[idx] = Clone(item);
+            DataSource.Couriers[idx] = Clone(item);
+        }
     }
 
     /// <summary>
@@ -126,11 +120,14 @@ internal class CourierImplementation : ICourier
     /// <exception cref="DalDoesNotExistException">Thrown when the courier does not exist.</exception>
     public void Delete(int id)
     {
-        int idx = DataSource.Couriers.FindIndex(c => c.Id == id);
-        if (idx < 0)
-            throw new DalDoesNotExistException(id, typeof(Courier));
+        lock (DataSource.SyncRoot)
+        {
+            int idx = DataSource.Couriers.FindIndex(c => c.Id == id);
+            if (idx < 0)
+                throw new DalDoesNotExistException(id, typeof(Courier));
 
-        DataSource.Couriers.RemoveAt(idx);
+            DataSource.Couriers.RemoveAt(idx);
+        }
     }
 
     /// <summary>
@@ -138,6 +135,18 @@ internal class CourierImplementation : ICourier
     /// </summary>
     public void DeleteAll()
     {
-        DataSource.Couriers.Clear();
+        lock (DataSource.SyncRoot)
+        {
+            DataSource.Couriers.Clear();
+        }
+    }
+
+    public Courier? Read(Func<Courier, bool> filter)
+    {
+        lock (DataSource.SyncRoot)
+        {
+            var entity = DataSource.Couriers.FirstOrDefault(o => filter(o));
+            return entity is null ? null : Clone(entity);
+        }
     }
 }
