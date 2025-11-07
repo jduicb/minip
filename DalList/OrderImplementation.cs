@@ -29,24 +29,6 @@ internal class OrderImplementation : IOrder
     /// <returns>The identifier assigned to the created entity.</returns>
     public int Create(Order item)
     {
-        if (item is null)
-            throw new DalInvalidArgumentException("Order instance cannot be null.");
-
-        if (item.Id != 0)
-            throw new DalInvalidArgumentException("Order identifier must be left unset.");
-
-        if (string.IsNullOrWhiteSpace(item.OrderDescription))
-            throw new DalInvalidArgumentException("Order must include a description.");
-
-        if (string.IsNullOrWhiteSpace(item.OrderAddress))
-            throw new DalInvalidArgumentException("Order must include an address.");
-
-        if (string.IsNullOrWhiteSpace(item.CustomerName))
-            throw new DalInvalidArgumentException("Order must include a customer name.");
-
-        if (string.IsNullOrWhiteSpace(item.CustomerPhone))
-            throw new DalInvalidArgumentException("Order must include a customer phone.");
-
         int newId = Config.NextOrderId;
         var entityToAdd = Clone(item);
         entityToAdd.Id = newId;
@@ -71,12 +53,8 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="filter">The predicate to filter entities.</param>
     /// <returns>The first matching entity if found; otherwise, null.</returns>
-    /// <exception cref="DalInvalidArgumentException">Thrown when filter is null.</exception>
     public Order? Read(Func<Order, bool> filter)
     {
-        if (filter is null)
-            throw new DalInvalidArgumentException("Filter cannot be null.");
-
         var entity = DataSource.Orders.FirstOrDefault(filter);
         return entity is null ? null : Clone(entity);
     }
@@ -104,24 +82,9 @@ internal class OrderImplementation : IOrder
     /// <exception cref="DalDoesNotExistException">Thrown when the order does not exist.</exception>
     public void Update(Order item)
     {
-        if (item is null)
-            throw new DalInvalidArgumentException("Order instance cannot be null.");
-
         int idx = DataSource.Orders.FindIndex(o => o.Id == item.Id);
         if (idx < 0)
             throw new DalDoesNotExistException(item.Id, typeof(Order));
-
-        if (string.IsNullOrWhiteSpace(item.OrderDescription))
-            throw new DalInvalidArgumentException("Order must include a description.");
-
-        if (string.IsNullOrWhiteSpace(item.OrderAddress))
-            throw new DalInvalidArgumentException("Order must include an address.");
-
-        if (string.IsNullOrWhiteSpace(item.CustomerName))
-            throw new DalInvalidArgumentException("Order must include a customer name.");
-
-        if (string.IsNullOrWhiteSpace(item.CustomerPhone))
-            throw new DalInvalidArgumentException("Order must include a customer phone.");
 
         DataSource.Orders[idx] = Clone(item);
     }

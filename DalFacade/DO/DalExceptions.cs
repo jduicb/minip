@@ -84,9 +84,9 @@ public class DalDoesNotExistException : DalException
     public Type EntityType { get; }
 
     public DalDoesNotExistException(int id, Type entityType)
-        : base($"Entity of type {entityType.Name} with ID={id} was not found.")
+      : base($"Entity of type {entityType.Name} with ID={id} was not found.")
     {
-        EntityId = id;
+  EntityId = id;
         EntityType = entityType;
     }
 
@@ -95,10 +95,10 @@ public class DalDoesNotExistException : DalException
     {
         EntityId = 0;
         EntityType = typeof(object);
-    }
+  }
 
     public DalDoesNotExistException(string message, Exception innerException)
-        : base(message, innerException)
+   : base(message, innerException)
     {
         EntityId = 0;
         EntityType = typeof(object);
@@ -113,24 +113,24 @@ public class DalDoesNotExistException : DalException
 
     public override void GetObjectData(SerializationInfo info, StreamingContext context)
     {
-        base.GetObjectData(info, context);
+      base.GetObjectData(info, context);
         info.AddValue(nameof(EntityId), EntityId);
         info.AddValue(nameof(EntityType), EntityType);
     }
 }
 
 /// <summary>
-/// Represents errors that occur when invalid arguments are supplied to the DAL.
+/// Represents errors that occur when invalid arguments are supplied to the DAL (technical checks only, not business validation).
 /// </summary>
 [Serializable]
 public class DalInvalidArgumentException : DalException
 {
-    public DalInvalidArgumentException(string message)
+ public DalInvalidArgumentException(string message)
         : base(message)
     {
     }
 
-    public DalInvalidArgumentException()
+  public DalInvalidArgumentException()
     {
     }
 

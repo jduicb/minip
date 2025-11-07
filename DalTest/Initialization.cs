@@ -29,7 +29,7 @@ public static class Initialization
         {
             var c = new Courier
             {
-                Id = i,                                  // manual identifiers are allowed for couriers
+                // ID will be assigned automatically by DAL
                 FullName = $"Courier {i}",
                 PhoneNumber = $"050-0000{i:D3}",
                 Email = $"courier{i}@mail.com",
