@@ -3,7 +3,7 @@
 using System;
 
 /// <summary>
-/// Represents a courier responsible for fulfilling deliveries.
+/// Data transfer record representing a courier who fulfills deliveries.
 /// </summary>
 public record Courier
 {

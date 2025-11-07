@@ -2,7 +2,7 @@
 
 
 /// <summary>
-/// Represents a customer order requesting a delivery service.
+/// Data transfer record representing a customer delivery request.
 /// </summary>
 public record Order
 {

@@ -2,6 +2,8 @@
 using DO;
 
 /// <summary>
-/// Exposes CRUD operations specialized for courier entities.
+/// Defines DAL CRUD access for courier records without business validations.
 /// </summary>
-public interface ICourier : ICrud<Courier>{}
+public interface ICourier : ICrud<Courier>
+{
+}

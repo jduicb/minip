@@ -2,7 +2,7 @@
 
 
 /// <summary>
-/// Represents a delivery task assigned to a courier.
+/// Data transfer record representing a delivery assigned to a courier.
 /// </summary>
 public record Delivery
 {

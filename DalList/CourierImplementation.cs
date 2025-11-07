@@ -7,7 +7,7 @@ using DalApi;
 using DO;
 
 /// <summary>
-/// Provides CRUD operations for courier entities in the in-memory store.
+/// Provides DAL-only CRUD operations for couriers with no business validations.
 /// </summary>
 internal class CourierImplementation : ICourier
 {
@@ -25,10 +25,12 @@ internal class CourierImplementation : ICourier
     };
 
     /// <summary>
-    /// Creates a new entity in the data source.
+    /// Creates a DAL courier record in the in-memory store.
     /// </summary>
-    /// <param name="item">The courier entity to create.</param>
-    /// <returns>The identifier assigned to the created entity.</returns>
+    /// <param name="item">Courier entity to persist.</param>
+    /// <returns>Identifier assigned to the created courier.</returns>
+    /// <exception cref="DalAlreadyExistsException">Thrown when a courier with the same identifier already exists.</exception>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the provided courier violates DAL constraints.</exception>
     public int Create(Courier item)
     {
         int newId = Config.NextCourierId;
@@ -40,10 +42,11 @@ internal class CourierImplementation : ICourier
     }
 
     /// <summary>
-    /// Retrieves an entity by its identifier.
+    /// Retrieves a DAL courier by identifier.
     /// </summary>
-    /// <param name="id">The identifier of the entity to retrieve.</param>
-    /// <returns>The entity if found; otherwise, null.</returns>
+    /// <param name="id">Identifier of the courier to retrieve.</param>
+    /// <returns>The courier if found; otherwise, null.</returns>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public Courier? Read(int id)
     {
         var entity = DataSource.Couriers.FirstOrDefault(c => c.Id == id);
@@ -51,10 +54,11 @@ internal class CourierImplementation : ICourier
     }
 
     /// <summary>
-    /// Retrieves the first entity matching the provided filter.
+    /// Retrieves the first DAL courier that matches the supplied predicate.
     /// </summary>
-    /// <param name="filter">The predicate to filter entities.</param>
-    /// <returns>The first matching entity if found; otherwise, null.</returns>
+    /// <param name="filter">Filter used to locate the courier.</param>
+    /// <returns>The courier if found; otherwise, null.</returns>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the predicate violates DAL constraints.</exception>
     public Courier? Read(Func<Courier, bool> filter)
     {
         var entity = DataSource.Couriers.FirstOrDefault(filter);
@@ -62,10 +66,11 @@ internal class CourierImplementation : ICourier
     }
 
     /// <summary>
-    /// Retrieves all entities from the data source.
+    /// Retrieves all DAL couriers, optionally filtered by predicate.
     /// </summary>
-    /// <param name="predicate">Optional filter to apply to the result set.</param>
-    /// <returns>An enumerable sequence of entities.</returns>
+    /// <param name="predicate">Filter applied to the returned couriers.</param>
+    /// <returns>Enumerable collection of couriers.</returns>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the predicate violates DAL constraints.</exception>
     public IEnumerable<Courier> ReadAll(Func<Courier, bool>? predicate = null)
     {
         IEnumerable<Courier> query = DataSource.Couriers;
@@ -78,10 +83,11 @@ internal class CourierImplementation : ICourier
     }
 
     /// <summary>
-    /// Updates an existing entity in the data source.
+    /// Updates a DAL courier stored in memory.
     /// </summary>
-    /// <param name="item">The courier entity to update.</param>
+    /// <param name="item">Courier entity carrying the updated state.</param>
     /// <exception cref="DalDoesNotExistException">Thrown when the courier does not exist.</exception>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the courier violates DAL constraints.</exception>
     public void Update(Courier item)
     {
         int idx = DataSource.Couriers.FindIndex(c => c.Id == item.Id);
@@ -92,10 +98,11 @@ internal class CourierImplementation : ICourier
     }
 
     /// <summary>
-    /// Deletes an entity from the data source by identifier.
+    /// Deletes a DAL courier by identifier.
     /// </summary>
-    /// <param name="id">The identifier of the entity to delete.</param>
+    /// <param name="id">Identifier of the courier to delete.</param>
     /// <exception cref="DalDoesNotExistException">Thrown when the courier does not exist.</exception>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public void Delete(int id)
     {
         int idx = DataSource.Couriers.FindIndex(c => c.Id == id);
@@ -106,7 +113,7 @@ internal class CourierImplementation : ICourier
     }
 
     /// <summary>
-    /// Deletes all entities from the data source.
+    /// Deletes all DAL couriers from the in-memory store.
     /// </summary>
     public void DeleteAll()
     {
