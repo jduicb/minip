@@ -58,11 +58,11 @@ internal class CourierImplementation : ICourier
     /// <returns>The entity if found; otherwise, null.</returns>
     public Courier? Read(int id)
     {
-        lock (DataSource.SyncRoot)
-        {
+     
+        
             var entity = DataSource.Couriers.FirstOrDefault(c => c.Id == id);
             return entity is null ? null : Clone(entity);
-        }
+        
     }
 
     /// <summary>
@@ -72,8 +72,8 @@ internal class CourierImplementation : ICourier
     /// <returns>An enumerable sequence of entities.</returns>
     public IEnumerable<Courier> ReadAll(Func<Courier, bool>? predicate = null)
     {
-        lock (DataSource.SyncRoot)
-        {
+        
+        
             IEnumerable<Courier> query = DataSource.Couriers;
             if (predicate is not null)
             {
@@ -81,7 +81,7 @@ internal class CourierImplementation : ICourier
             }
 
             return query.Select(Clone).ToList();
-        }
+        
     }
 
     /// <summary>
@@ -94,8 +94,7 @@ internal class CourierImplementation : ICourier
         if (item is null)
             throw new DalInvalidArgumentException("Courier instance cannot be null.");
 
-        lock (DataSource.SyncRoot)
-        {
+       
             int idx = DataSource.Couriers.FindIndex(c => c.Id == item.Id);
             if (idx < 0)
                 throw new DalDoesNotExistException(item.Id, typeof(Courier));
@@ -110,7 +109,7 @@ internal class CourierImplementation : ICourier
                 throw new DalInvalidArgumentException("Courier must have a phone number.");
 
             DataSource.Couriers[idx] = Clone(item);
-        }
+        
     }
 
     /// <summary>
@@ -120,14 +119,13 @@ internal class CourierImplementation : ICourier
     /// <exception cref="DalDoesNotExistException">Thrown when the courier does not exist.</exception>
     public void Delete(int id)
     {
-        lock (DataSource.SyncRoot)
-        {
+        
             int idx = DataSource.Couriers.FindIndex(c => c.Id == id);
             if (idx < 0)
                 throw new DalDoesNotExistException(id, typeof(Courier));
 
             DataSource.Couriers.RemoveAt(idx);
-        }
+       
     }
 
     /// <summary>
@@ -135,18 +133,17 @@ internal class CourierImplementation : ICourier
     /// </summary>
     public void DeleteAll()
     {
-        lock (DataSource.SyncRoot)
-        {
+        
             DataSource.Couriers.Clear();
-        }
+        
     }
 
     public Courier? Read(Func<Courier, bool> filter)
     {
-        lock (DataSource.SyncRoot)
-        {
+        
+        
             var entity = DataSource.Couriers.FirstOrDefault(o => filter(o));
             return entity is null ? null : Clone(entity);
-        }
+        
     }
 }
