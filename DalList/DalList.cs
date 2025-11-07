@@ -1,37 +1,34 @@
-/*
- * File Name: DalList.cs
- * Project: dotNet5786_minip
- * Description: Implements the in-memory DAL facade providing access to CRUD services and configuration.
- * Author: Yossi Yossi
- * Creation Date: 03/11/2025
- */
-
 namespace Dal;
 using DalApi;
 using DO;
 
 /// <summary>
-/// Provides an in-memory implementation of the data access layer.
+/// Provides a DAL-only in-memory implementation with no business validations.
 /// </summary>
-/// <remarks>
-/// Responsible for exposing CRUD repositories and utility services backed by
-/// in-memory collections for application use.
-/// </remarks>
-sealed public class DalList : IDal
+public sealed class DalList : IDal
 {
+    /// <summary>
+    /// Gets the DAL configuration accessor.
+    /// </summary>
     public IConfig Config { get; } = new ConfigImplementation();
 
+    /// <summary>
+    /// Gets the DAL courier repository.
+    /// </summary>
     public ICrud<Courier> Courier { get; } = new CourierImplementation();
 
+    /// <summary>
+    /// Gets the DAL delivery repository.
+    /// </summary>
     public ICrud<Delivery> Delivery { get; } = new DeliveryImplementation();
 
-
+    /// <summary>
+    /// Gets the DAL order repository.
+    /// </summary>
     public ICrud<Order> Order { get; } = new OrderImplementation();
 
- 
-
     /// <summary>
-    /// Clears all data sources and resets configuration state.
+    /// Clears DAL data sources and resets configuration state.
     /// </summary>
     public void ResetDB()
     {
@@ -40,8 +37,4 @@ sealed public class DalList : IDal
         Delivery.DeleteAll();
         Order.DeleteAll();
     }
-
-    
-
 }
-

@@ -6,7 +6,7 @@ using DalApi;
 using DO;
 
 /// <summary>
-/// Provides CRUD operations for order entities in the in-memory store.
+/// Provides DAL-only CRUD operations for orders with no business validations.
 /// </summary>
 internal class OrderImplementation : IOrder
 {
@@ -23,10 +23,12 @@ internal class OrderImplementation : IOrder
     };
 
     /// <summary>
-    /// Creates a new entity in the data source.
+    /// Creates a DAL order record in the in-memory store.
     /// </summary>
-    /// <param name="item">The order entity to create.</param>
-    /// <returns>The identifier assigned to the created entity.</returns>
+    /// <param name="item">Order entity to persist.</param>
+    /// <returns>Identifier assigned to the created order.</returns>
+    /// <exception cref="DalAlreadyExistsException">Thrown when an order with the same identifier already exists.</exception>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the provided order violates DAL constraints.</exception>
     public int Create(Order item)
     {
         int newId = Config.NextOrderId;
@@ -38,10 +40,11 @@ internal class OrderImplementation : IOrder
     }
 
     /// <summary>
-    /// Retrieves an entity by its identifier.
+    /// Retrieves a DAL order by identifier.
     /// </summary>
-    /// <param name="id">The identifier of the entity to retrieve.</param>
-    /// <returns>The entity if found; otherwise, null.</returns>
+    /// <param name="id">Identifier of the order to retrieve.</param>
+    /// <returns>The order if found; otherwise, null.</returns>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public Order? Read(int id)
     {
         var entity = DataSource.Orders.FirstOrDefault(o => o.Id == id);
@@ -49,10 +52,11 @@ internal class OrderImplementation : IOrder
     }
 
     /// <summary>
-    /// Retrieves the first entity matching the provided filter.
+    /// Retrieves the first DAL order that matches the supplied predicate.
     /// </summary>
-    /// <param name="filter">The predicate to filter entities.</param>
-    /// <returns>The first matching entity if found; otherwise, null.</returns>
+    /// <param name="filter">Filter used to locate the order.</param>
+    /// <returns>The order if found; otherwise, null.</returns>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the predicate violates DAL constraints.</exception>
     public Order? Read(Func<Order, bool> filter)
     {
         var entity = DataSource.Orders.FirstOrDefault(filter);
@@ -60,10 +64,11 @@ internal class OrderImplementation : IOrder
     }
 
     /// <summary>
-    /// Retrieves all entities from the data source.
+    /// Retrieves all DAL orders, optionally filtered by predicate.
     /// </summary>
-    /// <param name="predicate">Optional filter to apply to the result set.</param>
-    /// <returns>An enumerable sequence of entities.</returns>
+    /// <param name="predicate">Filter applied to the returned orders.</param>
+    /// <returns>Enumerable collection of orders.</returns>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the predicate violates DAL constraints.</exception>
     public IEnumerable<Order> ReadAll(Func<Order, bool>? predicate = null)
     {
         IEnumerable<Order> query = DataSource.Orders;
@@ -76,10 +81,11 @@ internal class OrderImplementation : IOrder
     }
 
     /// <summary>
-    /// Updates an existing entity in the data source.
+    /// Updates a DAL order stored in memory.
     /// </summary>
-    /// <param name="item">The order entity to update.</param>
+    /// <param name="item">Order entity carrying the updated state.</param>
     /// <exception cref="DalDoesNotExistException">Thrown when the order does not exist.</exception>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the order violates DAL constraints.</exception>
     public void Update(Order item)
     {
         int idx = DataSource.Orders.FindIndex(o => o.Id == item.Id);
@@ -90,10 +96,11 @@ internal class OrderImplementation : IOrder
     }
 
     /// <summary>
-    /// Deletes an entity from the data source by identifier.
+    /// Deletes a DAL order by identifier.
     /// </summary>
-    /// <param name="id">The identifier of the entity to delete.</param>
+    /// <param name="id">Identifier of the order to delete.</param>
     /// <exception cref="DalDoesNotExistException">Thrown when the order does not exist.</exception>
+    /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public void Delete(int id)
     {
         int idx = DataSource.Orders.FindIndex(o => o.Id == id);
@@ -104,7 +111,7 @@ internal class OrderImplementation : IOrder
     }
 
     /// <summary>
-    /// Deletes all entities from the data source.
+    /// Deletes all DAL orders from the in-memory store.
     /// </summary>
     public void DeleteAll()
     {

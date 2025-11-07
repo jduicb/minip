@@ -2,6 +2,8 @@
 using DO;
 
 /// <summary>
-/// Exposes CRUD operations specialized for delivery entities.
+/// Defines DAL CRUD access for delivery records without business validations.
 /// </summary>
-public interface IDelivery : ICrud<Delivery> {}
+public interface IDelivery : ICrud<Delivery>
+{
+}
