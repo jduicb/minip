@@ -1,6 +1,7 @@
 namespace DalTest;
 
 using System;
+using System.Collections.Generic;
 using DalApi;
 using DO;
 
@@ -8,13 +9,15 @@ public static class Initialization
 {
     private static IDal? s_dal;
 
+    private static readonly List<int> s_courierIds = new();
+    private static readonly List<int> s_orderIds = new();
+
     public static void Do(IDal dal)
     {
         s_dal = dal ?? throw new NullReferenceException("DAL object can not be null!");
 
         Console.WriteLine("Reset Configuration values and List values...");
-
-        s_dal.ResetDB();
+        s_dal.ResetDB(); 
 
         CreateCouriers();
         CreateOrders();
@@ -40,7 +43,8 @@ public static class Initialization
                 StartToWork = baseTime.AddDays(-i)
             };
 
-            s_dal!.Courier.Create(c);
+            int id = s_dal!.Courier.Create(c); 
+            s_courierIds.Add(id);
         }
     }
 
@@ -60,7 +64,8 @@ public static class Initialization
                 CustomerPhone = $"052-0000{i:D3}"
             };
 
-            s_dal!.Order.Create(o);
+            int id = s_dal!.Order.Create(o);
+            s_orderIds.Add(id);
         }
     }
 
@@ -68,15 +73,16 @@ public static class Initialization
     {
         DateTime baseTime = s_dal!.Config.Clock;
 
-        for (int i = 1; i <= 5; i++)
+        int n = Math.Min(s_orderIds.Count, s_courierIds.Count);
+        for (int i = 0; i < n; i++)
         {
             var d = new Delivery
             {
-                // the DAL assigns identifiers automatically
-                OrderId = i,
-                CourierId = i,
+                // the DAL assigns Delivery.Id automatically
+                OrderId = s_orderIds[i],
+                CourierId = s_courierIds[i],
                 TypeOfDelivery = DeliveryType.Regular,
-                TimeStartOfDelivery = baseTime.AddHours(i),
+                TimeStartOfDelivery = baseTime.AddHours(i + 1),
                 Distance = 10,
                 StatusOfTheEndDelivery = DeliveryStatus.Created,
                 TimeEndOfDelivery = null
