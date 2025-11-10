@@ -100,10 +100,11 @@ internal class DeliveryImplementation : IDelivery
         if (item is null)
             throw new DalInvalidArgumentException("Delivery instance cannot be null.");
 
-        int idx = DataSource.Deliveries.FindIndex(d => d.Id == item.Id);
-        if (idx < 0)
+        var existing = DataSource.Deliveries.FirstOrDefault(d => d.Id == item.Id);
+        if (existing is null)
             throw new DalDoesNotExistException(item.Id, typeof(Delivery));
 
+        int idx = DataSource.Deliveries.IndexOf(existing);
         DataSource.Deliveries[idx] = Clone(item);
     }
 
@@ -115,11 +116,11 @@ internal class DeliveryImplementation : IDelivery
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public void Delete(int id)
     {
-        int idx = DataSource.Deliveries.FindIndex(d => d.Id == id);
-        if (idx < 0)
+        var existing = DataSource.Deliveries.FirstOrDefault(d => d.Id == id);
+        if (existing is null)
             throw new DalDoesNotExistException(id, typeof(Delivery));
 
-        DataSource.Deliveries.RemoveAt(idx);
+        DataSource.Deliveries.Remove(existing);
     }
 
     /// <summary>

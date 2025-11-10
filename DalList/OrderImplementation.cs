@@ -32,9 +32,9 @@ internal class OrderImplementation : IOrder
     public int Create(Order item)
     {
         if (item is null)
-   throw new DalInvalidArgumentException("Order instance cannot be null.");
-  if (item.Id != 0)
-      throw new DalInvalidArgumentException("Identifier must be left unset.");
+            throw new DalInvalidArgumentException("Order instance cannot be null.");
+        if (item.Id != 0)
+            throw new DalInvalidArgumentException("Identifier must be left unset.");
 
         int newId = Config.NextOrderId;
         var entityToAdd = Clone(item);
@@ -99,10 +99,11 @@ internal class OrderImplementation : IOrder
         if (item is null)
             throw new DalInvalidArgumentException("Order instance cannot be null.");
 
-        int idx = DataSource.Orders.FindIndex(o => o.Id == item.Id);
-        if (idx < 0)
+        var existing = DataSource.Orders.FirstOrDefault(o => o.Id == item.Id);
+        if (existing is null)
             throw new DalDoesNotExistException(item.Id, typeof(Order));
 
+        int idx = DataSource.Orders.IndexOf(existing);
         DataSource.Orders[idx] = Clone(item);
     }
 
@@ -114,11 +115,11 @@ internal class OrderImplementation : IOrder
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public void Delete(int id)
     {
-        int idx = DataSource.Orders.FindIndex(o => o.Id == id);
-        if (idx < 0)
+        var existing = DataSource.Orders.FirstOrDefault(o => o.Id == id);
+        if (existing is null)
             throw new DalDoesNotExistException(id, typeof(Order));
 
-        DataSource.Orders.RemoveAt(idx);
+        DataSource.Orders.Remove(existing);
     }
 
     /// <summary>

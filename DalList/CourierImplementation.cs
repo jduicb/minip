@@ -34,7 +34,7 @@ internal class CourierImplementation : ICourier
     public int Create(Courier item)
     {
         if (item is null)
-   throw new DalInvalidArgumentException("Courier instance cannot be null.");
+            throw new DalInvalidArgumentException("Courier instance cannot be null.");
         if (item.Id != 0)
             throw new DalInvalidArgumentException("Identifier must be left unset.");
 
@@ -99,12 +99,13 @@ internal class CourierImplementation : ICourier
     public void Update(Courier item)
     {
         if (item is null)
-          throw new DalInvalidArgumentException("Courier instance cannot be null.");
+            throw new DalInvalidArgumentException("Courier instance cannot be null.");
 
-        int idx = DataSource.Couriers.FindIndex(c => c.Id == item.Id);
-        if (idx < 0)
+        var existing = DataSource.Couriers.FirstOrDefault(c => c.Id == item.Id);
+        if (existing is null)
             throw new DalDoesNotExistException(item.Id, typeof(Courier));
 
+        int idx = DataSource.Couriers.IndexOf(existing);
         DataSource.Couriers[idx] = Clone(item);
     }
 
@@ -116,11 +117,11 @@ internal class CourierImplementation : ICourier
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public void Delete(int id)
     {
-        int idx = DataSource.Couriers.FindIndex(c => c.Id == id);
-        if (idx < 0)
+        var existing = DataSource.Couriers.FirstOrDefault(c => c.Id == id);
+        if (existing is null)
             throw new DalDoesNotExistException(id, typeof(Courier));
 
-        DataSource.Couriers.RemoveAt(idx);
+        DataSource.Couriers.Remove(existing);
     }
 
     /// <summary>
