@@ -240,3 +240,5 @@ public class DalInvalidArgumentException : DalException
     {
     }
 }
+public class DalXMLFileLoadCreateException : DalException { }
+
