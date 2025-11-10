@@ -7,7 +7,7 @@ using System.Collections.Generic;
 /// <summary>
 /// Declares DAL-only CRUD operations without business logic or validations.
 /// </summary>
-public interface ICrud<T>
+public interface ICrud<T> where T : class
 {
     /// <summary>
     /// Creates a new entity in the DAL data source.
