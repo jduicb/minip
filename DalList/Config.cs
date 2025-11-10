@@ -15,7 +15,6 @@ internal static class Config
     private static int nextDeliveryId = startDeliveryId;
     private static int nextCourierId = startCourierId;
 
-    public static int MaxRange { get; internal set; }
 
     internal static int NextOrderId => nextOrderId++;
     internal static int NextDeliveryId => nextDeliveryId++;
@@ -48,7 +47,7 @@ internal static class Config
         nextOrderId = startOrderId;
         nextDeliveryId = startDeliveryId;
         nextCourierId = startCourierId;
-        MaxRange = 0;
+      
         Clock = DateTime.Now;
         ManagerId = 0;
         ManagerPassword = string.Empty;

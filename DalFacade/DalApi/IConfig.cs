@@ -10,10 +10,7 @@ public interface IConfig
     /// </summary>
     DateTime Clock { get; set; }
 
-    /// <summary>
-    /// Gets or sets the DAL maximum operational range value.
-    /// </summary>
-    int MaxRange { get; set; }
+
 
     // Manager credentials
     /// <summary>

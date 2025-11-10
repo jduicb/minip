@@ -20,11 +20,7 @@ internal class ConfigImplementation : IConfig
     /// <summary>
     /// Gets or sets the DAL maximum range stored in configuration.
     /// </summary>
-    public int MaxRange
-    {
-        get => Config.MaxRange;
-        set => Config.MaxRange = value;
-    }
+  
 
     // Manager credentials
     public int ManagerId
