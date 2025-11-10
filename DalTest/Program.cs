@@ -319,7 +319,7 @@ internal class Program
             delivery.CourierId = AskOptionalInt("Enter courier ID", delivery.CourierId, 1, int.MaxValue);
             delivery.TypeOfDelivery = AskOptionalEnum("Enter delivery type", delivery.TypeOfDelivery);
             delivery.TimeStartOfDelivery = AskOptionalDateTime("Enter delivery start time", delivery.TimeStartOfDelivery);
-            delivery.Distance = AskOptionalDouble("Enter distance", delivery.Distance);
+            delivery.Distance = AskOptionalNullableDouble("Enter distance", delivery.Distance);
             delivery.StatusOfTheEndDelivery = AskOptionalEnum("Enter delivery status", delivery.StatusOfTheEndDelivery);
             delivery.TimeEndOfDelivery = AskOptionalNullableDateTime("Enter delivery end time", delivery.TimeEndOfDelivery);
 

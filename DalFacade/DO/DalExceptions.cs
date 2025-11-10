@@ -240,5 +240,47 @@ public class DalInvalidArgumentException : DalException
     {
     }
 }
-public class DalXMLFileLoadCreateException : DalException { }
+
+/// <summary>
+/// Indicates that a DAL XML file operation failed during load or create.
+/// </summary>
+[Serializable]
+public class DalXMLFileLoadCreateException : DalException
+{
+    /// <summary>
+    /// Initializes a new instance of the exception.
+    /// </summary>
+    public DalXMLFileLoadCreateException()
+ {
+    }
+
+    /// <summary>
+    /// Initializes a new instance with a descriptive message.
+    /// </summary>
+    /// <param name="message">Describes the XML file load/create failure.</param>
+    public DalXMLFileLoadCreateException(string message)
+        : base(message)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance with a descriptive message and inner exception.
+    /// </summary>
+    /// <param name="message">Describes the XML file load/create failure.</param>
+    /// <param name="innerException">Inner exception that triggered the failure.</param>
+    public DalXMLFileLoadCreateException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
+
+  /// <summary>
+    /// Initializes a new instance from serialization data.
+    /// </summary>
+    /// <param name="info">Serialization data describing the exception.</param>
+    /// <param name="context">Serialization stream context.</param>
+    protected DalXMLFileLoadCreateException(SerializationInfo info, StreamingContext context)
+ : base(info, context)
+    {
+    }
+}
 
