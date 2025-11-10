@@ -1,6 +1,7 @@
 namespace DalTest;
 using Dal;
 using DalApi;
+using DO;
 using System;
 using System.Globalization;
 using System.Linq;
@@ -88,23 +89,8 @@ internal class Program
                     return;
 
                 case ConfigMenu.ResetConfig:
-                    if (s_dal!.Config != null)
-                    {
-                        try
-                        {
-                            s_dal!.Config.Reset();
-                            Console.WriteLine("Configuration was reset.");
-                        }
-                        catch
-                        {
-                            Console.WriteLine("Config reset is not implemented in IConfig.");
-                        }
-                    }
-                    else
-                    {
-                        Console.WriteLine("Config object is not available.");
-                    }
-
+                    s_dal.Config.Reset();
+                    Console.WriteLine("Configuration was reset.");
                     Pause();
                     break;
 
@@ -178,88 +164,110 @@ internal class Program
 
     private static void DoCreate(string entity)
     {
-        if (entity == "Order")
+        try
         {
-            string description = AskString("Enter order description: ");
-            string address = AskString("Enter order address: ");
-            string customerName = AskString("Enter customer name: ");
-            string customerPhone = AskString("Enter customer phone: ");
-
-            var o = new DO.Order
+            if (entity == "Order")
             {
-                TypeOfOrder = DO.DeliveryType.Regular,
-                OrderDescription = description,
-                OrderAddress = address,
-                Latitude = 0,
-                Longitude = 0,
-                CustomerName = customerName,
-                CustomerPhone = customerPhone
-            };
+                string description = AskString("Enter order description: ");
+                string address = AskString("Enter order address: ");
+                string customerName = AskString("Enter customer name: ");
+                string customerPhone = AskString("Enter customer phone: ");
 
-            int id = s_dal!.Order!.Create(o);
-            Console.WriteLine($"Order created with ID {id}.");
+                var o = new DO.Order
+                {
+                    TypeOfOrder = DO.DeliveryType.Regular,
+                    OrderDescription = description,
+                    OrderAddress = address,
+                    Latitude = 0,
+                    Longitude = 0,
+                    CustomerName = customerName,
+                    CustomerPhone = customerPhone
+                };
+
+                int id = s_dal!.Order!.Create(o);
+                Console.WriteLine($"Order created with ID {id}.");
+            }
+            else if (entity == "Delivery")
+            {
+                int orderId = AskInt("Enter order ID: ", 1, int.MaxValue);
+                int courierId = AskInt("Enter courier ID: ", 1, int.MaxValue);
+                double distance = AskDouble("Enter distance: ");
+
+                var d = new DO.Delivery
+                {
+                    OrderId = orderId,
+                    CourierId = courierId,
+                    TypeOfDelivery = DO.DeliveryType.Regular,
+                    TimeStartOfDelivery = s_dal!.Config.Clock,
+                    Distance = distance,
+                    StatusOfTheEndDelivery = DO.DeliveryStatus.Created,
+                    TimeEndOfDelivery = null
+                };
+
+                int id = s_dal!.Delivery!.Create(d);
+                Console.WriteLine($"Delivery created with ID {id}.");
+            }
+            else
+            {
+                string name = AskString("Enter courier name: ");
+                string phone = AskString("Enter courier phone: ");
+                string email = AskString("Enter courier email: ");
+
+                var c = new DO.Courier
+                {
+                    FullName = name,
+                    PhoneNumber = phone,
+                    Email = email,
+                    Password = "",
+                    Active = true,
+                    MaxDistance = null,
+                    TypeOfVehicle = DO.VehicleType.Car,
+                    StartToWork = s_dal!.Config.Clock
+                };
+
+                int id = s_dal!.Courier!.Create(c);
+                Console.WriteLine($"Courier created with ID {id}.");
+            }
         }
-        else if (entity == "Delivery")
+        catch (DalInvalidArgumentException ex)
         {
-            int orderId = AskInt("Enter order ID: ", 1, int.MaxValue);
-            int courierId = AskInt("Enter courier ID: ", 1, int.MaxValue);
-            double distance = AskDouble("Enter distance: ");
-
-            var d = new DO.Delivery
-            {
-                OrderId = orderId,
-                CourierId = courierId,
-                TypeOfDelivery = DO.DeliveryType.Regular,
-                TimeStartOfDelivery = s_dal!.Config.Clock,
-                Distance = distance,
-                StatusOfTheEndDelivery = DO.DeliveryStatus.Created,
-                TimeEndOfDelivery = null
-            };
-
-            int id = s_dal!.Delivery!.Create(d);
-            Console.WriteLine($"Delivery created with ID {id}.");
+            Console.WriteLine($"Invalid argument: {ex.Message}");
         }
-        else
+        catch (Exception ex)
         {
-            string name = AskString("Enter courier name: ");
-            string phone = AskString("Enter courier phone: ");
-            string email = AskString("Enter courier email: ");
-
-            var c = new DO.Courier
-            {
-                FullName = name,
-                PhoneNumber = phone,
-                Email = email,
-                Password = "",
-                Active = true,
-                MaxDistance = null,
-                TypeOfVehicle = DO.VehicleType.Car,
-                StartToWork = s_dal!.Config.Clock
-            };
-
-            int id = s_dal!.Courier!.Create(c);
-            Console.WriteLine($"Courier created with ID {id}.");
+            Console.WriteLine($"Unexpected error: {ex.Message}");
         }
     }
 
     private static void DoRead(string entity)
     {
-        int id = AskInt("Enter ID to read: ", 1, int.MaxValue);
+        try
+        {
+            int id = AskInt("Enter ID to read: ", 1, int.MaxValue);
 
-        if (entity == "Order")
-        {
-            var o = s_dal!.Order!.Read(id);
-            Console.WriteLine(o == null ? "Not found." : o.ToString());
+            if (entity == "Order")
+            {
+                var o = s_dal!.Order!.Read(id);
+                Console.WriteLine(o == null ? "Not found." : o.ToString());
+            }
+            else if (entity == "Delivery")
+            {
+                var d = s_dal!.Delivery!.Read(id);
+                Console.WriteLine(d == null ? "Not found." : d.ToString());
+            }
+            else
+            {
+                var c = s_dal!.Courier!.Read(id);
+                Console.WriteLine(c == null ? "Not found." : c.ToString());
+            }
         }
-        else if (entity == "Delivery")
+        catch (DalInvalidArgumentException ex)
         {
-            var d = s_dal!.Delivery!.Read(id);
-            Console.WriteLine(d == null ? "Not found." : d.ToString());
+            Console.WriteLine($"Invalid argument: {ex.Message}");
         }
-        else
+        catch (Exception ex)
         {
-            var c = s_dal!.Courier!.Read(id);
-            Console.WriteLine(c == null ? "Not found." : c.ToString());
+            Console.WriteLine($"Unexpected error: {ex.Message}");
         }
     }
 
@@ -284,83 +292,113 @@ internal class Program
 
     private static void DoUpdate(string entity)
     {
-        int id = AskInt("Enter ID to update: ", 1, int.MaxValue);
-
-        if (entity == "Order")
+        try
         {
-            var order = s_dal!.Order!.Read(id);
-            if (order is null)
+            int id = AskInt("Enter ID to update: ", 1, int.MaxValue);
+
+            if (entity == "Order")
             {
-                Console.WriteLine("Order not found.");
-                return;
+                var order = s_dal!.Order!.Read(id);
+                if (order is null)
+                {
+                    Console.WriteLine("Order not found.");
+                    return;
+                }
+
+                order.TypeOfOrder = AskOptionalEnum("Enter order type", order.TypeOfOrder);
+                order.OrderDescription = AskOptionalString("Enter order description", order.OrderDescription);
+                order.OrderAddress = AskOptionalString("Enter order address", order.OrderAddress);
+                order.Latitude = AskOptionalDouble("Enter latitude", order.Latitude);
+                order.Longitude = AskOptionalDouble("Enter longitude", order.Longitude);
+                order.CustomerName = AskOptionalString("Enter customer name", order.CustomerName);
+                order.CustomerPhone = AskOptionalString("Enter customer phone", order.CustomerPhone);
+
+                s_dal!.Order!.Update(order);
+                Console.WriteLine("Order updated.");
             }
+            else if (entity == "Delivery")
+            {
+                var delivery = s_dal!.Delivery!.Read(id);
+                if (delivery is null)
+                {
+                    Console.WriteLine("Delivery not found.");
+                    return;
+                }
 
-            order.TypeOfOrder = AskOptionalEnum("Enter order type", order.TypeOfOrder);
-            order.OrderDescription = AskOptionalString("Enter order description", order.OrderDescription);
-            order.OrderAddress = AskOptionalString("Enter order address", order.OrderAddress);
-            order.Latitude = AskOptionalDouble("Enter latitude", order.Latitude);
-            order.Longitude = AskOptionalDouble("Enter longitude", order.Longitude);
-            order.CustomerName = AskOptionalString("Enter customer name", order.CustomerName);
-            order.CustomerPhone = AskOptionalString("Enter customer phone", order.CustomerPhone);
+                delivery.OrderId = AskOptionalInt("Enter order ID", delivery.OrderId, 1, int.MaxValue);
+                delivery.CourierId = AskOptionalInt("Enter courier ID", delivery.CourierId, 1, int.MaxValue);
+                delivery.TypeOfDelivery = AskOptionalEnum("Enter delivery type", delivery.TypeOfDelivery);
+                delivery.TimeStartOfDelivery = AskOptionalDateTime("Enter delivery start time", delivery.TimeStartOfDelivery);
+                delivery.Distance = AskOptionalNullableDouble("Enter distance", delivery.Distance);
+                delivery.StatusOfTheEndDelivery = AskOptionalEnum("Enter delivery status", delivery.StatusOfTheEndDelivery);
+                delivery.TimeEndOfDelivery = AskOptionalNullableDateTime("Enter delivery end time", delivery.TimeEndOfDelivery);
 
-            s_dal!.Order!.Update(order);
-            Console.WriteLine("Order updated.");
+                s_dal!.Delivery!.Update(delivery);
+                Console.WriteLine("Delivery updated.");
+            }
+            else
+            {
+                var courier = s_dal!.Courier!.Read(id);
+                if (courier is null)
+                {
+                    Console.WriteLine("Courier not found.");
+                    return;
+                }
+
+                courier.FullName = AskOptionalString("Enter courier name", courier.FullName);
+                courier.PhoneNumber = AskOptionalString("Enter courier phone", courier.PhoneNumber);
+                courier.Email = AskOptionalString("Enter courier email", courier.Email);
+                courier.Password = AskOptionalString("Enter courier password", courier.Password);
+                courier.Active = AskOptionalBool("Is courier active? (y/n)", courier.Active);
+                courier.MaxDistance = AskOptionalNullableDouble("Enter max distance", courier.MaxDistance);
+                courier.TypeOfVehicle = AskOptionalEnum("Enter vehicle type", courier.TypeOfVehicle);
+                courier.StartToWork = AskOptionalDateTime("Enter start work time", courier.StartToWork);
+
+                s_dal!.Courier!.Update(courier);
+                Console.WriteLine("Courier updated.");
+            }
         }
-        else if (entity == "Delivery")
+        catch (DalDoesNotExistException ex)
         {
-            var delivery = s_dal!.Delivery!.Read(id);
-            if (delivery is null)
-            {
-                Console.WriteLine("Delivery not found.");
-                return;
-            }
-
-            delivery.OrderId = AskOptionalInt("Enter order ID", delivery.OrderId, 1, int.MaxValue);
-            delivery.CourierId = AskOptionalInt("Enter courier ID", delivery.CourierId, 1, int.MaxValue);
-            delivery.TypeOfDelivery = AskOptionalEnum("Enter delivery type", delivery.TypeOfDelivery);
-            delivery.TimeStartOfDelivery = AskOptionalDateTime("Enter delivery start time", delivery.TimeStartOfDelivery);
-            delivery.Distance = AskOptionalNullableDouble("Enter distance", delivery.Distance);
-            delivery.StatusOfTheEndDelivery = AskOptionalEnum("Enter delivery status", delivery.StatusOfTheEndDelivery);
-            delivery.TimeEndOfDelivery = AskOptionalNullableDateTime("Enter delivery end time", delivery.TimeEndOfDelivery);
-
-            s_dal!.Delivery!.Update(delivery);
-            Console.WriteLine("Delivery updated.");
+            Console.WriteLine($"Not found: {ex.Message}");
         }
-        else
+        catch (DalInvalidArgumentException ex)
         {
-            var courier = s_dal!.Courier!.Read(id);
-            if (courier is null)
-            {
-                Console.WriteLine("Courier not found.");
-                return;
-            }
-
-            courier.FullName = AskOptionalString("Enter courier name", courier.FullName);
-            courier.PhoneNumber = AskOptionalString("Enter courier phone", courier.PhoneNumber);
-            courier.Email = AskOptionalString("Enter courier email", courier.Email);
-            courier.Password = AskOptionalString("Enter courier password", courier.Password);
-            courier.Active = AskOptionalBool("Is courier active? (y/n)", courier.Active);
-            courier.MaxDistance = AskOptionalNullableDouble("Enter max distance", courier.MaxDistance);
-            courier.TypeOfVehicle = AskOptionalEnum("Enter vehicle type", courier.TypeOfVehicle);
-            courier.StartToWork = AskOptionalDateTime("Enter start work time", courier.StartToWork);
-
-            s_dal!.Courier!.Update(courier);
-            Console.WriteLine("Courier updated.");
+            Console.WriteLine($"Invalid argument: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Unexpected error: {ex.Message}");
         }
     }
 
     private static void DoDelete(string entity)
     {
-        int id = AskInt("Enter ID to delete: ", 1, int.MaxValue);
+        try
+        {
+            int id = AskInt("Enter ID to delete: ", 1, int.MaxValue);
 
-        if (entity == "Order")
-            s_dal!.Order!.Delete(id);
-        else if (entity == "Delivery")
-            s_dal!.Delivery!.Delete(id);
-        else
-            s_dal!.Courier!.Delete(id);
+            if (entity == "Order")
+                s_dal!.Order!.Delete(id);
+            else if (entity == "Delivery")
+                s_dal!.Delivery!.Delete(id);
+            else
+                s_dal!.Courier!.Delete(id);
 
-        Console.WriteLine("Deleted.");
+            Console.WriteLine("Deleted.");
+        }
+        catch (DalDoesNotExistException ex)
+        {
+            Console.WriteLine($"Not found: {ex.Message}");
+        }
+        catch (DalInvalidArgumentException ex)
+        {
+            Console.WriteLine($"Invalid argument: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Unexpected error: {ex.Message}");
+        }
     }
 
     private static void DoDeleteAll(string entity)

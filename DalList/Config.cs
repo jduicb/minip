@@ -48,7 +48,7 @@ internal static class Config
         nextOrderId = startOrderId;
         nextDeliveryId = startDeliveryId;
         nextCourierId = startCourierId;
-        MaxRange = 70000;
+        MaxRange = 0;
         Clock = DateTime.Now;
         ManagerId = 0;
         ManagerPassword = string.Empty;

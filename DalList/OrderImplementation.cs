@@ -31,6 +31,11 @@ internal class OrderImplementation : IOrder
     /// <exception cref="DalInvalidArgumentException">Thrown when the provided order violates DAL constraints.</exception>
     public int Create(Order item)
     {
+        if (item is null)
+   throw new DalInvalidArgumentException("Order instance cannot be null.");
+  if (item.Id != 0)
+      throw new DalInvalidArgumentException("Identifier must be left unset.");
+
         int newId = Config.NextOrderId;
         var entityToAdd = Clone(item);
         entityToAdd.Id = newId;
@@ -59,6 +64,9 @@ internal class OrderImplementation : IOrder
     /// <exception cref="DalInvalidArgumentException">Thrown when the predicate violates DAL constraints.</exception>
     public Order? Read(Func<Order, bool> filter)
     {
+        if (filter is null)
+            throw new DalInvalidArgumentException("Filter cannot be null.");
+
         var entity = DataSource.Orders.FirstOrDefault(filter);
         return entity is null ? null : Clone(entity);
     }
@@ -88,6 +96,9 @@ internal class OrderImplementation : IOrder
     /// <exception cref="DalInvalidArgumentException">Thrown when the order violates DAL constraints.</exception>
     public void Update(Order item)
     {
+        if (item is null)
+            throw new DalInvalidArgumentException("Order instance cannot be null.");
+
         int idx = DataSource.Orders.FindIndex(o => o.Id == item.Id);
         if (idx < 0)
             throw new DalDoesNotExistException(item.Id, typeof(Order));
