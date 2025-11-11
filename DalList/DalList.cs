@@ -32,7 +32,9 @@ public sealed class DalList : IDal
     /// </summary>
     public void ResetDB()
     {
-        DataSource.Reset();
         Config.Reset();
+        Order.DeleteAll();
+        Delivery.DeleteAll();
+        Courier.DeleteAll();
     }
 }
