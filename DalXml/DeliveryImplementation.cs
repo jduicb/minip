@@ -48,6 +48,9 @@ internal class DeliveryImplementation : IDelivery
 
     public Delivery? Read(int id)
     {
+        if (id <= 0)
+            throw new DalInvalidArgumentException("Identifier must be a positive integer.");
+
         var items = Load();
         return items.FirstOrDefault(d => d.Id == id);
     }
@@ -77,6 +80,9 @@ internal class DeliveryImplementation : IDelivery
 
     public void Delete(int id)
     {
+        if (id <= 0)
+            throw new DalInvalidArgumentException("Identifier must be a positive integer.");
+
         var items = Load();
         int removed = items.RemoveAll(d => d.Id == id);
         if (removed == 0) throw new DalDoesNotExistException(id, typeof(Delivery));

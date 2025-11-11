@@ -44,6 +44,9 @@ internal class OrderImplementation : IOrder
 
     public Order? Read(int id)
     {
+        if (id <= 0)
+            throw new DalInvalidArgumentException("Identifier must be a positive integer.");
+
         var items = Load();
         return items.FirstOrDefault(o => o.Id == id);
     }
@@ -73,6 +76,9 @@ internal class OrderImplementation : IOrder
 
     public void Delete(int id)
     {
+        if (id <= 0)
+            throw new DalInvalidArgumentException("Identifier must be a positive integer.");
+
         var items = Load();
         int removed = items.RemoveAll(o => o.Id == id);
         if (removed == 0) throw new DalDoesNotExistException(id, typeof(Order));

@@ -53,6 +53,9 @@ internal class DeliveryImplementation : IDelivery
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public Delivery? Read(int id)
     {
+        if (id <= 0)
+            throw new DalInvalidArgumentException("Identifier must be a positive integer.");
+
         var entity = DataSource.Deliveries.FirstOrDefault(d => d.Id == id);
         return entity is null ? null : Clone(entity);
     }
@@ -116,6 +119,9 @@ internal class DeliveryImplementation : IDelivery
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public void Delete(int id)
     {
+        if (id <= 0)
+  throw new DalInvalidArgumentException("Identifier must be a positive integer.");
+  
         var existing = DataSource.Deliveries.FirstOrDefault(d => d.Id == id);
         if (existing is null)
             throw new DalDoesNotExistException(id, typeof(Delivery));

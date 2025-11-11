@@ -52,6 +52,9 @@ internal class OrderImplementation : IOrder
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public Order? Read(int id)
     {
+        if (id <= 0)
+            throw new DalInvalidArgumentException("Identifier must be a positive integer.");
+
         var entity = DataSource.Orders.FirstOrDefault(o => o.Id == id);
         return entity is null ? null : Clone(entity);
     }
@@ -115,6 +118,9 @@ internal class OrderImplementation : IOrder
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public void Delete(int id)
     {
+        if (id <= 0)
+  throw new DalInvalidArgumentException("Identifier must be a positive integer.");
+            
         var existing = DataSource.Orders.FirstOrDefault(o => o.Id == id);
         if (existing is null)
             throw new DalDoesNotExistException(id, typeof(Order));
