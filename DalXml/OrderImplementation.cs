@@ -6,10 +6,6 @@ using System.Linq;
 using DalApi;
 using DO;
 
-// Note: XmlSerializer is used for Orders to satisfy the requirement that most entities
-// use XmlSerializer for CRUD operations (except at least one entity implemented via XElement).
-using System.Xml.Serialization;
-
 internal class OrderImplementation : IOrder
 {
     private static readonly string FileName = Config.s_orders_xml;

@@ -4,7 +4,7 @@ using DalApi;
 /// <summary>
 /// Provides a DAL-only XML-based implementation with no business validations.
 /// </summary>
-public sealed class DalXml : IDal
+public  class DalXml : IDal
 {
     /// <summary>
   /// Gets the DAL configuration accessor.

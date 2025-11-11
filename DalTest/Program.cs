@@ -8,7 +8,7 @@ using System.Linq;
 
 internal class Program
 {
-    static readonly IDal s_dal = new DalList();
+    static readonly IDal s_dal = new DalXml();
     private const string DateTimeFormat = "dd/MM/yyyy HH:mm:ss";
 
     private enum MainMenu

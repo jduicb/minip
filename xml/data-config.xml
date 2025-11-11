@@ -1,33 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Config>
-	<!-- Running IDs -->
+<config>
 	<NextOrderId>1</NextOrderId>
 	<NextDeliveryId>1</NextDeliveryId>
 	<NextCourierId>1</NextCourierId>
-
-	<!-- General configuration defaults -->
-	<!-- Use ISO 8601 format for the clock -->
 	<Clock>2025-11-11T00:00:00</Clock>
-	<!-- Manager credentials; 0/empty string indicate no manager yet -->
 	<ManagerId>0</ManagerId>
 	<ManagerPassword></ManagerPassword>
-
-	<!-- Company location; empty values mean "not set" -->
 	<CompanyAddress></CompanyAddress>
 	<Latitude></Latitude>
 	<Longitude></Longitude>
-
-	<!-- Null (empty) means no maximum delivery distance -->
 	<MaxDeliveryDistance></MaxDeliveryDistance>
-
-	<!-- Average speeds (km/h) -->
 	<AvgSpeedCar>0</AvgSpeedCar>
 	<AvgSpeedBike>0</AvgSpeedBike>
 	<AvgSpeedBicycle>0</AvgSpeedBicycle>
 	<AvgSpeedOnFoot>0</AvgSpeedOnFoot>
-
-	<!-- TimeSpan values in hh:mm:ss format -->
 	<OrderTakingTime>00:00:00</OrderTakingTime>
 	<RiskRange>00:00:00</RiskRange>
 	<Inactivity>00:00:00</Inactivity>
-</Config>
+</config>
