@@ -17,7 +17,9 @@ internal class Program
         Config = 1,
         Orders = 2,
         Deliveries = 3,
-        Couriers = 4
+        Couriers = 4,
+        InitializeData = 5,
+        ViewAllData = 6
     }
 
     private enum ConfigMenu
@@ -49,8 +51,10 @@ internal class Program
                 "2. Orders\n" +
                 "3. Deliveries\n" +
                 "4. Couriers\n" +
+                "5. Initialize Base Data\n" +
+                "6. View All Data\n" +
                 "0. Exit\n" +
-                "Enter choice: ", 0, 4);
+                "Enter choice: ", 0, 6);
 
             switch ((MainMenu)choice)
             {
@@ -67,6 +71,14 @@ internal class Program
                     break;
                 case MainMenu.Couriers:
                     RunEntityMenu("Courier");
+                    break;
+                case MainMenu.InitializeData:
+                      InitializeWithOptions();
+                    Pause();
+                     break;
+                case MainMenu.ViewAllData:
+                    ViewAllData();
+                    Pause();
                     break;
             }
         }
@@ -590,5 +602,54 @@ internal class Program
     {
         Console.WriteLine("Press Enter to continue...");
         Console.ReadLine();
+    }
+
+    private static void ViewAllData()
+    {
+        Console.WriteLine("\n=== ALL COURIERS ===");
+        foreach (var c in s_dal!.Courier!.ReadAll())
+            Console.WriteLine(c);
+
+        Console.WriteLine("\n=== ALL ORDERS ===");
+        foreach (var o in s_dal!.Order!.ReadAll())
+            Console.WriteLine(o);
+
+        Console.WriteLine("\n=== ALL DELIVERIES ===");
+        foreach (var d in s_dal!.Delivery!.ReadAll())
+            Console.WriteLine(d);
+    }
+
+    private static void InitializeWithOptions()
+    {
+ Console.WriteLine("\n=== INITIALIZE DATA WITH OPTIONS ===\n");
+        
+        // Ask for custom options or use defaults
+        Console.Write("Use custom settings? (y/n, default=n): ");
+    string? response = Console.ReadLine();
+        
+    if (string.Equals(response?.Trim(), "y", StringComparison.OrdinalIgnoreCase))
+        {
+int numCouriers = AskInt("Number of couriers (default=10): ", 1, 100);
+            int numOrders = AskInt("Number of orders (default=20): ", 1, 200);
+        int numDeliveries = AskInt("Number of deliveries (default=15): ", 1, 100);
+          int seed = AskInt("Random seed (default=42): ", 0, int.MaxValue);
+     
+            var opts = new InitOptions
+            {
+ ResetFirst = true,
+        NumCouriers = numCouriers,
+    NumOrders = numOrders,
+     NumDeliveries = numDeliveries,
+     Seed = seed,
+    AllowMultipleDeliveriesPerOrder = false
+    };
+          
+          Initialization.Do(s_dal, opts);
+        }
+        else
+  {
+            // Use defaults
+  Initialization.Do(s_dal);
+      }
     }
 }
