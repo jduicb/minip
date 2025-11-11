@@ -2,58 +2,34 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using System.Xml.Linq;
 using DalApi;
 using DO;
+
+// Note: XmlSerializer is used for Orders to satisfy the requirement that most entities
+// use XmlSerializer for CRUD operations (except at least one entity implemented via XElement).
+using System.Xml.Serialization;
 
 internal class OrderImplementation : IOrder
 {
     private static readonly string FileName = Config.s_orders_xml;
+    private const string RootName = "Orders";
 
-    private static IEnumerable<XElement> LoadItems()
+    /// <summary>
+    /// Loads all orders from the XML file using XmlSerializer.
+    /// </summary>
+    private static List<Order> Load()
     {
-        var root = XMLTools.LoadListFromXMLElement(FileName);
-        return root.Elements("Order");
+        return XMLTools.LoadListFromXMLSerializer<Order>(FileName, RootName);
     }
 
-    private static void SaveItems(IEnumerable<XElement> items)
+    /// <summary>
+    /// Saves all orders to the XML file using XmlSerializer.
+    /// </summary>
+    private static void Save(List<Order> items)
     {
-        var root = new XElement("Orders", items);
-        XMLTools.SaveListToXMLElement(root, FileName);
+        XMLTools.SaveListToXMLSerializer(items, FileName, RootName);
     }
-
-    private static XElement Serialize(Order o) =>
-        new XElement("Order",
-            new XElement("Id", o.Id),
-            new XElement("TypeOfOrder", (int)o.TypeOfOrder),
-            new XElement("OrderDescription", o.OrderDescription ?? string.Empty),
-            new XElement("OrderAddress", o.OrderAddress ?? string.Empty),
-            new XElement("Latitude", o.Latitude?.ToString(CultureInfo.InvariantCulture) ?? ""),
-            new XElement("Longitude", o.Longitude?.ToString(CultureInfo.InvariantCulture) ?? ""),
-            new XElement("CustomerName", o.CustomerName ?? string.Empty),
-            new XElement("CustomerPhone", o.CustomerPhone ?? string.Empty)
-        );
-
-    private static double? ParseNullableDouble(string? s)
-    {
-        if (string.IsNullOrWhiteSpace(s)) return null;
-        return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : null;
-    }
-
-    private static Order Deserialize(XElement e) =>
-        new Order
-        {
-            Id = (int)e.Element("Id")!,
-            TypeOfOrder = (DeliveryType)((int?)e.Element("TypeOfOrder") ?? 0),
-            OrderDescription = (string?)e.Element("OrderDescription") ?? string.Empty,
-            OrderAddress = (string?)e.Element("OrderAddress") ?? string.Empty,
-            Latitude = ParseNullableDouble((string?)e.Element("Latitude")),
-            Longitude = ParseNullableDouble((string?)e.Element("Longitude")),
-            CustomerName = (string?)e.Element("CustomerName") ?? string.Empty,
-            CustomerPhone = (string?)e.Element("CustomerPhone") ?? string.Empty
-        };
 
     // --- CRUD ---
 
@@ -62,52 +38,53 @@ internal class OrderImplementation : IOrder
         if (item is null) throw new DalInvalidArgumentException("Order instance cannot be null.");
         if (item.Id != 0) throw new DalInvalidArgumentException("Identifier must be left unset.");
 
+        var items = Load();
         int newId = Config.NextOrderId;
         var entity = item with { Id = newId };
-
-        var items = LoadItems().ToList();
-        items.Add(Serialize(entity));
-        SaveItems(items);
+        items.Add(entity);
+        Save(items);
         return newId;
     }
 
     public Order? Read(int id)
     {
-        var elem = LoadItems().FirstOrDefault(x => (int)x.Element("Id")! == id);
-        return elem is null ? null : Deserialize(elem);
+        var items = Load();
+        return items.FirstOrDefault(o => o.Id == id);
     }
 
     public Order? Read(Func<Order, bool> filter)
     {
         if (filter is null) throw new DalInvalidArgumentException("Filter cannot be null.");
-        return LoadItems().Select(Deserialize).FirstOrDefault(filter);
+        var items = Load();
+        return items.FirstOrDefault(filter);
     }
 
     public IEnumerable<Order> ReadAll(Func<Order, bool>? predicate = null)
     {
-        var seq = LoadItems().Select(Deserialize);
-        return predicate is null ? seq.ToList() : seq.Where(predicate).ToList();
+        var items = Load();
+        return predicate is null ? new List<Order>(items) : items.Where(predicate).ToList();
     }
 
     public void Update(Order item)
     {
         if (item is null) throw new DalInvalidArgumentException("Order instance cannot be null.");
-
-        var items = LoadItems().ToList();
-        int idx = items.FindIndex(x => (int)x.Element("Id")! == item.Id);
+        var items = Load();
+        int idx = items.FindIndex(o => o.Id == item.Id);
         if (idx < 0) throw new DalDoesNotExistException(item.Id, typeof(Order));
-
-        items[idx] = Serialize(item);
-        SaveItems(items);
+        items[idx] = item;
+        Save(items);
     }
 
     public void Delete(int id)
     {
-        var items = LoadItems().ToList();
-        int removed = items.RemoveAll(x => (int)x.Element("Id")! == id);
+        var items = Load();
+        int removed = items.RemoveAll(o => o.Id == id);
         if (removed == 0) throw new DalDoesNotExistException(id, typeof(Order));
-        SaveItems(items);
+        Save(items);
     }
 
-    public void DeleteAll() => SaveItems(Array.Empty<XElement>());
+    public void DeleteAll()
+    {
+        Save(new List<Order>());
+    }
 }

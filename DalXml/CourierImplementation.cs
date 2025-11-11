@@ -51,10 +51,10 @@ internal class CourierImplementation : ICourier
       ? null
                 : (double.TryParse((string?)e.Element("MaxDistance"),
 NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : null),
-   TypeOfVehicle = (VehicleType)((int?)e.Element("TypeOfVehicle") ?? 0),
-     StartToWork = DateTime.Parse((string?)e.Element("StartToWork") ?? DateTime.MinValue.ToString("o"),
+            TypeOfVehicle = (VehicleType)((int?)e.Element("TypeOfVehicle") ?? 0),
+            StartToWork = DateTime.Parse((string?)e.Element("StartToWork") ?? DateTime.MinValue.ToString("o"),
  null, DateTimeStyles.RoundtripKind)
-      };
+        };
 
     // --- CRUD ---
 

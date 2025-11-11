@@ -6,13 +6,15 @@ namespace Dal
     internal static class Config
     {
         // (.2a) base config file name (without .xml)
-        internal const string s_config_data = "config-data";
+        // Use the same base name as the existing configuration file (data-config.xml).
+        internal const string s_config_data = "data-config";
         private static string DataConfigFile => s_config_data + ".xml";
 
         // (.2b) entity XML files
         internal const string s_couriers_xml = "couriers.xml";
         internal const string s_orders_xml = "orders.xml";
-        internal const string s_deliveries_xml = "deliveries.xml";
+        // note: the file name on disk is "deliverys.xml" (not "deliveries.xml"), so adjust the constant accordingly
+        internal const string s_deliveries_xml = "deliverys.xml";
 
         // counters initial values
         internal const int StartOrderId = 1;
@@ -146,7 +148,7 @@ namespace Dal
             Latitude = null;
             Longitude = null;
 
-            MaxDeliveryDistance = null;   
+            MaxDeliveryDistance = null;
 
             AvgSpeedCar = 0.0;
             AvgSpeedBike = 0.0;

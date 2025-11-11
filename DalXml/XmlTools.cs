@@ -6,6 +6,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Xml.Linq;
+using System.Xml.Serialization;
 
 namespace Dal
 {
@@ -93,6 +94,64 @@ namespace Dal
         }
 
         #endregion
+
+        // ------------------------------------------------------------
+        // XmlSerializer helpers for List<T>
+        // ------------------------------------------------------------
+
+        /// <summary>
+        /// Loads a list of objects from an XML file using XmlSerializer.
+        /// If the file does not exist or is empty, returns an empty list.
+        /// An optional rootName can be supplied to override the default ArrayOf* root element.
+        /// </summary>
+        public static List<T> LoadListFromXMLSerializer<T>(string xmlFileName, string? rootName = null)
+        {
+            if (string.IsNullOrWhiteSpace(xmlFileName))
+                throw new ArgumentException("XML file name must not be empty.", nameof(xmlFileName));
+
+            // Build serializer with or without custom root name
+            XmlSerializer serializer = rootName is null
+                ? new XmlSerializer(typeof(List<T>))
+                : new XmlSerializer(typeof(List<T>), new XmlRootAttribute(rootName));
+
+            if (!File.Exists(xmlFileName))
+                return new List<T>();
+
+            // If file exists but is empty, return empty list
+            var fileInfo = new FileInfo(xmlFileName);
+            if (fileInfo.Length == 0)
+                return new List<T>();
+
+            using var fs = File.Open(xmlFileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+            try
+            {
+                return serializer.Deserialize(fs) as List<T> ?? new List<T>();
+            }
+            catch
+            {
+                // If deserialization fails, return empty list rather than throwing
+                return new List<T>();
+            }
+        }
+
+        /// <summary>
+        /// Saves a list of objects to an XML file using XmlSerializer.
+        /// This method overwrites the file content. An optional rootName can be supplied to override the default ArrayOf* root element.
+        /// </summary>
+        public static void SaveListToXMLSerializer<T>(List<T> list, string xmlFileName, string? rootName = null)
+        {
+            if (list is null)
+                throw new ArgumentNullException(nameof(list));
+            if (string.IsNullOrWhiteSpace(xmlFileName))
+                throw new ArgumentException("XML file name must not be empty.", nameof(xmlFileName));
+
+            XmlSerializer serializer = rootName is null
+                ? new XmlSerializer(typeof(List<T>))
+                : new XmlSerializer(typeof(List<T>), new XmlRootAttribute(rootName));
+
+            using var fs = File.Open(xmlFileName, FileMode.Create, FileAccess.Write, FileShare.None);
+            serializer.Serialize(fs, list);
+        }
 
         #region XmlConfig - DateTime
 

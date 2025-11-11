@@ -17,11 +17,7 @@ internal class ConfigImplementation : IConfig
         set => Config.Clock = value;
     }
 
-    /// <summary>
-    /// Gets or sets the DAL maximum range stored in configuration.
-    /// </summary>
-
-
+    // note: the maximum delivery distance is exposed via the MaxDeliveryDistance property below.
     // Manager credentials
     public int ManagerId
     {
