@@ -1,7 +1,10 @@
-﻿namespace DalApi;
+namespace DalApi;
+
 using DO;
 
 /// <summary>
-/// Exposes CRUD operations specialized for delivery entities.
+/// Defines DAL CRUD access for delivery records with no business logic or validations.
 /// </summary>
-public interface IDelivery : ICrud<Delivery> {}
+public interface IDelivery : ICrud<Delivery>
+{
+}

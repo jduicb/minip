@@ -1,20 +1,11 @@
-/*
- * File Name: DataSource.cs
- * Project: dotNet5786_minip
- * Description: Defines the in-memory collections used by the DAL.
- * Author: Yossi Yossi
- * Creation Date: 03/11/2025
- */
-
 namespace Dal;
+
+using System.Collections.Generic;
 using DO;
 
 /// <summary>
-/// Provides the in-memory storage collections used by the data access layer.
+/// Provides DAL-only in-memory storage collections with no business logic or validations.
 /// </summary>
-/// <remarks>
-/// Responsible for sharing lists of domain entities across DAL components.
-/// </remarks>
 internal static class DataSource
 {
     internal static List<Order> Orders { get; } = new();
@@ -22,7 +13,7 @@ internal static class DataSource
     internal static List<Courier> Couriers { get; } = new();
 
     /// <summary>
-    /// Clears all entity collections.
+    /// Clears all DAL entity collections in memory.
     /// </summary>
     internal static void Reset()
     {

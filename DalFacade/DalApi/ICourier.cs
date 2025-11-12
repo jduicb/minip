@@ -1,7 +1,10 @@
-﻿namespace DalApi;
+namespace DalApi;
+
 using DO;
 
 /// <summary>
-/// Exposes CRUD operations specialized for courier entities.
+/// Defines DAL CRUD access for courier records with no business logic or validations.
 /// </summary>
-public interface ICourier : ICrud<Courier>{}
+public interface ICourier : ICrud<Courier>
+{
+}
