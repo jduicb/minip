@@ -9,14 +9,13 @@ using DO;
 internal class OrderImplementation : IOrder
 {
     private static readonly string FileName = Config.s_orders_xml;
-    private const string RootName = "Orders";
 
     /// <summary>
     /// Loads all orders from the XML file using XmlSerializer.
     /// </summary>
     private static List<Order> Load()
     {
-        return XMLTools.LoadListFromXMLSerializer<Order>(FileName, RootName);
+        return XMLTools.LoadListFromXMLSerializer<Order>(FileName);
     }
 
     /// <summary>
@@ -24,7 +23,7 @@ internal class OrderImplementation : IOrder
     /// </summary>
     private static void Save(List<Order> items)
     {
-        XMLTools.SaveListToXMLSerializer(items, FileName, RootName);
+        XMLTools.SaveListToXMLSerializer(items, FileName);
     }
 
     // --- CRUD ---

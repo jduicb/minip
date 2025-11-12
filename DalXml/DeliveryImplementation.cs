@@ -13,14 +13,13 @@ using System.Xml.Serialization;
 internal class DeliveryImplementation : IDelivery
 {
     private static readonly string FileName = Config.s_deliveries_xml;
-    private const string RootName = "Deliveries";
 
     /// <summary>
     /// Loads all deliveries from the XML file using XmlSerializer.
     /// </summary>
     private static List<Delivery> Load()
     {
-        return XMLTools.LoadListFromXMLSerializer<Delivery>(FileName, RootName);
+        return XMLTools.LoadListFromXMLSerializer<Delivery>(FileName);
     }
 
     /// <summary>
@@ -28,7 +27,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     private static void Save(List<Delivery> items)
     {
-        XMLTools.SaveListToXMLSerializer(items, FileName, RootName);
+        XMLTools.SaveListToXMLSerializer(items, FileName);
     }
 
     // --- CRUD ---
