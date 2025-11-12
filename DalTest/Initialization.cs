@@ -61,8 +61,8 @@ public static class Initialization
         if (opts.ResetFirst || hasData)
         {
             Console.WriteLine("Resetting database (clearing all data + config)...");
-      dal.ResetDB();
-            Console.WriteLine("? Database reset complete.\n");
+            dal.ResetDB();
+            Console.WriteLine("Database reset complete.\n");
         }
 
         // 2) Single RNG for reproducibility
@@ -71,17 +71,17 @@ public static class Initialization
         // 3) Seed Couriers
 Console.WriteLine($"Creating {opts.NumCouriers} couriers...");
         var courierIds = SeedCouriers(dal, opts.NumCouriers, rng);
-     Console.WriteLine($"? Created {courierIds.Count} couriers.\n");
+        Console.WriteLine($"Created {courierIds.Count} couriers.\n");
 
-// 4) Seed Orders
+        // 4) Seed Orders
       Console.WriteLine($"Creating {opts.NumOrders} orders...");
         var orderIds = SeedOrders(dal, opts.NumOrders, rng);
-  Console.WriteLine($"? Created {orderIds.Count} orders.\n");
+  Console.WriteLine($"Created {orderIds.Count} orders.\n");
 
         // 5) Seed Deliveries (with relation validation)
    Console.WriteLine($"Creating {opts.NumDeliveries} deliveries...");
      int deliveryCount = SeedDeliveries(dal, opts.NumDeliveries, orderIds, courierIds, rng, opts.AllowMultipleDeliveriesPerOrder);
-        Console.WriteLine($"? Created {deliveryCount} deliveries.\n");
+        Console.WriteLine($"Created {deliveryCount} deliveries.\n");
 
         // 6) Print summary with integrity checks
   PrintInitializationSummary(dal);
@@ -160,33 +160,33 @@ int id = dal.Order.Create(order);
     private static int SeedDeliveries(IDal dal, int count, List<int> orderIds, List<int> courierIds, Random rng, bool allowMultiplePerOrder)
     {
         if (orderIds.Count == 0 || courierIds.Count == 0)
- {
-      Console.WriteLine("? Warning: No orders or couriers available for deliveries.");
-         return 0;
+        {
+        Console.WriteLine("Warning: No orders or couriers available for deliveries.");
+          return 0;
         }
 
         // Prevent creating more deliveries than possible with 1:1 mapping
-        int maxDeliveries = allowMultiplePerOrder ? count : Math.Min(count, Math.Min(orderIds.Count, courierIds.Count));
+     int maxDeliveries = allowMultiplePerOrder ? count : Math.Min(count, Math.Min(orderIds.Count, courierIds.Count));
     
         var usedOrderIds = new HashSet<int>();
-        DateTime baseTime = dal.Config.Clock;
+   DateTime baseTime = dal.Config.Clock;
         int created = 0;
 
-        for (int i = 0; i < maxDeliveries; i++)
-        {
-            // Pick order (avoid reuse if not allowed)
-  int orderId;
-            int attempts = 0;
-         do
-            {
-             orderId = orderIds[rng.Next(orderIds.Count)];
-    attempts++;
-      if (attempts > 100) // Prevent infinite loop
-   {
-            Console.WriteLine($"? Warning: Could not find unique order after {attempts} attempts. Stopping delivery creation.");
-       return created;
-     }
-          } while (!allowMultiplePerOrder && usedOrderIds.Contains(orderId));
+  for (int i = 0; i < maxDeliveries; i++)
+ {
+         // Pick order (avoid reuse if not allowed)
+            int orderId;
+    int attempts = 0;
+            do
+         {
+        orderId = orderIds[rng.Next(orderIds.Count)];
+         attempts++;
+                if (attempts > 100) // Prevent infinite loop
+     {
+Console.WriteLine($"Warning: Could not find unique order after {attempts} attempts. Stopping delivery creation.");
+              return created;
+       }
+       } while (!allowMultiplePerOrder && usedOrderIds.Contains(orderId));
 
     usedOrderIds.Add(orderId);
 
@@ -269,32 +269,32 @@ throw new DalDoesNotExistException(orderId, typeof(Order));
         Console.WriteLine("\n--- Integrity Checks ---");
 
         // Check 1: All deliveries have valid order references
-        bool allDeliveriesHaveValidOrders = dal.Delivery.ReadAll()
-         .All(d => dal.Order.Read(d.OrderId) is not null);
-        Console.WriteLine($"? All deliveries reference valid orders: {allDeliveriesHaveValidOrders}");
+   bool allDeliveriesHaveValidOrders = dal.Delivery.ReadAll()
+      .All(d => dal.Order.Read(d.OrderId) is not null);
+        Console.WriteLine($"All deliveries reference valid orders: {allDeliveriesHaveValidOrders}");
 
-        // Check 2: All deliveries have valid courier references
+     // Check 2: All deliveries have valid courier references
         bool allDeliveriesHaveValidCouriers = dal.Delivery.ReadAll()
-       .All(d => dal.Courier.Read(d.CourierId) is not null);
-    Console.WriteLine($"? All deliveries reference valid couriers: {allDeliveriesHaveValidCouriers}");
+  .All(d => dal.Courier.Read(d.CourierId) is not null);
+        Console.WriteLine($"All deliveries reference valid couriers: {allDeliveriesHaveValidCouriers}");
 
         // Check 3: Count unique couriers assigned
         int uniqueCouriersAssigned = dal.Delivery.ReadAll()
-      .Select(d => d.CourierId)
-      .Distinct()
-     .Count();
-        Console.WriteLine($"? Unique couriers with deliveries: {uniqueCouriersAssigned}");
+  .Select(d => d.CourierId)
+     .Distinct()
+            .Count();
+        Console.WriteLine($"Unique couriers with deliveries: {uniqueCouriersAssigned}");
 
- // Check 4: Count unique orders with deliveries
-        int uniqueOrdersWithDeliveries = dal.Delivery.ReadAll()
-            .Select(d => d.OrderId)
-            .Distinct()
-       .Count();
-        Console.WriteLine($"? Unique orders with deliveries: {uniqueOrdersWithDeliveries}");
+        // Check 4: Count unique orders with deliveries
+   int uniqueOrdersWithDeliveries = dal.Delivery.ReadAll()
+      .Select(d => d.OrderId)
+     .Distinct()
+            .Count();
+        Console.WriteLine($"Unique orders with deliveries: {uniqueOrdersWithDeliveries}");
 
-        // Check 5: Active couriers percentage
-        int activeCouriers = dal.Courier.ReadAll().Count(c => c.Active);
+      // Check 5: Active couriers percentage
+     int activeCouriers = dal.Courier.ReadAll().Count(c => c.Active);
         double activePercentage = courierCount > 0 ? (activeCouriers * 100.0 / courierCount) : 0;
-     Console.WriteLine($"? Active couriers: {activeCouriers} ({activePercentage:F1}%)");
+        Console.WriteLine($"Active couriers: {activeCouriers} ({activePercentage:F1}%)");
     }
 }

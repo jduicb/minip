@@ -4,10 +4,26 @@ using DalApi;
 /// <summary>
 /// Provides a DAL-only XML-based implementation with no business validations.
 /// </summary>
-public  class DalXml : IDal
+public class DalXml : IDal
 {
+    public DalXml()
+    {
+        // ??? ???? ????? ???? (?????? ????? + ?????? ?????)
+        _ = XMLTools.LoadListFromXMLElement("data-config.xml"); // ????? ?????
+        _ = XMLTools.LoadListFromXMLElement(Dal.Config.s_couriers_xml);
+        _ = XMLTools.LoadListFromXMLElement(Dal.Config.s_orders_xml);
+        _ = XMLTools.LoadListFromXMLElement(Dal.Config.s_deliveries_xml);
+
+        // ?? ??? ??? ????? ??????? — ???? ?????? ????
+        bool needSeed =
+         XMLTools.LoadListFromXMLElement("data-config.xml").Element("NextOrderId") == null;
+
+        if (needSeed)
+Config.Reset();
+    }
+
     /// <summary>
-  /// Gets the DAL configuration accessor.
+    /// Gets the DAL configuration accessor.
     /// </summary>
     public IConfig Config { get; } = new ConfigImplementation();
 
@@ -16,7 +32,7 @@ public  class DalXml : IDal
     /// </summary>
     public ICourier Courier { get; } = new CourierImplementation();
 
-  /// <summary>
+    /// <summary>
     /// Gets the DAL delivery repository.
     /// </summary>
     public IDelivery Delivery { get; } = new DeliveryImplementation();
