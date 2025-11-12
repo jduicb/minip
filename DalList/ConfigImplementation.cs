@@ -1,6 +1,5 @@
 namespace Dal;
 
-using System;
 using DalApi;
 
 /// <summary>

@@ -1,7 +1,5 @@
 namespace DalApi;
 
-using System;
-
 /// <summary>
 /// Defines access to DAL configuration values with no business logic or validations.
 /// </summary>

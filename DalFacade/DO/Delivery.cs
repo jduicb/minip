@@ -1,7 +1,5 @@
 namespace DO;
 
-using System;
-
 /// <summary>
 /// Data transfer record representing a delivery assigned to a courier.
 /// </summary>
