@@ -1,8 +1,7 @@
-﻿namespace DO;
-
+namespace DO;
 
 /// <summary>
-/// Represents a delivery task assigned to a courier.
+/// Data transfer record representing a delivery assignment maintained exclusively by the DAL data source.
 /// </summary>
 public record Delivery
 {

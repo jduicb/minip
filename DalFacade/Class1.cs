@@ -1,7 +1,7 @@
 ﻿namespace DalFacade
 {
     /// <summary>
-    /// Serves as a placeholder facade entry point for the data access layer.
+    /// Placeholder DAL component reserved for technical integration with no business logic or validations.
     /// </summary>
     public class Class1
     {

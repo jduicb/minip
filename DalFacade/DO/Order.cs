@@ -1,8 +1,7 @@
-﻿namespace DO;
-
+namespace DO;
 
 /// <summary>
-/// Represents a customer order requesting a delivery service.
+/// Data transfer record representing a customer delivery request maintained exclusively by the DAL data source.
 /// </summary>
 public record Order
 {

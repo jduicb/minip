@@ -1,22 +1,45 @@
-﻿namespace DO;
-
-
-/// <summary>
-/// Identifies the type of vehicle a courier operates.
-/// </summary>
-public enum VehicleType { Car, Motorcycle, Bicycle, Foot }
+namespace DO;
 
 /// <summary>
-/// Specifies the available delivery service levels.
+/// Data transfer enumeration representing courier vehicle types maintained by the DAL data source.
 /// </summary>
-public enum DeliveryType { Regular, Express }
+public enum VehicleType
+{
+    Car,
+    Motorcycle,
+    Bicycle,
+    Foot
+}
 
 /// <summary>
-/// Describes the progress state of a delivery.
+/// Data transfer enumeration representing delivery service levels maintained by the DAL data source.
 /// </summary>
-public enum DeliveryStatus { Created, Assigned, PickedUp, Delivered, Canceled }
+public enum DeliveryType
+{
+    Regular,
+    Express
+}
 
 /// <summary>
-/// Describes the lifecycle stages of an order.
+/// Data transfer enumeration representing delivery progress maintained by the DAL data source.
 /// </summary>
-public enum OrderStatus { New, Preparing, Completed, Canceled }
+public enum DeliveryStatus
+{
+    Created,
+    Assigned,
+    PickedUp,
+    Delivered,
+    Canceled
+}
+
+/// <summary>
+/// Data transfer enumeration representing the order lifecycle maintained by the DAL data source.
+/// </summary>
+public enum OrderStatus
+{
+    New,
+    Preparing,
+    Completed,
+    Canceled
+}
+
