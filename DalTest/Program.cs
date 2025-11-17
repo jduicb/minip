@@ -1,5 +1,4 @@
 namespace DalTest;
-using Dal;
 using DalApi;
 using DO;
 using System;
@@ -8,7 +7,7 @@ using System.Linq;
 
 internal class Program
 {
-    static readonly IDal s_dal = Factory.Get;
+    static readonly IDal s_dal = Factory.Get; // Stage 4
     private const string DateTimeFormat = "dd/MM/yyyy HH:mm:ss";
 
     private enum MainMenu
@@ -623,31 +622,7 @@ internal class Program
     {
         Console.WriteLine("\n=== INITIALIZE DATA WITH OPTIONS ===\n");
         
-        // Ask for custom options or use defaults
-        Console.Write("Use custom settings? (y/n, default=n): ");
-        string? response = Console.ReadLine();
-        
-        if (string.Equals(response?.Trim(), "y", StringComparison.OrdinalIgnoreCase))
-        {
-            int numCouriers = AskInt("Number of couriers (default=10): ", 1, 100);
-            int numOrders = AskInt("Number of orders (default=20): ", 1, 200);
-            int numDeliveries = AskInt("Number of deliveries (default=15): ", 1, 100);
-            int seed = AskInt("Random seed (default=42): ", 0, int.MaxValue);
-            
-            Initialization.Do(
-                s_dal,
-                resetFirst: true,
-                numCouriers: numCouriers,
-                numOrders: numOrders,
-                numDeliveries: numDeliveries,
-                seed: seed,
-                allowMultipleDeliveriesPerOrder: false
-            );
-        }
-        else
-        {
-            // Use defaults
-            Initialization.Do(s_dal);
-        }
+        // Stage 4: Call Initialization.Do() without parameters
+        Initialization.Do();
     }
 }

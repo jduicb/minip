@@ -8,11 +8,12 @@ using DO;
 
 /// <summary>
 /// Provides data initialization (seeding) for the DAL layer.
-/// Stage 1-2 compliant: uses only Create() calls, LINQ-based validation, and proper exception handling.
+/// Stage 4 compliant: uses Factory.Get to obtain DAL instance, no parameters required.
 /// </summary>
 public static class Initialization
 {
     private static IDal? s_dal;
+    
     // Realistic addresses around Tel Aviv (company location)
     private static readonly (string Address, double Lat, double Lng)[] s_addresses = new[]
     {
@@ -40,26 +41,24 @@ public static class Initialization
 
     /// <summary>
     /// Seeds the DAL with initial data.
-    /// Stage 1-2 compliant: Reset-first policy, single RNG, LINQ validation, proper relations.
+    /// Stage 4: Obtains DAL instance via Factory.Get, uses default initialization values.
     /// </summary>
-    /// <param name="dal">DAL instance to seed.</param>
-    /// <param name="resetFirst">Whether to call ResetDB() before seeding (default: true).</param>
-    /// <param name="numCouriers">Number of couriers to create (default: 10).</param>
-    /// <param name="numOrders">Number of orders to create (default: 20).</param>
-    /// <param name="numDeliveries">Number of deliveries to create (default: 15).</param>
-    /// <param name="seed">Random seed for reproducibility (default: 42).</param>
-    /// <param name="allowMultipleDeliveriesPerOrder">Whether to allow multiple deliveries per order (default: false for Stage 1-2).</param>
-    public static void Do()
+    public static void Do() // Stage 4 - no parameters
     {
+        // Stage 4: Get DAL instance from Factory
+        s_dal = Factory.Get;
+        if (s_dal is null)
+            throw new NullReferenceException("DAL object cannot be null!");
+
+        IDal dal = s_dal;
+
+        // Default initialization values (previously from InitOptions)
         bool resetFirst = true;
         int numCouriers = 10;
         int numOrders = 20;
         int numDeliveries = 15;
         int seed = 42;
-        IDal dal = Factory.Get;
         bool allowMultipleDeliveriesPerOrder = false;
-        if (dal is null)
-            throw new ArgumentNullException(nameof(dal), "DAL object cannot be null!");
 
         Console.WriteLine("=== DATA INITIALIZATION STARTED ===\n");
 
@@ -108,53 +107,53 @@ public static class Initialization
     {
         var ids = new List<int>();
         var vehicleTypes = Enum.GetValues<VehicleType>();
-    DateTime baseTime = dal.Config.Clock;
+        DateTime baseTime = dal.Config.Clock;
 
-  for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++)
         {
-         var courier = new Courier
-        {
-       // ID assigned by DAL
-        FullName = $"Courier {i + 1}",
-  PhoneNumber = $"050-{rng.Next(1000000, 9999999):D7}",
-           Email = $"courier{i + 1}@deliveryco.com",
- Password = $"pass{i + 1}",
-      Active = true,
-       MaxDistance = 20 + rng.Next(0, 30), // 20-50 km
-     TypeOfVehicle = vehicleTypes[i % vehicleTypes.Length], // Rotate through all 4 types
-     StartToWork = baseTime.AddDays(-rng.Next(1, 365)) // Started 1-365 days ago
-          };
+            var courier = new Courier
+            {
+                // ID assigned by DAL
+                FullName = $"Courier {i + 1}",
+                PhoneNumber = $"050-{rng.Next(1000000, 9999999):D7}",
+                Email = $"courier{i + 1}@deliveryco.com",
+                Password = $"pass{i + 1}",
+                Active = true,
+                MaxDistance = 20 + rng.Next(0, 30), // 20-50 km
+                TypeOfVehicle = vehicleTypes[i % vehicleTypes.Length], // Rotate through all 4 types
+                StartToWork = baseTime.AddDays(-rng.Next(1, 365)) // Started 1-365 days ago
+            };
 
             int id = dal.Courier.Create(courier);
             ids.Add(id);
         }
 
-   return ids;
- }
+        return ids;
+    }
 
     private static List<int> SeedOrders(IDal dal, int count, Random rng)
-  {
+    {
         var ids = new List<int>();
         var deliveryTypes = Enum.GetValues<DeliveryType>();
 
- for (int i = 0; i < count; i++)
-      {
-     var addr = s_addresses[i % s_addresses.Length];
+        for (int i = 0; i < count; i++)
+        {
+            var addr = s_addresses[i % s_addresses.Length];
 
             var order = new Order
-       {
-         // ID assigned by DAL
-           TypeOfOrder = deliveryTypes[rng.Next(deliveryTypes.Length)],
+            {
+                // ID assigned by DAL
+                TypeOfOrder = deliveryTypes[rng.Next(deliveryTypes.Length)],
                 OrderDescription = $"Package {i + 1}: {GeneratePackageDescription(rng)}",
-            OrderAddress = addr.Address,
-        Latitude = addr.Lat,
-         Longitude = addr.Lng,
-         CustomerName = $"Customer {i + 1}",
-      CustomerPhone = $"052-{rng.Next(1000000, 9999999):D7}"
+                OrderAddress = addr.Address,
+                Latitude = addr.Lat,
+                Longitude = addr.Lng,
+                CustomerName = $"Customer {i + 1}",
+                CustomerPhone = $"052-{rng.Next(1000000, 9999999):D7}"
             };
 
-int id = dal.Order.Create(order);
- ids.Add(id);
+            int id = dal.Order.Create(order);
+            ids.Add(id);
         }
 
         return ids;
@@ -164,68 +163,68 @@ int id = dal.Order.Create(order);
     {
         if (orderIds.Count == 0 || courierIds.Count == 0)
         {
-        Console.WriteLine("Warning: No orders or couriers available for deliveries.");
-          return 0;
+            Console.WriteLine("Warning: No orders or couriers available for deliveries.");
+            return 0;
         }
 
         // Prevent creating more deliveries than possible with 1:1 mapping
-     int maxDeliveries = allowMultiplePerOrder ? count : Math.Min(count, Math.Min(orderIds.Count, courierIds.Count));
-    
+        int maxDeliveries = allowMultiplePerOrder ? count : Math.Min(count, Math.Min(orderIds.Count, courierIds.Count));
+
         var usedOrderIds = new HashSet<int>();
-   DateTime baseTime = dal.Config.Clock;
+        DateTime baseTime = dal.Config.Clock;
         int created = 0;
 
-  for (int i = 0; i < maxDeliveries; i++)
- {
-         // Pick order (avoid reuse if not allowed)
+        for (int i = 0; i < maxDeliveries; i++)
+        {
+            // Pick order (avoid reuse if not allowed)
             int orderId;
-    int attempts = 0;
+            int attempts = 0;
             do
-         {
-        orderId = orderIds[rng.Next(orderIds.Count)];
-         attempts++;
+            {
+                orderId = orderIds[rng.Next(orderIds.Count)];
+                attempts++;
                 if (attempts > 100) // Prevent infinite loop
-     {
-Console.WriteLine($"Warning: Could not find unique order after {attempts} attempts. Stopping delivery creation.");
-              return created;
-       }
-       } while (!allowMultiplePerOrder && usedOrderIds.Contains(orderId));
+                {
+                    Console.WriteLine($"Warning: Could not find unique order after {attempts} attempts. Stopping delivery creation.");
+                    return created;
+                }
+            } while (!allowMultiplePerOrder && usedOrderIds.Contains(orderId));
 
-    usedOrderIds.Add(orderId);
+            usedOrderIds.Add(orderId);
 
-     // Pick courier (round-robin to distribute load)
-   int courierId = courierIds[i % courierIds.Count];
+            // Pick courier (round-robin to distribute load)
+            int courierId = courierIds[i % courierIds.Count];
 
-     // VALIDATE RELATIONS USING DAL (LINQ-based - Stage 2 compliant)
-     var orderExists = dal.Order.Read(orderId) is not null;
-          var courierExists = dal.Courier.Read(courierId) is not null;
+            // VALIDATE RELATIONS USING DAL (LINQ-based - Stage 2 compliant)
+            var orderExists = dal.Order.Read(orderId) is not null;
+            var courierExists = dal.Courier.Read(courierId) is not null;
 
             if (!orderExists)
-throw new DalDoesNotExistException(orderId, typeof(Order));
-     if (!courierExists)
+                throw new DalDoesNotExistException(orderId, typeof(Order));
+            if (!courierExists)
                 throw new DalDoesNotExistException(courierId, typeof(Courier));
 
-          // Calculate realistic distance using Haversine (simplified)
+            // Calculate realistic distance using Haversine (simplified)
             var order = dal.Order.Read(orderId)!;
-    double distance = CalculateDistance(order.Latitude ?? 0, order.Longitude ?? 0, rng);
+            double distance = CalculateDistance(order.Latitude ?? 0, order.Longitude ?? 0, rng);
 
-    var delivery = new Delivery
+            var delivery = new Delivery
             {
-            // ID assigned by DAL
-     OrderId = orderId,
-            CourierId = courierId,
-     TypeOfDelivery = order.TypeOfOrder,
-           TimeStartOfDelivery = baseTime.AddHours(-rng.Next(1, 48)), // Started 1-48 hours ago
-        Distance = distance,
-  StatusOfTheEndDelivery = (DeliveryStatus)rng.Next(0, 3), // Created/Assigned/PickedUp (not yet Delivered)
+                // ID assigned by DAL
+                OrderId = orderId,
+                CourierId = courierId,
+                TypeOfDelivery = order.TypeOfOrder,
+                TimeStartOfDelivery = baseTime.AddHours(-rng.Next(1, 48)), // Started 1-48 hours ago
+                Distance = distance,
+                StatusOfTheEndDelivery = (DeliveryStatus)rng.Next(0, 3), // Created/Assigned/PickedUp (not yet Delivered)
                 TimeEndOfDelivery = null // Not completed yet
-      };
+            };
 
-        dal.Delivery.Create(delivery);
-        created++;
- }
+            dal.Delivery.Create(delivery);
+            created++;
+        }
 
-   return created;
+        return created;
     }
 
     // -------------------------------------------------------------------------
@@ -233,8 +232,8 @@ throw new DalDoesNotExistException(orderId, typeof(Order));
     // -------------------------------------------------------------------------
 
     private static string GeneratePackageDescription(Random rng)
- {
-    string[] items = { "Electronics", "Clothing", "Books", "Food", "Furniture", "Documents", "Toys", "Cosmetics" };
+    {
+        string[] items = { "Electronics", "Clothing", "Books", "Food", "Furniture", "Documents", "Toys", "Cosmetics" };
         return items[rng.Next(items.Length)];
     }
 
@@ -247,12 +246,12 @@ throw new DalDoesNotExistException(orderId, typeof(Order));
         // Rough Haversine formula (simplified for small distances)
         double dLat = Math.Abs(lat - companyLat);
         double dLng = Math.Abs(lng - companyLng);
-    double distance = Math.Sqrt(dLat * dLat + dLng * dLng) * 111; // ~111 km per degree
+        double distance = Math.Sqrt(dLat * dLat + dLng * dLng) * 111; // ~111 km per degree
 
         // Add some random variation (±20%)
         distance *= (0.8 + rng.NextDouble() * 0.4);
 
- return Math.Round(distance, 2);
+        return Math.Round(distance, 2);
     }
 
     private static void PrintInitializationSummary(IDal dal)
@@ -266,37 +265,37 @@ throw new DalDoesNotExistException(orderId, typeof(Order));
 
         Console.WriteLine($"Couriers:   {courierCount}");
         Console.WriteLine($"Orders:     {orderCount}");
- Console.WriteLine($"Deliveries: {deliveryCount}");
+        Console.WriteLine($"Deliveries: {deliveryCount}");
 
         // Integrity checks (LINQ-only validation - Stage 2 compliant)
         Console.WriteLine("\n--- Integrity Checks ---");
 
         // Check 1: All deliveries have valid order references
-   bool allDeliveriesHaveValidOrders = dal.Delivery.ReadAll()
-      .All(d => dal.Order.Read(d.OrderId) is not null);
+        bool allDeliveriesHaveValidOrders = dal.Delivery.ReadAll()
+            .All(d => dal.Order.Read(d.OrderId) is not null);
         Console.WriteLine($"All deliveries reference valid orders: {allDeliveriesHaveValidOrders}");
 
-     // Check 2: All deliveries have valid courier references
+        // Check 2: All deliveries have valid courier references
         bool allDeliveriesHaveValidCouriers = dal.Delivery.ReadAll()
-  .All(d => dal.Courier.Read(d.CourierId) is not null);
+            .All(d => dal.Courier.Read(d.CourierId) is not null);
         Console.WriteLine($"All deliveries reference valid couriers: {allDeliveriesHaveValidCouriers}");
 
         // Check 3: Count unique couriers assigned
         int uniqueCouriersAssigned = dal.Delivery.ReadAll()
-  .Select(d => d.CourierId)
-     .Distinct()
+            .Select(d => d.CourierId)
+            .Distinct()
             .Count();
         Console.WriteLine($"Unique couriers with deliveries: {uniqueCouriersAssigned}");
 
         // Check 4: Count unique orders with deliveries
-   int uniqueOrdersWithDeliveries = dal.Delivery.ReadAll()
-      .Select(d => d.OrderId)
-     .Distinct()
+        int uniqueOrdersWithDeliveries = dal.Delivery.ReadAll()
+            .Select(d => d.OrderId)
+            .Distinct()
             .Count();
         Console.WriteLine($"Unique orders with deliveries: {uniqueOrdersWithDeliveries}");
 
-      // Check 5: Active couriers percentage
-     int activeCouriers = dal.Courier.ReadAll().Count(c => c.Active);
+        // Check 5: Active couriers percentage
+        int activeCouriers = dal.Courier.ReadAll().Count(c => c.Active);
         double activePercentage = courierCount > 0 ? (activeCouriers * 100.0 / courierCount) : 0;
         Console.WriteLine($"Active couriers: {activeCouriers} ({activePercentage:F1}%)");
     }
