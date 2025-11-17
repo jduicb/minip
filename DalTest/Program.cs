@@ -621,35 +621,33 @@ internal class Program
 
     private static void InitializeWithOptions()
     {
- Console.WriteLine("\n=== INITIALIZE DATA WITH OPTIONS ===\n");
+        Console.WriteLine("\n=== INITIALIZE DATA WITH OPTIONS ===\n");
         
         // Ask for custom options or use defaults
         Console.Write("Use custom settings? (y/n, default=n): ");
-    string? response = Console.ReadLine();
+        string? response = Console.ReadLine();
         
-    if (string.Equals(response?.Trim(), "y", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(response?.Trim(), "y", StringComparison.OrdinalIgnoreCase))
         {
-int numCouriers = AskInt("Number of couriers (default=10): ", 1, 100);
+            int numCouriers = AskInt("Number of couriers (default=10): ", 1, 100);
             int numOrders = AskInt("Number of orders (default=20): ", 1, 200);
-        int numDeliveries = AskInt("Number of deliveries (default=15): ", 1, 100);
-          int seed = AskInt("Random seed (default=42): ", 0, int.MaxValue);
-     
-            var opts = new InitOptions
-            {
- ResetFirst = true,
-        NumCouriers = numCouriers,
-    NumOrders = numOrders,
-     NumDeliveries = numDeliveries,
-     Seed = seed,
-    AllowMultipleDeliveriesPerOrder = false
-    };
-          
-          Initialization.Do(s_dal, opts);
+            int numDeliveries = AskInt("Number of deliveries (default=15): ", 1, 100);
+            int seed = AskInt("Random seed (default=42): ", 0, int.MaxValue);
+            
+            Initialization.Do(
+                s_dal,
+                resetFirst: true,
+                numCouriers: numCouriers,
+                numOrders: numOrders,
+                numDeliveries: numDeliveries,
+                seed: seed,
+                allowMultipleDeliveriesPerOrder: false
+            );
         }
         else
-  {
+        {
             // Use defaults
-  Initialization.Do(s_dal);
-      }
+            Initialization.Do(s_dal);
+        }
     }
 }

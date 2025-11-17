@@ -12,7 +12,7 @@ using DO;
 /// </summary>
 public static class Initialization
 {
- // Realistic addresses around Tel Aviv (company location)
+    // Realistic addresses around Tel Aviv (company location)
     private static readonly (string Address, double Lat, double Lng)[] s_addresses = new[]
     {
         ("Dizengoff St 50, Tel Aviv", 32.0853, 34.7818),
@@ -20,7 +20,7 @@ public static class Initialization
         ("Allenby St 88, Tel Aviv", 32.0644, 34.7701),
         ("Ben Yehuda St 123, Tel Aviv", 32.0808, 34.7730),
         ("King George St 45, Tel Aviv", 32.0739, 34.7752),
-      ("Rabin Square 1, Tel Aviv", 32.0808, 34.7806),
+        ("Rabin Square 1, Tel Aviv", 32.0808, 34.7806),
         ("Jaffa Port, Jaffa", 32.0543, 34.7516),
         ("Carmel Market 10, Tel Aviv", 32.0752, 34.7695),
         ("Neve Tzedek 7, Tel Aviv", 32.0591, 34.7623),
@@ -29,9 +29,9 @@ public static class Initialization
         ("Ibn Gabirol St 71, Tel Aviv", 32.0833, 34.7814),
         ("Sheinkin St 42, Tel Aviv", 32.0684, 34.7730),
         ("Dizengoff Center, Tel Aviv", 32.0780, 34.7749),
- ("Tel Aviv Port, Tel Aviv", 32.1095, 34.7820),
-      ("Sarona Market, Tel Aviv", 32.0722, 34.7874),
- ("Levinsky Market 5, Tel Aviv", 32.0602, 34.7676),
+        ("Tel Aviv Port, Tel Aviv", 32.1095, 34.7820),
+        ("Sarona Market, Tel Aviv", 32.0722, 34.7874),
+        ("Levinsky Market 5, Tel Aviv", 32.0602, 34.7676),
         ("Basel St 18, Tel Aviv", 32.0925, 34.7822),
         ("HaShalom Station, Tel Aviv", 32.0682, 34.7953),
         ("Azrieli Center, Tel Aviv", 32.0742, 34.7915)
@@ -39,26 +39,36 @@ public static class Initialization
 
     /// <summary>
     /// Seeds the DAL with initial data.
-  /// Stage 1-2 compliant: Reset-first policy, single RNG, LINQ validation, proper relations.
+    /// Stage 1-2 compliant: Reset-first policy, single RNG, LINQ validation, proper relations.
     /// </summary>
     /// <param name="dal">DAL instance to seed.</param>
-  /// <param name="opts">Initialization options (null = defaults).</param>
-    public static void Do(IDal dal, InitOptions? opts = null)
+    /// <param name="resetFirst">Whether to call ResetDB() before seeding (default: true).</param>
+    /// <param name="numCouriers">Number of couriers to create (default: 10).</param>
+    /// <param name="numOrders">Number of orders to create (default: 20).</param>
+    /// <param name="numDeliveries">Number of deliveries to create (default: 15).</param>
+    /// <param name="seed">Random seed for reproducibility (default: 42).</param>
+    /// <param name="allowMultipleDeliveriesPerOrder">Whether to allow multiple deliveries per order (default: false for Stage 1-2).</param>
+    public static void Do(
+        IDal dal,
+        bool resetFirst = true,
+        int numCouriers = 10,
+        int numOrders = 20,
+        int numDeliveries = 15,
+        int seed = 42,
+        bool allowMultipleDeliveriesPerOrder = false)
     {
         if (dal is null)
             throw new ArgumentNullException(nameof(dal), "DAL object cannot be null!");
 
-        opts ??= new InitOptions();
-
         Console.WriteLine("=== DATA INITIALIZATION STARTED ===\n");
 
-  // 1) Reset-first policy (Stage 2 compliant)
-      bool hasData =
-      dal.Courier.ReadAll().Any() ||
-         dal.Order.ReadAll().Any() ||
-    dal.Delivery.ReadAll().Any();
+        // 1) Reset-first policy (Stage 2 compliant)
+        bool hasData =
+            dal.Courier.ReadAll().Any() ||
+            dal.Order.ReadAll().Any() ||
+            dal.Delivery.ReadAll().Any();
 
-        if (opts.ResetFirst || hasData)
+        if (resetFirst || hasData)
         {
             Console.WriteLine("Resetting database (clearing all data + config)...");
             dal.ResetDB();
@@ -66,35 +76,27 @@ public static class Initialization
         }
 
         // 2) Single RNG for reproducibility
-        var rng = new Random(opts.Seed);
+        var rng = new Random(seed);
 
         // 3) Seed Couriers
-Console.WriteLine($"Creating {opts.NumCouriers} couriers...");
-        var courierIds = SeedCouriers(dal, opts.NumCouriers, rng);
+        Console.WriteLine($"Creating {numCouriers} couriers...");
+        var courierIds = SeedCouriers(dal, numCouriers, rng);
         Console.WriteLine($"Created {courierIds.Count} couriers.\n");
 
         // 4) Seed Orders
-      Console.WriteLine($"Creating {opts.NumOrders} orders...");
-        var orderIds = SeedOrders(dal, opts.NumOrders, rng);
-  Console.WriteLine($"Created {orderIds.Count} orders.\n");
+        Console.WriteLine($"Creating {numOrders} orders...");
+        var orderIds = SeedOrders(dal, numOrders, rng);
+        Console.WriteLine($"Created {orderIds.Count} orders.\n");
 
         // 5) Seed Deliveries (with relation validation)
-   Console.WriteLine($"Creating {opts.NumDeliveries} deliveries...");
-     int deliveryCount = SeedDeliveries(dal, opts.NumDeliveries, orderIds, courierIds, rng, opts.AllowMultipleDeliveriesPerOrder);
+        Console.WriteLine($"Creating {numDeliveries} deliveries...");
+        int deliveryCount = SeedDeliveries(dal, numDeliveries, orderIds, courierIds, rng, allowMultipleDeliveriesPerOrder);
         Console.WriteLine($"Created {deliveryCount} deliveries.\n");
 
         // 6) Print summary with integrity checks
-  PrintInitializationSummary(dal);
+        PrintInitializationSummary(dal);
 
-  Console.WriteLine("\n=== DATA INITIALIZATION COMPLETED SUCCESSFULLY ===");
-    }
-
-    /// <summary>
- /// Legacy entry point for backward compatibility (uses defaults).
-    /// </summary>
-    public static void Do(IDal dal)
-    {
-        Do(dal, new InitOptions());
+        Console.WriteLine("\n=== DATA INITIALIZATION COMPLETED SUCCESSFULLY ===");
     }
 
     // -------------------------------------------------------------------------
