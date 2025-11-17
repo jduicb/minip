@@ -48,15 +48,15 @@ public static class Initialization
     /// <param name="numDeliveries">Number of deliveries to create (default: 15).</param>
     /// <param name="seed">Random seed for reproducibility (default: 42).</param>
     /// <param name="allowMultipleDeliveriesPerOrder">Whether to allow multiple deliveries per order (default: false for Stage 1-2).</param>
-    public static void Do(
-        IDal dal,
-        bool resetFirst = true,
-        int numCouriers = 10,
-        int numOrders = 20,
-        int numDeliveries = 15,
-        int seed = 42,
-        bool allowMultipleDeliveriesPerOrder = false)
+    public static void Do()
     {
+        bool resetFirst = true;
+        int numCouriers = 10;
+        int numOrders = 20;
+        int numDeliveries = 15;
+        int seed = 42;
+        IDal dal = Factory.Get;
+        bool allowMultipleDeliveriesPerOrder = false;
         if (dal is null)
             throw new ArgumentNullException(nameof(dal), "DAL object cannot be null!");
 
