@@ -1,3 +1,7 @@
+using System.Runtime.CompilerServices;
+
+[assembly: InternalsVisibleTo("DalTest")]
+
 namespace Dal;
 using DalApi;
 using DO;
@@ -5,8 +9,18 @@ using DO;
 /// <summary>
 /// Provides a DAL-only in-memory implementation with no business validations.
 /// </summary>
-public sealed class DalList : IDal
+internal sealed class DalList : IDal
 {
+    /// <summary>
+    /// Gets the singleton instance of DalList.
+    /// </summary>
+    public static IDal Instance { get; } = new DalList();
+
+    /// <summary>
+    /// Private constructor to prevent external instantiation.
+    /// </summary>
+    private DalList() { }
+
     /// <summary>
     /// Gets the DAL configuration accessor.
     /// </summary>

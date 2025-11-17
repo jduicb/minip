@@ -4,17 +4,24 @@ using DalApi;
 /// <summary>
 /// Provides a DAL-only XML-based implementation with no business validations.
 /// </summary>
-public class DalXml : IDal
+internal sealed class DalXml : IDal
 {
-    public DalXml()
+    /// <summary>
+    /// Gets the singleton instance of DalXml.
+    /// </summary>
+    public static IDal Instance { get; } = new DalXml();
+
+    /// <summary>
+    /// Private constructor to prevent external instantiation.
+    /// </summary>
+    private DalXml()
     {
-        // ??? ???? ????? ???? (?????? ????? + ?????? ?????)
-        _ = XMLTools.LoadListFromXMLElement("data-config.xml"); // ????? ?????
+        _ = XMLTools.LoadListFromXMLElement("data-config.xml");
         _ = XMLTools.LoadListFromXMLElement(Dal.Config.s_couriers_xml);
         _ = XMLTools.LoadListFromXMLElement(Dal.Config.s_orders_xml);
         _ = XMLTools.LoadListFromXMLElement(Dal.Config.s_deliveries_xml);
 
-        // ?? ??? ??? ????? ??????? — ???? ?????? ????
+    
         bool needSeed =
          XMLTools.LoadListFromXMLElement("data-config.xml").Element("NextOrderId") == null;
 
