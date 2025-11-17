@@ -7,7 +7,7 @@ using System.Linq;
 
 internal class Program
 {
-    static readonly IDal s_dal = Factory.Get; // Stage 4
+    static readonly IDal s_dal = Factory.Get; 
     private const string DateTimeFormat = "dd/MM/yyyy HH:mm:ss";
 
     private enum MainMenu
@@ -622,7 +622,6 @@ internal class Program
     {
         Console.WriteLine("\n=== INITIALIZE DATA WITH OPTIONS ===\n");
         
-        // Stage 4: Call Initialization.Do() without parameters
         Initialization.Do();
     }
 }
