@@ -37,12 +37,12 @@ internal static class AdminManager //stage 4
         // - (students become not active after 5 years etc.)
 
         //TO_DO: //stage 4
-       // StudentManager.PeriodicStudentsUpdates(oldClock, newClock); //stage 4. to be removed in stage 7 and replaced as below
+        // CourierManager.PeriodicCouriersUpdates(oldClock, newClock); //stage 4. to be removed in stage 7 and replaced as below
         //...
 
         //TO_DO: //stage 7
         //if (_periodicTask is null || _periodicTask.IsCompleted) //stage 7
-        //    _periodicTask = Task.Run(() => StudentManager.PeriodicStudentsUpdates(oldClock, newClock));
+        //    _periodicTask = Task.Run(() => CourierManager.PeriodicCouriersUpdates(oldClock, newClock));
         //...
 
         //Calling all the observers of clock update
@@ -56,10 +56,20 @@ internal static class AdminManager //stage 4
     internal static BO.Config GetConfig() //stage 4
     => new BO.Config()
     {
-        MaxDeliveryDistance = s_dal.Config.MaxDeliveryDistance
-        //TO_DO: //stage 4
-        //add an assignment for each configuration property
-        //...
+        Clock = s_dal.Config.Clock,
+        ManagerId = s_dal.Config.ManagerId,
+        ManagerPassword = s_dal.Config.ManagerPassword,
+        CompanyAddress = s_dal.Config.CompanyAddress,
+        Latitude = s_dal.Config.Latitude,
+        Longitude = s_dal.Config.Longitude,
+        MaxDeliveryDistance = s_dal.Config.MaxDeliveryDistance,
+        AvgSpeedCar = s_dal.Config.AvgSpeedCar,
+        AvgSpeedBike = s_dal.Config.AvgSpeedBike,
+        AvgSpeedBicycle = s_dal.Config.AvgSpeedBicycle,
+        AvgSpeedOnFoot = s_dal.Config.AvgSpeedOnFoot,
+        OrderTakingTime = s_dal.Config.OrderTakingTime,
+        RiskRange = s_dal.Config.RiskRange,
+        Inactivity = s_dal.Config.Inactivity
     };
 
     /// <summary>
@@ -70,14 +80,89 @@ internal static class AdminManager //stage 4
     {
         bool configChanged = false; // stage 5
 
+        if (s_dal.Config.Clock != configuration.Clock) //stage 4
+        {
+            s_dal.Config.Clock = configuration.Clock;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.ManagerId != configuration.ManagerId) //stage 4
+        {
+            s_dal.Config.ManagerId = configuration.ManagerId;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.ManagerPassword != configuration.ManagerPassword) //stage 4
+        {
+            s_dal.Config.ManagerPassword = configuration.ManagerPassword;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.CompanyAddress != configuration.CompanyAddress) //stage 4
+        {
+            s_dal.Config.CompanyAddress = configuration.CompanyAddress;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.Latitude != configuration.Latitude) //stage 4
+        {
+            s_dal.Config.Latitude = configuration.Latitude;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.Longitude != configuration.Longitude) //stage 4
+        {
+            s_dal.Config.Longitude = configuration.Longitude;
+            configChanged = true;
+        }
+
         if (s_dal.Config.MaxDeliveryDistance != configuration.MaxDeliveryDistance) //stage 4
         {
             s_dal.Config.MaxDeliveryDistance = configuration.MaxDeliveryDistance; 
             configChanged = true;
         }
-        //TO_DO: //stage 4
-        //add a condition+assignment for each configuration property
-        //...
+
+        if (s_dal.Config.AvgSpeedCar != configuration.AvgSpeedCar) //stage 4
+        {
+            s_dal.Config.AvgSpeedCar = configuration.AvgSpeedCar;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.AvgSpeedBike != configuration.AvgSpeedBike) //stage 4
+        {
+            s_dal.Config.AvgSpeedBike = configuration.AvgSpeedBike;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.AvgSpeedBicycle != configuration.AvgSpeedBicycle) //stage 4
+        {
+            s_dal.Config.AvgSpeedBicycle = configuration.AvgSpeedBicycle;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.AvgSpeedOnFoot != configuration.AvgSpeedOnFoot) //stage 4
+        {
+            s_dal.Config.AvgSpeedOnFoot = configuration.AvgSpeedOnFoot;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.OrderTakingTime != configuration.OrderTakingTime) //stage 4
+        {
+            s_dal.Config.OrderTakingTime = configuration.OrderTakingTime;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.RiskRange != configuration.RiskRange) //stage 4
+        {
+            s_dal.Config.RiskRange = configuration.RiskRange;
+            configChanged = true;
+        }
+
+        if (s_dal.Config.Inactivity != configuration.Inactivity) //stage 4
+        {
+            s_dal.Config.Inactivity = configuration.Inactivity;
+            configChanged = true;
+        }
 
         //Calling all the observers of configuration update
         if (configChanged) // stage 5
