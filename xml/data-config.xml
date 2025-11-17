@@ -1,10 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Config>
-  <NextOrderId>1</NextOrderId>
-  <NextDeliveryId>1</NextDeliveryId>
-  <NextCourierId>1</NextCourierId>
+  <NextOrderId>21</NextOrderId>
+  <NextDeliveryId>11</NextDeliveryId>
+  <NextCourierId>11</NextCourierId>
   <!-- Clock can be "now" or a fixed demo time -->
-  <Clock>2025-11-12T13:00:27.0854872+02:00</Clock>
+  <Clock>2025-11-17T11:56:52.9950591+02:00</Clock>
   <!-- Manager -->
   <ManagerId>0</ManagerId>
   <ManagerPassword></ManagerPassword>
