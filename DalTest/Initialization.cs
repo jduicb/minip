@@ -12,6 +12,7 @@ using DO;
 /// </summary>
 public static class Initialization
 {
+    private static IDal? s_dal;
     // Realistic addresses around Tel Aviv (company location)
     private static readonly (string Address, double Lat, double Lng)[] s_addresses = new[]
     {
