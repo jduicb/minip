@@ -11,7 +11,7 @@ public class Order
     /// Source: DO.Order.Id
     /// Read-only
     /// </summary>
-    public int Id { get; set; }
+    public int OrderId { get; set; }
 
     /// <summary>
     /// Type of order (Regular/Express).
@@ -122,14 +122,14 @@ public class Order
 
     /// <summary>
     /// List of all deliveries (historical and current) for this order.
-    /// Calculated by BL: Retrieved from IDal.Delivery.ReadAll(d => d.OrderId == this.Id)
+    /// Calculated by BL: Retrieved from IDal.Delivery.ReadAll(d => d.OrderId == this.OrderId)
     /// Null if no deliveries exist
     /// Read-only
     /// </summary>
     public List<DeliveryPerOrderInList>? Deliveries { get; set; }
 
     public override string ToString() =>
-        $"Order #{Id} ({OrderType}): {Address}, " +
+        $"Order #{OrderId} ({OrderType}): {Address}, " +
         $"Customer: {CustomerName}, " +
         $"Status: {OrderStatus}/{ScheduleStatus}, " +
         $"Created: {OrderCreationTime:g}, " +
