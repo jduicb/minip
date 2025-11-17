@@ -56,7 +56,7 @@ internal static class AdminManager //stage 4
     internal static BO.Config GetConfig() //stage 4
     => new BO.Config()
     {
-        MaxRange = s_dal.Config.MaxRange
+        MaxDeliveryDistance = s_dal.Config.MaxDeliveryDistance
         //TO_DO: //stage 4
         //add an assignment for each configuration property
         //...
@@ -70,9 +70,9 @@ internal static class AdminManager //stage 4
     {
         bool configChanged = false; // stage 5
 
-        if (s_dal.Config.MaxRange != configuration.MaxRange) //stage 4
+        if (s_dal.Config.MaxDeliveryDistance != configuration.MaxDeliveryDistance) //stage 4
         {
-            s_dal.Config.MaxRange = configuration.MaxRange;
+            s_dal.Config.MaxDeliveryDistance = configuration.MaxDeliveryDistance; 
             configChanged = true;
         }
         //TO_DO: //stage 4
@@ -104,82 +104,82 @@ internal static class AdminManager //stage 4
         }
     }
 
-    #endregion Stage 4-7
+    //#endregion Stage 4-7
 
-    #region Stage 7 base
+    //#region Stage 7 base
 
-    /// <summary>    
-    /// Mutex to use from BL methods to get mutual exclusion while the simulator is running
-    /// </summary>
-    internal static readonly object BlMutex = new(); // BlMutex = s_dal; // This field is actually the same as s_dal - it is defined for readability of locks
-    /// <summary>
-    /// The thread of the simulator
-    /// </summary>
-    private static volatile Thread? s_thread;
-    /// <summary>
-    /// The Interval for clock updating
-    /// in minutes by second (default value is 1, will be set on Start())    
-    /// </summary>
-    private static int s_interval = 1;
-    /// <summary>
-    /// The flag that signs whether simulator is running
-    /// 
-    private static volatile bool s_stop = false;
+    ///// <summary>    
+    ///// Mutex to use from BL methods to get mutual exclusion while the simulator is running
+    ///// </summary>
+    //internal static readonly object BlMutex = new(); // BlMutex = s_dal; // This field is actually the same as s_dal - it is defined for readability of locks
+    ///// <summary>
+    ///// The thread of the simulator
+    ///// </summary>
+    //private static volatile Thread? s_thread;
+    ///// <summary>
+    ///// The Interval for clock updating
+    ///// in minutes by second (default value is 1, will be set on Start())    
+    ///// </summary>
+    //private static int s_interval = 1;
+    ///// <summary>
+    ///// The flag that signs whether simulator is running
+    ///// 
+    //private static volatile bool s_stop = false;
 
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
-    public static void ThrowOnSimulatorIsRunning()
-    {
-        if (s_thread is not null)
-            throw new BO.BLTemporaryNotAvailableException("Cannot perform the operation since Simulator is running");
-    }
+    //[MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
+    //public static void ThrowOnSimulatorIsRunning()
+    //{
+    //    if (s_thread is not null)
+    //        throw new BO.BLTemporaryNotAvailableException("Cannot perform the operation since Simulator is running");
+    //}
 
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
-    internal static void Start(int interval)
-    {
-        if (s_thread is null)
-        {
-            s_interval = interval;
-            s_stop = false;
-            s_thread = new(clockRunner) { Name = "ClockRunner" };
-            s_thread.Start();
-        }
-    }
+    //[MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
+    //internal static void Start(int interval)
+    //{
+    //    if (s_thread is null)
+    //    {
+    //        s_interval = interval;
+    //        s_stop = false;
+    //        s_thread = new(clockRunner) { Name = "ClockRunner" };
+    //        s_thread.Start();
+    //    }
+    //}
 
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
-    internal static void Stop()
-    {
-        if (s_thread is not null)
-        {
-            s_stop = true;
-            s_thread.Interrupt(); //awake a sleeping thread
-            s_thread.Name = "ClockRunner stopped";
-            s_thread = null;
-        }
-    }
+    //[MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
+    //internal static void Stop()
+    //{
+    //    if (s_thread is not null)
+    //    {
+    //        s_stop = true;
+    //        s_thread.Interrupt(); //awake a sleeping thread
+    //        s_thread.Name = "ClockRunner stopped";
+    //        s_thread = null;
+    //    }
+    //}
 
-    private static Task? _simulateTask = null;
+    //private static Task? _simulateTask = null;
 
-    private static void clockRunner()
-    {
-        while (!s_stop)
-        {
-            UpdateClock(Now.AddMinutes(s_interval));
+    //private static void clockRunner()
+    //{
+    //    while (!s_stop)
+    //    {
+    //        UpdateClock(Now.AddMinutes(s_interval));
 
-            //TO_DO: //stage 7
-            //Add calls here to any logic simulation that was required in stage 7
-            //for example: course registration simulation
-            if (_simulateTask is null || _simulateTask.IsCompleted)//stage 7
-                _simulateTask = Task.Run(() => StudentManager.SimulateCourseRegistrationAndGrade());
+    //        //TO_DO: //stage 7
+    //        //Add calls here to any logic simulation that was required in stage 7
+    //        //for example: course registration simulation
+    //        if (_simulateTask is null || _simulateTask.IsCompleted)//stage 7
+    //            _simulateTask = Task.Run(() => StudentManager.SimulateCourseRegistrationAndGrade());
 
-            //etc...
+    //        //etc...
 
-            try
-            {
-                Thread.Sleep(1000); // 1 second
-            }
-            catch (ThreadInterruptedException) { }
-        }
-    }
+    //        try
+    //        {
+    //            Thread.Sleep(1000); // 1 second
+    //        }
+    //        catch (ThreadInterruptedException) { }
+    //    }
+    //}
 
-    #endregion Stage 7 base
+    //#endregion Stage 7 base
 }
