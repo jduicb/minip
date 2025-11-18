@@ -23,14 +23,20 @@ public class BlDoesNotExistException : BlException
     public int EntityId { get; }
     public Type EntityType { get; }
 
-    public BlDoesNotExistException(int id, Type entityType) 
+    public BlDoesNotExistException(int id, Type entityType)
         : base($"{entityType.Name} with ID {id} does not exist.")
     {
         EntityId = id;
         EntityType = entityType;
     }
-
+    public BlDoesNotExistException(int id, Type entityType, Exception inner)
+        : base($"{entityType.Name} with ID {id} does not exist.", inner)
+    {
+        EntityId = id;
+        EntityType = entityType;
+    }
     public BlDoesNotExistException(string message) : base(message) { }
+    public BlDoesNotExistException(string message, Exception inner) : base(message, inner) { }
 }
 
 /// <summary>
@@ -43,14 +49,20 @@ public class BlAlreadyExistsException : BlException
     public int EntityId { get; }
     public Type EntityType { get; }
 
-    public BlAlreadyExistsException(int id, Type entityType) 
+    public BlAlreadyExistsException(int id, Type entityType)
         : base($"{entityType.Name} with ID {id} already exists.")
     {
         EntityId = id;
         EntityType = entityType;
     }
-
+    public BlAlreadyExistsException(int id, Type entityType, Exception inner)
+        : base($"{entityType.Name} with ID {id} already exists.", inner)
+    {
+        EntityId = id;
+        EntityType = entityType;
+    }
     public BlAlreadyExistsException(string message) : base(message) { }
+    public BlAlreadyExistsException(string message, Exception inner) : base(message, inner) { }
 }
 
 #endregion
@@ -65,6 +77,7 @@ public class BlAlreadyExistsException : BlException
 public class BlInvalidArgumentException : BlException
 {
     public BlInvalidArgumentException(string message) : base(message) { }
+    public BlInvalidArgumentException(string message, Exception inner) : base(message, inner) { }
 }
 
 /// <summary>
@@ -77,14 +90,12 @@ public class BlNullPropertyException : BlException
     public string? PropertyName { get; }
 
     public BlNullPropertyException(string message) : base(message) { }
-    
-    public BlNullPropertyException(string propertyName, Type entityType) 
+    public BlNullPropertyException(string propertyName, Type entityType)
         : base($"Property '{propertyName}' of {entityType.Name} cannot be null.")
     {
         PropertyName = propertyName;
     }
-    
-    public BlNullPropertyException(string message, Exception innerException) 
+    public BlNullPropertyException(string message, Exception innerException)
         : base(message, innerException)
     {
     }
@@ -98,6 +109,7 @@ public class BlNullPropertyException : BlException
 public class BlInvalidOperationException : BlException
 {
     public BlInvalidOperationException(string message) : base(message) { }
+    public BlInvalidOperationException(string message, Exception inner) : base(message, inner) { }
 }
 
 /// <summary>
@@ -108,6 +120,7 @@ public class BlInvalidOperationException : BlException
 public class BlOperationNotSupportedException : BlException
 {
     public BlOperationNotSupportedException(string message) : base(message) { }
+    public BlOperationNotSupportedException(string message, Exception inner) : base(message, inner) { }
 }
 
 #endregion
@@ -120,8 +133,10 @@ public class BlOperationNotSupportedException : BlException
 [Serializable]
 public class BlInvalidCredentialsException : BlException
 {
-    public BlInvalidCredentialsException(string message = "Invalid credentials provided.") 
+    public BlInvalidCredentialsException(string message = "Invalid credentials provided.")
         : base(message) { }
+    public BlInvalidCredentialsException(string message, Exception inner)
+        : base(message, inner) { }
 }
 
 /// <summary>
@@ -130,8 +145,10 @@ public class BlInvalidCredentialsException : BlException
 [Serializable]
 public class BlUserInactiveException : BlException
 {
-    public BlUserInactiveException(string message = "User account is inactive.") 
+    public BlUserInactiveException(string message = "User account is inactive.")
         : base(message) { }
+    public BlUserInactiveException(string message, Exception inner)
+        : base(message, inner) { }
 }
 
 /// <summary>
@@ -140,8 +157,10 @@ public class BlUserInactiveException : BlException
 [Serializable]
 public class BlAuthorizationException : BlException
 {
-    public BlAuthorizationException(string message = "User is not authorized to perform this operation.") 
+    public BlAuthorizationException(string message = "User is not authorized to perform this operation.")
         : base(message) { }
+    public BlAuthorizationException(string message, Exception inner)
+        : base(message, inner) { }
 }
 
 #endregion
@@ -154,8 +173,10 @@ public class BlAuthorizationException : BlException
 [Serializable]
 public class BlCourierBusyException : BlException
 {
-    public BlCourierBusyException(string message = "Courier is currently busy with an active delivery.") 
+    public BlCourierBusyException(string message = "Courier is currently busy with an active delivery.")
         : base(message) { }
+    public BlCourierBusyException(string message, Exception inner)
+        : base(message, inner) { }
 }
 
 /// <summary>
@@ -165,8 +186,10 @@ public class BlCourierBusyException : BlException
 [Serializable]
 public class BlCourierHasHistoryException : BlException
 {
-    public BlCourierHasHistoryException(string message = "Cannot delete courier with existing delivery history.") 
+    public BlCourierHasHistoryException(string message = "Cannot delete courier with existing delivery history.")
         : base(message) { }
+    public BlCourierHasHistoryException(string message, Exception inner)
+        : base(message, inner) { }
 }
 
 /// <summary>
@@ -176,10 +199,9 @@ public class BlCourierHasHistoryException : BlException
 [Serializable]
 public class BlInvalidAddressException : BlException
 {
-    public BlInvalidAddressException(string message = "Address could not be geocoded or is invalid.") 
+    public BlInvalidAddressException(string message = "Address could not be geocoded or is invalid.")
         : base(message) { }
-    
-    public BlInvalidAddressException(string message, Exception innerException) 
+    public BlInvalidAddressException(string message, Exception innerException)
         : base(message, innerException) { }
 }
 
@@ -190,8 +212,9 @@ public class BlInvalidAddressException : BlException
 [Serializable]
 public class BlOrderCannotBeUpdatedException : BlException
 {
-    public BlOrderCannotBeUpdatedException(string message = "Order cannot be updated in its current status.") 
+    public BlOrderCannotBeUpdatedException(string message = "Order cannot be updated in its current status.")
         : base(message) { }
+    public BlOrderCannotBeUpdatedException(string message, Exception inner) : base(message, inner) { }
 }
 
 /// <summary>
@@ -201,8 +224,9 @@ public class BlOrderCannotBeUpdatedException : BlException
 [Serializable]
 public class BlOrderNotAvailableException : BlException
 {
-    public BlOrderNotAvailableException(string message = "Order is not available for delivery.") 
+    public BlOrderNotAvailableException(string message = "Order is not available for delivery.")
         : base(message) { }
+    public BlOrderNotAvailableException(string message, Exception inner) : base(message, inner) { }
 }
 
 /// <summary>
@@ -211,10 +235,9 @@ public class BlOrderNotAvailableException : BlException
 [Serializable]
 public class BlDistanceCalculationFailedException : BlException
 {
-    public BlDistanceCalculationFailedException(string message = "Failed to calculate route distance.") 
+    public BlDistanceCalculationFailedException(string message = "Failed to calculate route distance.")
         : base(message) { }
-    
-    public BlDistanceCalculationFailedException(string message, Exception innerException) 
+    public BlDistanceCalculationFailedException(string message, Exception innerException)
         : base(message, innerException) { }
 }
 
@@ -229,8 +252,9 @@ public class BlDistanceCalculationFailedException : BlException
 [Serializable]
 public class BlTemporaryNotAvailableException : BlException
 {
-    public BlTemporaryNotAvailableException(string message = "Operation temporarily unavailable.") 
+    public BlTemporaryNotAvailableException(string message = "Operation temporarily unavailable.")
         : base(message) { }
+    public BlTemporaryNotAvailableException(string message, Exception inner) : base(message, inner) { }
 }
 
 #endregion

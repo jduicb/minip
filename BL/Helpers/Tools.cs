@@ -7,6 +7,28 @@
 static internal class Tools
 {
     /// <summary>
+    /// Returns a string with all public properties and their values of the given object.
+    /// Example: "ClassName { Prop1 = val1, Prop2 = val2 }".
+    /// </summary>
+    /// <typeparam name="T">Type of the object</typeparam>
+    /// <param name="obj">Object to stringify</param>
+    internal static string ToStringProperty<T>(this T obj) where T : class
+    {
+        if (obj is null) return "<null>";
+
+        var type = obj.GetType();
+        var props = type.GetProperties(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+        var parts = props.Select(p =>
+        {
+            object? val;
+            try { val = p.GetValue(obj); }
+            catch { val = "<unavailable>"; }
+            return $"{p.Name} = {val}";
+        });
+        return $"{type.Name} {{ {string.Join(", ", parts)} }}";
+    }
+
+    /// <summary>
     /// Gets coordinates for an address (simplified version - returns mock coordinates).
     /// In production, this would call an external geocoding API like Google Maps or Nominatim.
     /// </summary>
