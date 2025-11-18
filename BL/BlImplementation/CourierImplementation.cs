@@ -19,12 +19,7 @@ internal class CourierImplementation : ICourier
     /// <exception cref="BO.BlUserInactiveException">Thrown when courier account is inactive</exception>
     public (BO.UserRole role, int id) Login(int id, string? password = null)
     {
-        // TODO: Implement login logic using CourierManager
-        // Check if ID matches admin credentials
-        // Otherwise check if courier exists and verify credentials
-        // Throw BlInvalidCredentialsException if not found or password wrong
-        // Throw BlUserInactiveException if courier is not active
-        throw new NotImplementedException("Login not yet implemented");
+        return CourierManager.Login(id, password);
     }
 
     /// <summary>
@@ -40,10 +35,8 @@ internal class CourierImplementation : ICourier
         bool? isActiveFilter = null,
         BO.CourierSortProperty? sortProperty = null)
     {
-        // TODO: Add authorization check - verify requesterId is admin
-        // TODO: Implement using CourierManager to get list with statistics
-        // Apply filters and sorting
-        throw new NotImplementedException("GetCourierList not yet implemented");
+        AdminManager.VerifyAdmin(requesterId);
+        return CourierManager.GetCourierList(isActiveFilter, sortProperty);
     }
 
     /// <summary>
@@ -56,11 +49,11 @@ internal class CourierImplementation : ICourier
     /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found</exception>
     public BO.Courier GetCourierDetails(int requesterId, int courierId)
     {
-        // TODO: Add authorization check - verify requesterId is admin or is the courier themselves
-        // TODO: Implement using CourierManager to get full courier details
-        // Calculate statistics (on-time deliveries, late deliveries)
-        // Get current order if exists
-        throw new NotImplementedException("GetCourierDetails not yet implemented");
+        // Admin or the courier themselves can view details
+        if (!AdminManager.IsAdmin(requesterId) && requesterId != courierId)
+            throw new BO.BlAuthorizationException($"User {requesterId} is not authorized to view courier {courierId} details");
+
+        return CourierManager.GetCourier(courierId);
     }
 
     /// <summary>
@@ -74,11 +67,23 @@ internal class CourierImplementation : ICourier
     /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found</exception>
     public void UpdateCourier(int requesterId, BO.Courier courierToUpdate)
     {
-        // TODO: Add authorization check - verify requesterId is admin or is the courier themselves
-        // TODO: Add validation for phone, email, max distance
-        // TODO: Check if courier has active delivery when changing delivery type
-        // TODO: Implement using CourierManager
-        throw new NotImplementedException("UpdateCourier not yet implemented");
+        // Admin or the courier themselves can update
+        // However, only admin can change IsActive status
+        bool isAdmin = AdminManager.IsAdmin(requesterId);
+        bool isSelf = requesterId == courierToUpdate.CourierId;
+
+        if (!isAdmin && !isSelf)
+            throw new BO.BlAuthorizationException($"User {requesterId} is not authorized to update courier {courierToUpdate.CourierId}");
+
+        // If non-admin is trying to change IsActive, prevent it
+        if (!isAdmin)
+        {
+            var existingCourier = CourierManager.GetCourier(courierToUpdate.CourierId);
+            if (existingCourier.IsActive != courierToUpdate.IsActive)
+                throw new BO.BlAuthorizationException("Only admin can change courier active status");
+        }
+
+        CourierManager.UpdateCourier(courierToUpdate);
     }
 
     /// <summary>
@@ -91,10 +96,8 @@ internal class CourierImplementation : ICourier
     /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found</exception>
     public void DeleteCourier(int requesterId, int courierId)
     {
-        // TODO: Add authorization check - verify requesterId is admin
-        // TODO: Check if courier has delivery history - if so, throw BlCourierHasHistoryException
-        // TODO: Implement using CourierManager
-        throw new NotImplementedException("DeleteCourier not yet implemented");
+        AdminManager.VerifyAdmin(requesterId);
+        CourierManager.DeleteCourier(courierId);
     }
 
     /// <summary>
@@ -107,10 +110,7 @@ internal class CourierImplementation : ICourier
     /// <exception cref="BO.BlAlreadyExistsException">Thrown when courier ID already exists</exception>
     public void AddCourier(int requesterId, BO.Courier newCourier)
     {
-        // TODO: Add authorization check - verify requesterId is admin
-        // TODO: Validate ID format (Israeli ID), phone, email
-        // TODO: Check if courier ID already exists - if so, throw BlAlreadyExistsException
-        // TODO: Implement using CourierManager
-        throw new NotImplementedException("AddCourier not yet implemented");
+        AdminManager.VerifyAdmin(requesterId);
+        CourierManager.CreateCourier(newCourier);
     }
 }

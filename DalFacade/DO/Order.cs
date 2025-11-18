@@ -14,4 +14,5 @@ public record Order
     public double? Longitude { get; set; }
     public string CustomerName { get; set; }
     public string CustomerPhone { get; set; }
+    public DateTime CreationTime { get; set; }
 }

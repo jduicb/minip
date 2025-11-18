@@ -17,10 +17,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
     public Dictionary<string, int> GetOrderSummary(int requesterId)
     {
-        // TODO: Add authorization check - verify requesterId is admin
-        // TODO: Implement using OrderManager
-        // Calculate all orders status combinations and return counts
-        throw new NotImplementedException("GetOrderSummary not yet implemented");
+        AdminManager.VerifyAdmin(requesterId);
+        return OrderManager.GetOrderSummary();
     }
 
     /// <summary>
@@ -38,10 +36,8 @@ internal class OrderImplementation : IOrder
         object? filterValue = null,
         BO.OrderSortProperty? sortProperty = null)
     {
-        // TODO: Add authorization check - verify requesterId is admin
-        // TODO: Implement using OrderManager
-        // Apply filters and sorting
-        throw new NotImplementedException("GetOrderList not yet implemented");
+        AdminManager.VerifyAdmin(requesterId);
+        return OrderManager.GetOrderList(filterProperty, filterValue, sortProperty);
     }
 
     /// <summary>
@@ -54,11 +50,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlDoesNotExistException">Thrown when order is not found</exception>
     public BO.Order GetOrderDetails(int requesterId, int orderId)
     {
-        // TODO: Add authorization check - verify requesterId is admin
-        // TODO: Implement using OrderManager
-        // Get order with all delivery history
-        // Calculate statuses
-        throw new NotImplementedException("GetOrderDetails not yet implemented");
+        AdminManager.VerifyAdmin(requesterId);
+        return OrderManager.GetOrder(orderId);
     }
 
     /// <summary>
@@ -73,12 +66,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlDoesNotExistException">Thrown when order is not found</exception>
     public void UpdateOrder(int requesterId, BO.Order orderToUpdate)
     {
-        // TODO: Add authorization check - verify requesterId is admin
-        // TODO: Validate phone format, customer name
-        // TODO: Check if order is in Open status - if not, throw BlOrderCannotBeUpdatedException
-        // TODO: If address changed, geocode using Tools.GetCoordinates
-        // TODO: Implement using OrderManager
-        throw new NotImplementedException("UpdateOrder not yet implemented");
+        AdminManager.VerifyAdmin(requesterId);
+        OrderManager.UpdateOrder(orderToUpdate);
     }
 
     /// <summary>
@@ -91,10 +80,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlDoesNotExistException">Thrown when order is not found</exception>
     public void CancelOrder(int requesterId, int orderId)
     {
-        // TODO: Add authorization check - verify requesterId is admin
-        // TODO: Check if order can be cancelled (not already delivered/cancelled)
-        // TODO: Create cancellation delivery record using OrderManager
-        throw new NotImplementedException("CancelOrder not yet implemented");
+        AdminManager.VerifyAdmin(requesterId);
+        OrderManager.CancelOrder(orderId);
     }
 
     /// <summary>
@@ -118,11 +105,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlInvalidAddressException">Thrown when address geocoding fails</exception>
     public void AddOrder(int requesterId, BO.Order newOrder)
     {
-        // TODO: Add authorization check - verify requesterId is admin
-        // TODO: Validate customer name, phone
-        // TODO: Geocode address using Tools.GetCoordinates
-        // TODO: Implement using OrderManager
-        throw new NotImplementedException("AddOrder not yet implemented");
+        AdminManager.VerifyAdmin(requesterId);
+        OrderManager.CreateOrder(newOrder);
     }
 
     /// <summary>
@@ -136,10 +120,16 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlDoesNotExistException">Thrown when delivery is not found</exception>
     public void FinishDelivery(int requesterId, int deliveryId, BO.DeliveryFinishType finishType)
     {
-        // TODO: Add authorization check - verify requesterId is the courier assigned to this delivery
-        // TODO: Check if delivery is already finished
-        // TODO: Update delivery EndTime and FinishType using OrderManager
-        throw new NotImplementedException("FinishDelivery not yet implemented");
+        // Get the delivery to verify the courier
+        var dal = DalApi.Factory.Get;
+        var delivery = dal.Delivery.Read(deliveryId)
+            ?? throw new BO.BlDoesNotExistException(deliveryId, typeof(DO.Delivery));
+
+        // Verify that the requester is the assigned courier
+        if (delivery.CourierId != requesterId && !AdminManager.IsAdmin(requesterId))
+            throw new BO.BlAuthorizationException($"User {requesterId} is not authorized to finish delivery {deliveryId}");
+
+        OrderManager.FinishDelivery(deliveryId, finishType);
     }
 
     /// <summary>
@@ -154,12 +144,20 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlDoesNotExistException">Thrown when order or courier is not found</exception>
     public void SelectOrderForDelivery(int requesterId, int orderId)
     {
-        // TODO: Add authorization check - verify requesterId is an active courier
-        // TODO: Check if courier already has active delivery - if so, throw BlCourierBusyException
-        // TODO: Check if order is in Open status - if not, throw BlOrderNotAvailableException
-        // TODO: Calculate route distance using Tools.GetDistance
-        // TODO: Create new delivery record using OrderManager
-        throw new NotImplementedException("SelectOrderForDelivery not yet implemented");
+        // Verify that requester is a valid courier (not admin)
+        var dal = DalApi.Factory.Get;
+        var courier = dal.Courier.Read(requesterId);
+        
+        if (courier == null)
+        {
+            // If not a courier, check if admin - admins cannot select orders for delivery
+            if (AdminManager.IsAdmin(requesterId))
+                throw new BO.BlAuthorizationException("Admins cannot select orders for delivery");
+            else
+                throw new BO.BlDoesNotExistException(requesterId, typeof(DO.Courier));
+        }
+
+        OrderManager.SelectOrderForDelivery(requesterId, orderId);
     }
 
     /// <summary>
@@ -178,10 +176,16 @@ internal class OrderImplementation : IOrder
         BO.OrderType? orderTypeFilter = null,
         BO.ClosedDeliverySortProperty? sortProperty = null)
     {
-        // TODO: Add authorization check - verify requesterId is admin or is the courier themselves
-        // TODO: Implement using OrderManager
-        // Apply filters and sorting
-        throw new NotImplementedException("GetClosedDeliveriesForCourier not yet implemented");
+        // Admin or the courier themselves can view history
+        if (!AdminManager.IsAdmin(requesterId) && requesterId != courierId)
+            throw new BO.BlAuthorizationException($"User {requesterId} is not authorized to view courier {courierId} delivery history");
+
+        // Verify courier exists
+        var dal = DalApi.Factory.Get;
+        _ = dal.Courier.Read(courierId)
+            ?? throw new BO.BlDoesNotExistException(courierId, typeof(DO.Courier));
+
+        return OrderManager.GetClosedDeliveries(courierId, orderTypeFilter, sortProperty);
     }
 
     /// <summary>
@@ -198,11 +202,13 @@ internal class OrderImplementation : IOrder
         BO.OrderType? orderTypeFilter = null,
         BO.OpenOrderSortProperty? sortProperty = null)
     {
-        // TODO: Add authorization check - verify requesterId is a courier
-        // TODO: Get courier details (vehicle type, max distance)
-        // TODO: Filter orders by distance and courier capabilities
-        // TODO: Calculate distances and estimated times for each order
-        // TODO: Apply filters and sorting
-        throw new NotImplementedException("GetOpenOrdersForCourier not yet implemented");
+        // Verify that requester is a courier
+        var dal = DalApi.Factory.Get;
+        var courier = dal.Courier.Read(requesterId);
+        
+        if (courier == null)
+            throw new BO.BlDoesNotExistException(requesterId, typeof(DO.Courier));
+
+        return OrderManager.GetOpenOrders(requesterId, orderTypeFilter, sortProperty);
     }
 }

@@ -6,52 +6,60 @@ namespace BlImplementation;
 /// <summary>
 /// Implementation of administrative operations.
 /// Provides system configuration, database management, and clock control.
+/// This class serves as the bridge between the presentation layer and AdminManager helper class.
 /// </summary>
 internal class AdminImplementation : IAdmin
 {
     /// <summary>
     /// Resets the entire database to empty state (clears all data).
+    /// Requires admin privileges.
     /// </summary>
     /// <param name="requesterId">ID of user performing the reset (must be admin)</param>
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
     public void ResetDB(int requesterId)
     {
-        // TODO: Add authorization check - verify requesterId is admin
+        AdminManager.VerifyAdmin(requesterId);
         AdminManager.ResetDB();
     }
 
     /// <summary>
     /// Initializes the database with sample data for testing/demonstration.
+    /// Calls DalTest.Initialization.Do() to populate data.
+    /// Requires admin privileges.
     /// </summary>
     /// <param name="requesterId">ID of user performing initialization (must be admin)</param>
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
     public void InitializeDB(int requesterId)
     {
-        // TODO: Add authorization check - verify requesterId is admin
+        AdminManager.VerifyAdmin(requesterId);
         AdminManager.InitializeDB();
     }
 
     /// <summary>
     /// Retrieves the current system clock value.
+    /// No authorization required - any user can view the clock.
     /// </summary>
     /// <param name="requesterId">ID of user requesting clock (any authenticated user)</param>
-    /// <returns>Current system DateTime</returns>
+    /// <returns>Current system DateTime from IConfig.Clock</returns>
     public DateTime GetClock(int requesterId)
     {
-        // TODO: Add authentication check - verify requesterId is valid user
+        // No authorization needed - any user can view the clock
         return AdminManager.Now;
     }
 
     /// <summary>
     /// Advances the system clock by the specified time unit.
-    /// Triggers periodic updates (courier inactivity checks, etc.).
+    /// Triggers periodic updates (courier inactivity checks, etc.) via AdminManager.UpdateClock.
+    /// Requires admin privileges.
     /// </summary>
     /// <param name="requesterId">ID of user advancing the clock (must be admin)</param>
     /// <param name="timeUnit">Unit of time to advance (Minute, Hour, Day, Week)</param>
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
+    /// <exception cref="BO.BlInvalidArgumentException">Thrown when timeUnit is invalid</exception>
     public void AdvanceClock(int requesterId, BO.TimeUnit timeUnit)
     {
-        // TODO: Add authorization check - verify requesterId is admin
+        AdminManager.VerifyAdmin(requesterId);
+        
         var newClock = timeUnit switch
         {
             BO.TimeUnit.Minute => AdminManager.Now.AddMinutes(1),
@@ -66,17 +74,20 @@ internal class AdminImplementation : IAdmin
 
     /// <summary>
     /// Retrieves all current configuration values for the system.
+    /// No authorization required - any user can view configuration.
     /// </summary>
     /// <param name="requesterId">ID of user requesting configuration (any authenticated user)</param>
     /// <returns>Configuration object with all current settings</returns>
     public BO.Config GetConfig(int requesterId)
     {
-        // TODO: Add authentication check - verify requesterId is valid user
+        // No authorization needed - any user can view configuration
         return AdminManager.GetConfig();
     }
 
     /// <summary>
     /// Updates system configuration values (only changed values are applied).
+    /// Validates all configuration values before applying changes.
+    /// Requires admin privileges.
     /// </summary>
     /// <param name="requesterId">ID of user updating configuration (must be admin)</param>
     /// <param name="config">Configuration object with new values</param>
@@ -84,9 +95,22 @@ internal class AdminImplementation : IAdmin
     /// <exception cref="BO.BlInvalidArgumentException">Thrown when configuration values are invalid</exception>
     public void SetConfig(int requesterId, BO.Config config)
     {
-        // TODO: Add authorization check - verify requesterId is admin
-        // TODO: Add validation for configuration values
+        AdminManager.VerifyAdmin(requesterId);
+        ValidateConfig(config);
         AdminManager.SetConfig(config);
+    }
+
+            throw new BO.BlInvalidArgumentException("Average speed for bicycle must be positive");
+        if (config.AvgSpeedOnFoot <= 0)
+            throw new BO.BlInvalidArgumentException("Average speed on foot must be positive");
+        if (config.MaxDeliveryDistance.HasValue && config.MaxDeliveryDistance.Value <= 0)
+            throw new BO.BlInvalidArgumentException("Maximum delivery distance must be positive");
+        if (config.OrderTakingTime < TimeSpan.Zero)
+            throw new BO.BlInvalidArgumentException("Order taking time cannot be negative");
+        if (config.RiskRange < TimeSpan.Zero)
+            throw new BO.BlInvalidArgumentException("Risk range cannot be negative");
+        if (config.Inactivity < TimeSpan.Zero)
+            throw new BO.BlInvalidArgumentException("Inactivity period cannot be negative");
     }
 
     /// <summary>
@@ -98,7 +122,7 @@ internal class AdminImplementation : IAdmin
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
     public object GetConfigVariable(int requesterId, BO.ConfigVariable configVarName)
     {
-        // TODO: Add authorization check - verify requesterId is admin
+        AdminManager.VerifyAdmin(requesterId);
         var config = AdminManager.GetConfig();
 
         return configVarName switch
@@ -106,7 +130,7 @@ internal class AdminImplementation : IAdmin
             BO.ConfigVariable.CompanyAddress => config.CompanyAddress ?? string.Empty,
             BO.ConfigVariable.MaxDeliveryDistance => config.MaxDeliveryDistance ?? 0.0,
             BO.ConfigVariable.AvgSpeedCar => config.AvgSpeedCar,
-            BO.ConfigVariable.AvgSpeedMotorcycle => config.AvgSpeedBike,
+            BO.ConfigVariable.AvgSpeedMotorcycle => config.AvgSpeedBike, // Motorcycle maps to Bike in Config
             BO.ConfigVariable.AvgSpeedBicycle => config.AvgSpeedBicycle,
             BO.ConfigVariable.AvgSpeedFoot => config.AvgSpeedOnFoot,
             BO.ConfigVariable.RiskRange => config.RiskRange,
@@ -126,8 +150,7 @@ internal class AdminImplementation : IAdmin
     /// <exception cref="BO.BlInvalidArgumentException">Thrown when value is invalid for the variable</exception>
     public void SetConfigVariable(int requesterId, BO.ConfigVariable configVarName, object value)
     {
-        // TODO: Add authorization check - verify requesterId is admin
-        // TODO: Add validation for the value based on configVarName type
+        AdminManager.VerifyAdmin(requesterId);
         
         var config = AdminManager.GetConfig();
 
@@ -137,28 +160,52 @@ internal class AdminImplementation : IAdmin
                 config.CompanyAddress = value as string;
                 break;
             case BO.ConfigVariable.MaxDeliveryDistance:
-                config.MaxDeliveryDistance = Convert.ToDouble(value);
+                double maxDist = Convert.ToDouble(value);
+                if (maxDist <= 0)
+                    throw new BO.BlInvalidArgumentException("Maximum delivery distance must be positive");
+                config.MaxDeliveryDistance = maxDist;
                 break;
             case BO.ConfigVariable.AvgSpeedCar:
-                config.AvgSpeedCar = Convert.ToDouble(value);
+                double speedCar = Convert.ToDouble(value);
+                if (speedCar <= 0)
+                    throw new BO.BlInvalidArgumentException("Average speed for car must be positive");
+                config.AvgSpeedCar = speedCar;
                 break;
             case BO.ConfigVariable.AvgSpeedMotorcycle:
-                config.AvgSpeedBike = Convert.ToDouble(value);
+                double speedBike = Convert.ToDouble(value);
+                if (speedBike <= 0)
+                    throw new BO.BlInvalidArgumentException("Average speed for motorcycle must be positive");
+                config.AvgSpeedBike = speedBike; // Motorcycle maps to Bike in Config
                 break;
             case BO.ConfigVariable.AvgSpeedBicycle:
-                config.AvgSpeedBicycle = Convert.ToDouble(value);
+                double speedBicycle = Convert.ToDouble(value);
+                if (speedBicycle <= 0)
+                    throw new BO.BlInvalidArgumentException("Average speed for bicycle must be positive");
+                config.AvgSpeedBicycle = speedBicycle;
                 break;
             case BO.ConfigVariable.AvgSpeedFoot:
-                config.AvgSpeedOnFoot = Convert.ToDouble(value);
+                double speedFoot = Convert.ToDouble(value);
+                if (speedFoot <= 0)
+                    throw new BO.BlInvalidArgumentException("Average speed on foot must be positive");
+                config.AvgSpeedOnFoot = speedFoot;
                 break;
             case BO.ConfigVariable.RiskRange:
-                config.RiskRange = (TimeSpan)value;
+                TimeSpan riskRange = (TimeSpan)value;
+                if (riskRange < TimeSpan.Zero)
+                    throw new BO.BlInvalidArgumentException("Risk range cannot be negative");
+                config.RiskRange = riskRange;
                 break;
             case BO.ConfigVariable.MaxDeliveryRange:
-                config.OrderTakingTime = (TimeSpan)value;
+                TimeSpan orderTaking = (TimeSpan)value;
+                if (orderTaking < TimeSpan.Zero)
+                    throw new BO.BlInvalidArgumentException("Order taking time cannot be negative");
+                config.OrderTakingTime = orderTaking;
                 break;
             case BO.ConfigVariable.InactivityRange:
-                config.Inactivity = (TimeSpan)value;
+                TimeSpan inactivity = (TimeSpan)value;
+                if (inactivity < TimeSpan.Zero)
+                    throw new BO.BlInvalidArgumentException("Inactivity period cannot be negative");
+                config.Inactivity = inactivity;
                 break;
             default:
                 throw new BO.BlInvalidArgumentException($"Invalid configuration variable: {configVarName}");

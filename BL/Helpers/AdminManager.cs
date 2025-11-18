@@ -12,6 +12,27 @@ internal static class AdminManager //stage 4
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get; //stage 4
 
     /// <summary>
+    /// Checks if the requester ID matches the admin ID from configuration.
+    /// </summary>
+    /// <param name="requesterId">ID to verify</param>
+    /// <returns>True if requester is admin, false otherwise</returns>
+    internal static bool IsAdmin(int requesterId) //stage 4
+    {
+        return requesterId == s_dal.Config.ManagerId;
+    }
+
+    /// <summary>
+    /// Verifies that the requester is an admin, throws exception if not.
+    /// </summary>
+    /// <param name="requesterId">ID to verify</param>
+    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
+    internal static void VerifyAdmin(int requesterId) //stage 4
+    {
+        if (!IsAdmin(requesterId))
+            throw new BO.BlAuthorizationException($"User {requesterId} is not authorized to perform this operation. Admin privileges required.");
+    }
+
+    /// <summary>
     /// Property for providing current application's clock value for any BL class that may need it
     /// </summary>
     internal static DateTime Now { get => s_dal.Config.Clock; } //stage 4

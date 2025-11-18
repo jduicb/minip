@@ -30,7 +30,10 @@ public enum DeliveryStatus
     Assigned,
     PickedUp,
     Delivered,
-    Canceled
+    Canceled,
+    Cancelled = Canceled, // Alias for Canceled
+    Failed,
+    Refused
 }
 
 /// <summary>
