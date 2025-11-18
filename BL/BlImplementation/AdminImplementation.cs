@@ -168,6 +168,7 @@ internal class AdminImplementation : IAdmin
     /// <param name="value">New value for the configuration variable</param>
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
     /// <exception cref="BO.BlInvalidArgumentException">Thrown when value is invalid for the variable</exception>
+    /// <exception cref="BO.BlInvalidAddressException">Thrown when company address cannot be geocoded</exception>
     public void SetConfigVariable(int requesterId, BO.ConfigVariable configVarName, object value)
     {
         AdminManager.VerifyAdmin(requesterId);
@@ -177,7 +178,15 @@ internal class AdminImplementation : IAdmin
         switch (configVarName)
         {
             case BO.ConfigVariable.CompanyAddress:
-                config.CompanyAddress = value as string;
+                string? address = value as string;
+                if (!string.IsNullOrWhiteSpace(address))
+                {
+                    // Geocode the new company address and update coordinates
+                    var (lat, lon) = Tools.GetCoordinates(address);
+                    config.Latitude = lat;
+                    config.Longitude = lon;
+                }
+                config.CompanyAddress = address;
                 break;
             case BO.ConfigVariable.MaxDeliveryDistance:
                 double maxDist = Convert.ToDouble(value);

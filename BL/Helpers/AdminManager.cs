@@ -9,6 +9,9 @@ namespace Helpers;
 internal static class AdminManager
 {
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get;
+    
+    // Thread-safe lock object for configuration updates
+    private static readonly object s_configLock = new object();
 
     /// <summary>
     /// Checks if the requester ID matches the admin ID from configuration.
@@ -47,137 +50,157 @@ internal static class AdminManager
     internal static event Action? ClockUpdatedObservers;
 
     /// <summary>
-    /// Method to update application's clock from any BL class as may be required
+    /// Method to update application's clock from any BL class as may be required.
+    /// Thread-safe via lock mechanism.
     /// </summary>
     /// <param name="newClock">updated clock value</param>
     internal static void UpdateClock(DateTime newClock)
     {
-        var oldClock = s_dal.Config.Clock;
-        s_dal.Config.Clock = newClock;
+        lock (s_configLock)
+        {
+            var oldClock = s_dal.Config.Clock;
+            s_dal.Config.Clock = newClock;
 
-        // Trigger periodic updates based on clock change
-        // This will be expanded in future stages for courier inactivity checks, etc.
-
-        // Calling all the observers of clock update
+            // Trigger periodic updates based on clock change
+            // This will be expanded in future stages for courier inactivity checks, etc.
+        }
+        
+        // Calling all the observers of clock update (outside lock to prevent deadlocks)
         ClockUpdatedObservers?.Invoke();
     }
 
     /// <summary>
-    /// Method for providing current configuration variables values for any BL class that may need it
+    /// Method for providing current configuration variables values for any BL class that may need it.
+    /// Thread-safe via lock mechanism.
     /// </summary>
-    [MethodImpl(MethodImplOptions.Synchronized)]
     internal static BO.Config GetConfig()
-    => new BO.Config()
     {
-        Clock = s_dal.Config.Clock,
-        ManagerId = s_dal.Config.ManagerId,
-        ManagerPassword = s_dal.Config.ManagerPassword,
-        CompanyAddress = s_dal.Config.CompanyAddress,
-        Latitude = s_dal.Config.Latitude,
-        Longitude = s_dal.Config.Longitude,
-        MaxDeliveryDistance = s_dal.Config.MaxDeliveryDistance,
-        AvgSpeedCar = s_dal.Config.AvgSpeedCar,
-        AvgSpeedBike = s_dal.Config.AvgSpeedBike,
-        AvgSpeedBicycle = s_dal.Config.AvgSpeedBicycle,
-        AvgSpeedOnFoot = s_dal.Config.AvgSpeedOnFoot,
-        OrderTakingTime = s_dal.Config.OrderTakingTime,
-        RiskRange = s_dal.Config.RiskRange,
-        Inactivity = s_dal.Config.Inactivity
-    };
+        lock (s_configLock)
+        {
+            return new BO.Config()
+            {
+                Clock = s_dal.Config.Clock,
+                ManagerId = s_dal.Config.ManagerId,
+                ManagerPassword = s_dal.Config.ManagerPassword,
+                CompanyAddress = s_dal.Config.CompanyAddress,
+                Latitude = s_dal.Config.Latitude,
+                Longitude = s_dal.Config.Longitude,
+                MaxDeliveryDistance = s_dal.Config.MaxDeliveryDistance,
+                AvgSpeedCar = s_dal.Config.AvgSpeedCar,
+                AvgSpeedBike = s_dal.Config.AvgSpeedBike,
+                AvgSpeedBicycle = s_dal.Config.AvgSpeedBicycle,
+                AvgSpeedOnFoot = s_dal.Config.AvgSpeedOnFoot,
+                OrderTakingTime = s_dal.Config.OrderTakingTime,
+                RiskRange = s_dal.Config.RiskRange,
+                Inactivity = s_dal.Config.Inactivity
+            };
+        }
+    }
 
     /// <summary>
-    /// Method for setting current configuration variables values for any BL class that may need it
+    /// Method for setting current configuration variables values for any BL class that may need it.
+    /// Thread-safe via lock mechanism to prevent race conditions during Stage 7 simulator integration.
     /// </summary>
-    [MethodImpl(MethodImplOptions.Synchronized)]
     internal static void SetConfig(BO.Config configuration)
     {
         bool configChanged = false;
 
-        if (s_dal.Config.Clock != configuration.Clock)
+        lock (s_configLock)
         {
-            s_dal.Config.Clock = configuration.Clock;
-            configChanged = true;
+            if (s_dal.Config.Clock != configuration.Clock)
+            {
+                s_dal.Config.Clock = configuration.Clock;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.ManagerId != configuration.ManagerId)
+            {
+                s_dal.Config.ManagerId = configuration.ManagerId;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.ManagerPassword != configuration.ManagerPassword)
+            {
+                s_dal.Config.ManagerPassword = configuration.ManagerPassword;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.CompanyAddress != configuration.CompanyAddress)
+            {
+                // When company address changes, calculate and update coordinates
+                if (!string.IsNullOrWhiteSpace(configuration.CompanyAddress))
+                {
+                    var (lat, lon) = Tools.GetCoordinates(configuration.CompanyAddress);
+                    configuration.Latitude = lat;
+                    configuration.Longitude = lon;
+                }
+                
+                s_dal.Config.CompanyAddress = configuration.CompanyAddress;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.Latitude != configuration.Latitude)
+            {
+                s_dal.Config.Latitude = configuration.Latitude;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.Longitude != configuration.Longitude)
+            {
+                s_dal.Config.Longitude = configuration.Longitude;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.MaxDeliveryDistance != configuration.MaxDeliveryDistance)
+            {
+                s_dal.Config.MaxDeliveryDistance = configuration.MaxDeliveryDistance; 
+                configChanged = true;
+            }
+
+            if (s_dal.Config.AvgSpeedCar != configuration.AvgSpeedCar)
+            {
+                s_dal.Config.AvgSpeedCar = configuration.AvgSpeedCar;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.AvgSpeedBike != configuration.AvgSpeedBike)
+            {
+                s_dal.Config.AvgSpeedBike = configuration.AvgSpeedBike;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.AvgSpeedBicycle != configuration.AvgSpeedBicycle)
+            {
+                s_dal.Config.AvgSpeedBicycle = configuration.AvgSpeedBicycle;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.AvgSpeedOnFoot != configuration.AvgSpeedOnFoot)
+            {
+                s_dal.Config.AvgSpeedOnFoot = configuration.AvgSpeedOnFoot;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.OrderTakingTime != configuration.OrderTakingTime)
+            {
+                s_dal.Config.OrderTakingTime = configuration.OrderTakingTime;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.RiskRange != configuration.RiskRange)
+            {
+                s_dal.Config.RiskRange = configuration.RiskRange;
+                configChanged = true;
+            }
+
+            if (s_dal.Config.Inactivity != configuration.Inactivity)
+            {
+                s_dal.Config.Inactivity = configuration.Inactivity;
+                configChanged = true;
+            }
         }
 
-        if (s_dal.Config.ManagerId != configuration.ManagerId)
-        {
-            s_dal.Config.ManagerId = configuration.ManagerId;
-            configChanged = true;
-        }
-
-        if (s_dal.Config.ManagerPassword != configuration.ManagerPassword)
-        {
-            s_dal.Config.ManagerPassword = configuration.ManagerPassword;
-            configChanged = true;
-        }
-
-        if (s_dal.Config.CompanyAddress != configuration.CompanyAddress)
-        {
-            s_dal.Config.CompanyAddress = configuration.CompanyAddress;
-            configChanged = true;
-        }
-
-        if (s_dal.Config.Latitude != configuration.Latitude)
-        {
-            s_dal.Config.Latitude = configuration.Latitude;
-            configChanged = true;
-        }
-
-        if (s_dal.Config.Longitude != configuration.Longitude)
-        {
-            s_dal.Config.Longitude = configuration.Longitude;
-            configChanged = true;
-        }
-
-        if (s_dal.Config.MaxDeliveryDistance != configuration.MaxDeliveryDistance)
-        {
-            s_dal.Config.MaxDeliveryDistance = configuration.MaxDeliveryDistance; 
-            configChanged = true;
-        }
-
-        if (s_dal.Config.AvgSpeedCar != configuration.AvgSpeedCar)
-        {
-            s_dal.Config.AvgSpeedCar = configuration.AvgSpeedCar;
-            configChanged = true;
-        }
-
-        if (s_dal.Config.AvgSpeedBike != configuration.AvgSpeedBike)
-        {
-            s_dal.Config.AvgSpeedBike = configuration.AvgSpeedBike;
-            configChanged = true;
-        }
-
-        if (s_dal.Config.AvgSpeedBicycle != configuration.AvgSpeedBicycle)
-        {
-            s_dal.Config.AvgSpeedBicycle = configuration.AvgSpeedBicycle;
-            configChanged = true;
-        }
-
-        if (s_dal.Config.AvgSpeedOnFoot != configuration.AvgSpeedOnFoot)
-        {
-            s_dal.Config.AvgSpeedOnFoot = configuration.AvgSpeedOnFoot;
-            configChanged = true;
-        }
-
-        if (s_dal.Config.OrderTakingTime != configuration.OrderTakingTime)
-        {
-            s_dal.Config.OrderTakingTime = configuration.OrderTakingTime;
-            configChanged = true;
-        }
-
-        if (s_dal.Config.RiskRange != configuration.RiskRange)
-        {
-            s_dal.Config.RiskRange = configuration.RiskRange;
-            configChanged = true;
-        }
-
-        if (s_dal.Config.Inactivity != configuration.Inactivity)
-        {
-            s_dal.Config.Inactivity = configuration.Inactivity;
-            configChanged = true;
-        }
-
-        // Calling all the observers of configuration update
+        // Calling all the observers of configuration update (outside lock to prevent deadlocks)
         if (configChanged)
             ConfigUpdatedObservers?.Invoke();
     }
