@@ -367,7 +367,7 @@ public enum ClosedDeliverySortProperty
 
 /// <summary>
 /// Time units for advancing the system clock.
-/// Used in IAdmin.AdvanceClock.
+/// Used in IAdmin.ForwardClock.
 /// </summary>
 public enum TimeUnit
 {
