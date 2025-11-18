@@ -2,43 +2,22 @@ namespace BO;
 
 /// <summary>
 /// Base exception class for all Business Logic layer exceptions.
+/// All BL exceptions inherit from this class.
 /// </summary>
+[Serializable]
 public class BlException : Exception
 {
     public BlException(string message) : base(message) { }
     public BlException(string message, Exception innerException) : base(message, innerException) { }
 }
 
-/// <summary>
-/// Thrown when invalid credentials are provided during login.
-/// </summary>
-public class BlInvalidCredentialsException : BlException
-{
-    public BlInvalidCredentialsException(string message = "Invalid credentials provided.") 
-        : base(message) { }
-}
-
-/// <summary>
-/// Thrown when a user account is inactive.
-/// </summary>
-public class BlUserInactiveException : BlException
-{
-    public BlUserInactiveException(string message = "User account is inactive.") 
-        : base(message) { }
-}
-
-/// <summary>
-/// Thrown when a user lacks authorization to perform an operation.
-/// </summary>
-public class BlAuthorizationException : BlException
-{
-    public BlAuthorizationException(string message = "User is not authorized to perform this operation.") 
-        : base(message) { }
-}
+#region Entity-Related Exceptions (Parallel to DAL exceptions)
 
 /// <summary>
 /// Thrown when a requested entity does not exist in the system.
+/// Parallel to DO.DalDoesNotExistException.
 /// </summary>
+[Serializable]
 public class BlDoesNotExistException : BlException
 {
     public int EntityId { get; }
@@ -56,7 +35,9 @@ public class BlDoesNotExistException : BlException
 
 /// <summary>
 /// Thrown when an entity with the same identifier already exists.
+/// Parallel to DO.DalAlreadyExistsException.
 /// </summary>
+[Serializable]
 public class BlAlreadyExistsException : BlException
 {
     public int EntityId { get; }
@@ -72,17 +53,106 @@ public class BlAlreadyExistsException : BlException
     public BlAlreadyExistsException(string message) : base(message) { }
 }
 
+#endregion
+
+#region Internal BL Logic Exceptions
+
 /// <summary>
 /// Thrown when invalid arguments are provided to a business logic operation.
+/// Used for general validation failures.
 /// </summary>
+[Serializable]
 public class BlInvalidArgumentException : BlException
 {
     public BlInvalidArgumentException(string message) : base(message) { }
 }
 
 /// <summary>
+/// Thrown when a property has a null value when it shouldn't be null.
+/// Example: Attempting to use a property that must have a value but is currently null.
+/// </summary>
+[Serializable]
+public class BlNullPropertyException : BlException
+{
+    public string? PropertyName { get; }
+
+    public BlNullPropertyException(string message) : base(message) { }
+    
+    public BlNullPropertyException(string propertyName, string message) 
+        : base(message)
+    {
+        PropertyName = propertyName;
+    }
+    
+    public BlNullPropertyException(string propertyName) 
+        : base($"Property '{propertyName}' cannot be null.")
+    {
+        PropertyName = propertyName;
+    }
+}
+
+/// <summary>
+/// Thrown when an invalid operation is attempted.
+/// Example: Finishing an already finished delivery, invalid state transitions.
+/// </summary>
+[Serializable]
+public class BlInvalidOperationException : BlException
+{
+    public BlInvalidOperationException(string message) : base(message) { }
+}
+
+/// <summary>
+/// Thrown when an operation is not supported by the business logic.
+/// Example: Deleting orders is not allowed in the system.
+/// </summary>
+[Serializable]
+public class BlOperationNotSupportedException : BlException
+{
+    public BlOperationNotSupportedException(string message) : base(message) { }
+}
+
+#endregion
+
+#region Authentication & Authorization Exceptions
+
+/// <summary>
+/// Thrown when invalid credentials are provided during login.
+/// </summary>
+[Serializable]
+public class BlInvalidCredentialsException : BlException
+{
+    public BlInvalidCredentialsException(string message = "Invalid credentials provided.") 
+        : base(message) { }
+}
+
+/// <summary>
+/// Thrown when a user account is inactive.
+/// </summary>
+[Serializable]
+public class BlUserInactiveException : BlException
+{
+    public BlUserInactiveException(string message = "User account is inactive.") 
+        : base(message) { }
+}
+
+/// <summary>
+/// Thrown when a user lacks authorization to perform an operation.
+/// </summary>
+[Serializable]
+public class BlAuthorizationException : BlException
+{
+    public BlAuthorizationException(string message = "User is not authorized to perform this operation.") 
+        : base(message) { }
+}
+
+#endregion
+
+#region Domain-Specific Business Logic Exceptions
+
+/// <summary>
 /// Thrown when a courier is busy with an active delivery and cannot perform the requested operation.
 /// </summary>
+[Serializable]
 public class BlCourierBusyException : BlException
 {
     public BlCourierBusyException(string message = "Courier is currently busy with an active delivery.") 
@@ -91,7 +161,9 @@ public class BlCourierBusyException : BlException
 
 /// <summary>
 /// Thrown when attempting to delete a courier with delivery history.
+/// Business rule: Cannot delete couriers who have completed deliveries.
 /// </summary>
+[Serializable]
 public class BlCourierHasHistoryException : BlException
 {
     public BlCourierHasHistoryException(string message = "Cannot delete courier with existing delivery history.") 
@@ -100,7 +172,9 @@ public class BlCourierHasHistoryException : BlException
 
 /// <summary>
 /// Thrown when an invalid or unresolvable address is provided.
+/// Example: Address geocoding fails or returns invalid coordinates.
 /// </summary>
+[Serializable]
 public class BlInvalidAddressException : BlException
 {
     public BlInvalidAddressException(string message = "Address could not be geocoded or is invalid.") 
@@ -112,7 +186,9 @@ public class BlInvalidAddressException : BlException
 
 /// <summary>
 /// Thrown when attempting to update an order that cannot be modified.
+/// Business rule: Only orders in "Open" status can be updated.
 /// </summary>
+[Serializable]
 public class BlOrderCannotBeUpdatedException : BlException
 {
     public BlOrderCannotBeUpdatedException(string message = "Order cannot be updated in its current status.") 
@@ -120,24 +196,10 @@ public class BlOrderCannotBeUpdatedException : BlException
 }
 
 /// <summary>
-/// Thrown when an invalid operation is attempted (e.g., finishing an already finished delivery).
+/// Thrown when an order is not available for selection.
+/// Example: Order already assigned to another courier or closed.
 /// </summary>
-public class BlInvalidOperationException : BlException
-{
-    public BlInvalidOperationException(string message) : base(message) { }
-}
-
-/// <summary>
-/// Thrown when an operation is not supported by the business logic.
-/// </summary>
-public class BlOperationNotSupportedException : BlException
-{
-    public BlOperationNotSupportedException(string message) : base(message) { }
-}
-
-/// <summary>
-/// Thrown when an order is not available for selection (already assigned or closed).
-/// </summary>
+[Serializable]
 public class BlOrderNotAvailableException : BlException
 {
     public BlOrderNotAvailableException(string message = "Order is not available for delivery.") 
@@ -147,6 +209,7 @@ public class BlOrderNotAvailableException : BlException
 /// <summary>
 /// Thrown when distance calculation via external API fails.
 /// </summary>
+[Serializable]
 public class BlDistanceCalculationFailedException : BlException
 {
     public BlDistanceCalculationFailedException(string message = "Failed to calculate route distance.") 
@@ -156,12 +219,19 @@ public class BlDistanceCalculationFailedException : BlException
         : base(message, innerException) { }
 }
 
+#endregion
+
+#region Stage 7 - Simulator Exceptions
+
 /// <summary>
 /// Thrown when an operation cannot be performed because the simulator is running.
-/// (Prepared for Stage 7)
+/// Prepared for Stage 7 - concurrent simulation environment.
 /// </summary>
+[Serializable]
 public class BlTemporaryNotAvailableException : BlException
 {
     public BlTemporaryNotAvailableException(string message = "Operation temporarily unavailable.") 
         : base(message) { }
 }
+
+#endregion

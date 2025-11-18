@@ -100,6 +100,21 @@ internal class AdminImplementation : IAdmin
         AdminManager.SetConfig(config);
     }
 
+    /// <summary>
+    /// Validates configuration values to ensure they meet business rules.
+    /// All speed values must be positive.
+    /// All time span values must be non-negative.
+    /// Max delivery distance (if set) must be positive.
+    /// </summary>
+    /// <param name="config">Configuration to validate</param>
+    /// <exception cref="BO.BlInvalidArgumentException">Thrown when any validation fails</exception>
+    private static void ValidateConfig(BO.Config config)
+    {
+        if (config.AvgSpeedCar <= 0)
+            throw new BO.BlInvalidArgumentException("Average speed for car must be positive");
+        if (config.AvgSpeedBike <= 0)
+            throw new BO.BlInvalidArgumentException("Average speed for motorcycle must be positive");
+        if (config.AvgSpeedBicycle <= 0)
             throw new BO.BlInvalidArgumentException("Average speed for bicycle must be positive");
         if (config.AvgSpeedOnFoot <= 0)
             throw new BO.BlInvalidArgumentException("Average speed on foot must be positive");
@@ -115,11 +130,14 @@ internal class AdminImplementation : IAdmin
 
     /// <summary>
     /// Gets a specific configuration variable value.
+    /// Maps ConfigVariable enum to the corresponding Config property.
+    /// Requires admin privileges.
     /// </summary>
     /// <param name="requesterId">ID of user requesting the variable (must be admin)</param>
     /// <param name="configVarName">Name of the configuration variable</param>
     /// <returns>Value of the configuration variable as object</returns>
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
+    /// <exception cref="BO.BlInvalidArgumentException">Thrown when configVarName is invalid</exception>
     public object GetConfigVariable(int requesterId, BO.ConfigVariable configVarName)
     {
         AdminManager.VerifyAdmin(requesterId);
@@ -142,6 +160,8 @@ internal class AdminImplementation : IAdmin
 
     /// <summary>
     /// Sets a specific configuration variable value.
+    /// Validates the value according to the variable type before applying.
+    /// Requires admin privileges.
     /// </summary>
     /// <param name="requesterId">ID of user setting the variable (must be admin)</param>
     /// <param name="configVarName">Name of the configuration variable</param>

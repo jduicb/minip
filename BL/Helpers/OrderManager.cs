@@ -566,30 +566,33 @@ internal static class OrderManager //stage 4
     {
         var deliveries = s_dal.Delivery.ReadAll(d => d.CourierId == courierId && d.TimeEndOfDelivery.HasValue);
 
-        var deliveryList = deliveries.Select(d =>
-        {
-            var order = s_dal.Order.Read(d.OrderId);
-            if (order == null) return null;
-
-            var completionTime = d.TimeEndOfDelivery.HasValue
-                ? d.TimeEndOfDelivery.Value - d.TimeStartOfDelivery
-                : TimeSpan.Zero;
-
-            return new BO.ClosedDeliveryInList
+        var deliveryList = deliveries
+            .Select(d =>
             {
-                DeliveryId = d.Id,
-                OrderId = d.OrderId,
-                OrderType = (BO.OrderType)order.TypeOfOrder,
-                Address = order.OrderAddress,
-                DeliveryType = (BO.DeliveryType)d.TypeOfDelivery,
-                ActualDistance = d.Distance,
-                CompletionTime = completionTime,
-                FinishType = d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered ? BO.DeliveryFinishType.Supplied :
-                            d.StatusOfTheEndDelivery == DO.DeliveryStatus.Refused ? BO.DeliveryFinishType.CustomerRefused :
-                            d.StatusOfTheEndDelivery == DO.DeliveryStatus.Cancelled ? BO.DeliveryFinishType.Cancelled :
-                            BO.DeliveryFinishType.Failed
-            };
-        }).Where(d => d != null).ToList()!;
+                var order = s_dal.Order.Read(d.OrderId);
+                if (order == null) return null;
+
+                var completionTime = d.TimeEndOfDelivery.HasValue
+                    ? d.TimeEndOfDelivery.Value - d.TimeStartOfDelivery
+                    : TimeSpan.Zero;
+
+                return new BO.ClosedDeliveryInList
+                {
+                    DeliveryId = d.Id,
+                    OrderId = d.OrderId,
+                    OrderType = (BO.OrderType)order.TypeOfOrder,
+                    Address = order.OrderAddress,
+                    DeliveryType = (BO.DeliveryType)d.TypeOfDelivery,
+                    ActualDistance = d.Distance,
+                    CompletionTime = completionTime,
+                    FinishType = d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered ? BO.DeliveryFinishType.Supplied :
+                                d.StatusOfTheEndDelivery == DO.DeliveryStatus.Refused ? BO.DeliveryFinishType.CustomerRefused :
+                                d.StatusOfTheEndDelivery == DO.DeliveryStatus.Cancelled ? BO.DeliveryFinishType.Cancelled :
+                                BO.DeliveryFinishType.Failed
+                };
+            })
+            .OfType<BO.ClosedDeliveryInList>()  // Safe filtering of nulls
+            .ToList();
 
         // Apply filter
         if (orderTypeFilter.HasValue)
@@ -602,7 +605,11 @@ internal static class OrderManager //stage 4
             BO.ClosedDeliverySortProperty.OrderId => deliveryList.OrderBy(d => d.OrderId),
             BO.ClosedDeliverySortProperty.OrderType => deliveryList.OrderBy(d => d.OrderType),
             BO.ClosedDeliverySortProperty.DeliveryType => deliveryList.OrderBy(d => d.DeliveryType),
-            BO.ClosedDeliverySortProperty.StartTime => deliveryList.OrderByDescending(d => s_dal.Delivery.Read(d.DeliveryId)!.TimeStartOfDelivery),
+            BO.ClosedDeliverySortProperty.StartTime => deliveryList.OrderByDescending(d => 
+            {
+                var delivery = s_dal.Delivery.Read(d.DeliveryId);
+                return delivery?.TimeStartOfDelivery ?? DateTime.MinValue;
+            }),
             BO.ClosedDeliverySortProperty.CompletionTime => deliveryList.OrderBy(d => d.CompletionTime),
             BO.ClosedDeliverySortProperty.FinishType => deliveryList.OrderBy(d => d.FinishType),
             BO.ClosedDeliverySortProperty.ActualDistance => deliveryList.OrderBy(d => d.ActualDistance ?? 0),
@@ -625,56 +632,59 @@ internal static class OrderManager //stage 4
         var allOrders = s_dal.Order.ReadAll();
         var openOrders = allOrders.Where(o => CalculateOrderStatus(o.Id) == OrderStatus.Open).ToList();
 
-        var orderList = openOrders.Select(o =>
-        {
-            double airDistance = 0;
-            if (o.Latitude.HasValue && o.Longitude.HasValue &&
-                config.Latitude.HasValue && config.Longitude.HasValue)
+        var orderList = openOrders
+            .Select(o =>
             {
-                airDistance = Tools.GetAirDistance(
-                    config.Latitude.Value, config.Longitude.Value,
-                    o.Latitude.Value, o.Longitude.Value);
-            }
-
-            // Filter by distance
-            if (courier.MaxDistance.HasValue && airDistance > courier.MaxDistance.Value)
-                return null;
-            if (config.MaxDeliveryDistance.HasValue && airDistance > config.MaxDeliveryDistance.Value)
-                return null;
-
-            // Calculate actual distance and estimated time
-            double? actualDistance = null;
-            TimeSpan? estimatedTime = null;
-            if (config.CompanyAddress != null)
-            {
-                actualDistance = Tools.GetDistance(config.CompanyAddress, o.OrderAddress, (BO.DeliveryType)courier.TypeOfVehicle);
-                if (actualDistance.HasValue)
+                double airDistance = 0;
+                if (o.Latitude.HasValue && o.Longitude.HasValue &&
+                    config.Latitude.HasValue && config.Longitude.HasValue)
                 {
-                    var avgSpeed = GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle);
-                    var hours = actualDistance.Value / avgSpeed;
-                    estimatedTime = TimeSpan.FromHours(hours);
+                    airDistance = Tools.GetAirDistance(
+                        config.Latitude.Value, config.Longitude.Value,
+                        o.Latitude.Value, o.Longitude.Value);
                 }
-            }
 
-            var maxDeliveryTime = o.CreationTime + config.OrderTakingTime;
-            var scheduleStatus = CalculateScheduleStatus(o.CreationTime, null, OrderStatus.Open);
-            var remainingTime = maxDeliveryTime - AdminManager.Now;
-            if (remainingTime < TimeSpan.Zero) remainingTime = TimeSpan.Zero;
+                // Filter by distance
+                if (courier.MaxDistance.HasValue && airDistance > courier.MaxDistance.Value)
+                    return null;
+                if (config.MaxDeliveryDistance.HasValue && airDistance > config.MaxDeliveryDistance.Value)
+                    return null;
 
-            return new BO.OpenOrderInList
-            {
-                CourierId = courierId,
-                OrderId = o.Id,
-                OrderType = (BO.OrderType)o.TypeOfOrder,
-                Address = o.OrderAddress,
-                AirDistance = airDistance,
-                ActualDistance = actualDistance,
-                EstimatedTime = estimatedTime,
-                ScheduleStatus = scheduleStatus,
-                RemainingTime = remainingTime,
-                MaxDeliveryTime = maxDeliveryTime
-            };
-        }).Where(o => o != null).ToList()!;
+                // Calculate actual distance and estimated time
+                double? actualDistance = null;
+                TimeSpan? estimatedTime = null;
+                if (config.CompanyAddress != null)
+                {
+                    actualDistance = Tools.GetDistance(config.CompanyAddress, o.OrderAddress, (BO.DeliveryType)courier.TypeOfVehicle);
+                    if (actualDistance.HasValue)
+                    {
+                        var avgSpeed = GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle);
+                        var hours = actualDistance.Value / avgSpeed;
+                        estimatedTime = TimeSpan.FromHours(hours);
+                    }
+                }
+
+                var maxDeliveryTime = o.CreationTime + config.OrderTakingTime;
+                var scheduleStatus = CalculateScheduleStatus(o.CreationTime, null, OrderStatus.Open);
+                var remainingTime = maxDeliveryTime - AdminManager.Now;
+                if (remainingTime < TimeSpan.Zero) remainingTime = TimeSpan.Zero;
+
+                return new BO.OpenOrderInList
+                {
+                    CourierId = courierId,
+                    OrderId = o.Id,
+                    OrderType = (BO.OrderType)o.TypeOfOrder,
+                    Address = o.OrderAddress,
+                    AirDistance = airDistance,
+                    ActualDistance = actualDistance,
+                    EstimatedTime = estimatedTime,
+                    ScheduleStatus = scheduleStatus,
+                    RemainingTime = remainingTime,
+                    MaxDeliveryTime = maxDeliveryTime
+                };
+            })
+            .OfType<BO.OpenOrderInList>()  // Safe filtering of nulls
+            .ToList();
 
         // Apply filter
         if (orderTypeFilter.HasValue)
@@ -695,8 +705,4 @@ internal static class OrderManager //stage 4
     }
 
     #endregion
-
-    //TO_DO: //stage 4
-    //Add internal static methods for Order entity business logic
-    //...
 }

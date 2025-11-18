@@ -264,7 +264,15 @@ internal static class CourierManager //stage 4
                 }
             }
 
+            // Safe calculation of CurrentOrderId
             var activeDelivery = deliveries.FirstOrDefault(d => !d.TimeEndOfDelivery.HasValue);
+            int? currentOrderId = null;
+            if (activeDelivery != null)
+            {
+                // Read the delivery again to ensure we have the latest data
+                var deliveryEntity = s_dal.Delivery.Read(activeDelivery.Id);
+                currentOrderId = deliveryEntity?.OrderId;
+            }
 
             return new BO.CourierInList
             {
@@ -275,7 +283,7 @@ internal static class CourierManager //stage 4
                 StartDate = c.StartToWork,
                 OnTimeDeliveries = onTime,
                 LateDeliveries = late,
-                CurrentOrderId = activeDelivery != null ? s_dal.Delivery.Read(activeDelivery.Id)?.OrderId : null
+                CurrentOrderId = currentOrderId
             };
         }).ToList();
 

@@ -1,18 +1,27 @@
 ﻿namespace Helpers;
 
 /// <summary>
-/// Static utility class for geocoding and distance calculations
+/// Static utility class for geocoding and distance calculations.
+/// Provides simplified implementations - in production would use external APIs.
 /// </summary>
 static internal class Tools
 {
     /// <summary>
     /// Gets coordinates for an address (simplified version - returns mock coordinates).
-    /// In production, this would call an external geocoding API.
+    /// In production, this would call an external geocoding API like Google Maps or Nominatim.
     /// </summary>
     /// <param name="address">The address to geocode</param>
-    /// <returns>Tuple of (Latitude, Longitude)</returns>
+    /// <returns>Tuple of (Latitude, Longitude) in decimal degrees</returns>
     /// <exception cref="BO.BlInvalidAddressException">Thrown when address cannot be geocoded</exception>
-    internal static (double Latitude, double Longitude) GetCoordinates(string address)
+    /// <remarks>
+    /// Current implementation generates deterministic mock coordinates based on address hash.
+    /// Coordinates are within Israel's approximate bounding box (lat: 29-33, lon: 34-36).
+    /// Replace with actual API call in production:
+    /// - Google Maps Geocoding API
+    /// - OpenStreetMap Nominatim
+    /// - Azure Maps
+    /// </remarks>
+    internal static (double Latitude, double Longitude) GetCoordinates(string? address)
     {
         if (string.IsNullOrWhiteSpace(address))
             throw new BO.BlInvalidAddressException("Address cannot be empty");
@@ -29,11 +38,19 @@ static internal class Tools
     /// <summary>
     /// Calculates air distance between two points using Haversine formula.
     /// </summary>
-    /// <param name="lat1">Latitude of point 1</param>
-    /// <param name="lon1">Longitude of point 1</param>
-    /// <param name="lat2">Latitude of point 2</param>
-    /// <param name="lon2">Longitude of point 2</param>
-    /// <returns>Distance in kilometers</returns>
+    /// <param name="lat1">Latitude of point 1 in decimal degrees</param>
+    /// <param name="lon1">Longitude of point 1 in decimal degrees</param>
+    /// <param name="lat2">Latitude of point 2 in decimal degrees</param>
+    /// <param name="lon2">Longitude of point 2 in decimal degrees</param>
+    /// <returns>Distance in kilometers (great-circle distance)</returns>
+    /// <remarks>
+    /// Uses the Haversine formula to calculate the shortest distance between two points on a sphere.
+    /// Assumes Earth radius of 6,371 km (mean radius).
+    /// Formula: a = sin²(Δφ/2) + cos φ1 ⋅ cos φ2 ⋅ sin²(Δλ/2)
+    ///          c = 2 ⋅ atan2(√a, √(1−a))
+    ///          d = R ⋅ c
+    /// where φ is latitude, λ is longitude, R is earth's radius
+    /// </remarks>
     internal static double GetAirDistance(double lat1, double lon1, double lat2, double lon2)
     {
         const double R = 6371; // Earth's radius in km
@@ -52,13 +69,26 @@ static internal class Tools
 
     /// <summary>
     /// Gets actual driving/walking distance between two addresses.
-    /// In production, this would call a routing API (Google Maps, etc.).
+    /// In production, this would call a routing API (Google Maps, OSRM, etc.).
     /// </summary>
     /// <param name="fromAddress">Starting address</param>
     /// <param name="toAddress">Destination address</param>
     /// <param name="deliveryType">Type of vehicle (affects route calculation)</param>
     /// <returns>Distance in kilometers, or null if calculation failed</returns>
-    internal static double? GetDistance(string fromAddress, string toAddress, BO.DeliveryType deliveryType)
+    /// <remarks>
+    /// Current implementation applies vehicle-type multipliers to air distance:
+    /// - Car: 1.3x (uses highways, may have longer but faster routes)
+    /// - Motorcycle: 1.25x (can navigate traffic easier)
+    /// - Bicycle: 1.4x (avoids highways, uses bike paths)
+    /// - Foot: 1.5x (uses shortest walking paths)
+    /// 
+    /// In production, replace with actual routing API:
+    /// - Google Maps Directions API
+    /// - OSRM (Open Source Routing Machine)
+    /// - Azure Maps Route API
+    /// - GraphHopper
+    /// </remarks>
+    internal static double? GetDistance(string? fromAddress, string? toAddress, BO.DeliveryType deliveryType)
     {
         try
         {
@@ -91,6 +121,8 @@ static internal class Tools
     /// <summary>
     /// Converts degrees to radians.
     /// </summary>
+    /// <param name="degrees">Angle in degrees</param>
+    /// <returns>Angle in radians</returns>
     private static double ToRadians(double degrees)
     {
         return degrees * Math.PI / 180.0;
