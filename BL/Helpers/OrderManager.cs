@@ -39,9 +39,14 @@ internal static class OrderManager //stage 4
     }
 
     /// <summary>
-    /// Calculates schedule status based on current time and deadlines
+    /// Calculates schedule status based on current time and deadlines.
+    /// Thread-safe: accepts clock snapshot to ensure consistent calculations.
     /// </summary>
-    internal static ScheduleStatus CalculateScheduleStatus(DateTime creationTime, DateTime? endTime, OrderStatus orderStatus)
+    /// <param name="creationTime">Order creation timestamp</param>
+    /// <param name="endTime">Delivery end time (null if in progress)</param>
+    /// <param name="orderStatus">Current order status</param>
+    /// <param name="currentClock">Snapshot of current clock for consistent calculation</param>
+    internal static ScheduleStatus CalculateScheduleStatus(DateTime creationTime, DateTime? endTime, OrderStatus orderStatus, DateTime currentClock)
     {
         var config = AdminManager.GetConfig();
         var maxDeliveryTime = creationTime + config.OrderTakingTime;
@@ -49,8 +54,8 @@ internal static class OrderManager //stage 4
 
         DateTime checkTime = orderStatus switch
         {
-            OrderStatus.Open or OrderStatus.InTreatment => AdminManager.Now,
-            _ => endTime ?? AdminManager.Now // For completed orders, check end time
+            OrderStatus.Open or OrderStatus.InTreatment => currentClock,
+            _ => endTime ?? currentClock // For completed orders, check end time
         };
 
         if (checkTime < riskTime)
@@ -89,6 +94,8 @@ internal static class OrderManager //stage 4
             throw new BlInvalidAddressException($"Failed to geocode address: {order.Address}", ex);
         }
 
+        var currentClock = AdminManager.GetConfig().Clock; // Single snapshot
+
         // Create DO.Order
         var doOrder = new DO.Order
         {
@@ -99,7 +106,7 @@ internal static class OrderManager //stage 4
             Longitude = order.Longitude,
             CustomerName = order.CustomerName,
             CustomerPhone = order.CustomerPhone,
-            CreationTime = AdminManager.Now
+            CreationTime = currentClock
         };
 
         int id = s_dal.Order.Create(doOrder);
@@ -115,6 +122,7 @@ internal static class OrderManager //stage 4
             ?? throw new BlDoesNotExistException(orderId, typeof(DO.Order));
 
         var config = AdminManager.GetConfig();
+        var currentClock = config.Clock; // Single snapshot for consistent calculations
         var orderStatus = CalculateOrderStatus(orderId);
 
         // Get all deliveries
@@ -147,10 +155,10 @@ internal static class OrderManager //stage 4
 
         var maxDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
         var latestDelivery = deliveries.LastOrDefault();
-        var scheduleStatus = CalculateScheduleStatus(doOrder.CreationTime, latestDelivery?.TimeEndOfDelivery, orderStatus);
+        var scheduleStatus = CalculateScheduleStatus(doOrder.CreationTime, latestDelivery?.TimeEndOfDelivery, orderStatus, currentClock);
 
         var remainingTime = orderStatus == OrderStatus.Open || orderStatus == OrderStatus.InTreatment
-            ? maxDeliveryTime - AdminManager.Now
+            ? maxDeliveryTime - currentClock
             : TimeSpan.Zero;
         if (remainingTime < TimeSpan.Zero) remainingTime = TimeSpan.Zero;
 
@@ -240,13 +248,15 @@ internal static class OrderManager //stage 4
         if (orderStatus != OrderStatus.Open && orderStatus != OrderStatus.InTreatment)
             throw new BlInvalidOperationException($"Order {orderId} cannot be cancelled - status is {orderStatus}");
 
+        var currentClock = AdminManager.GetConfig().Clock; // Single snapshot
+
         // If in treatment, cancel the active delivery
         var activeDelivery = s_dal.Delivery.ReadAll(d => d.OrderId == orderId && !d.TimeEndOfDelivery.HasValue).FirstOrDefault();
         if (activeDelivery != null)
         {
             var cancelledDelivery = activeDelivery with
             {
-                TimeEndOfDelivery = AdminManager.Now,
+                TimeEndOfDelivery = currentClock,
                 StatusOfTheEndDelivery = DO.DeliveryStatus.Cancelled
             };
             s_dal.Delivery.Update(cancelledDelivery);
@@ -259,8 +269,8 @@ internal static class OrderManager //stage 4
                 OrderId = orderId,
                 CourierId = 0, // Dummy courier ID for cancellation
                 TypeOfDelivery = order.TypeOfOrder,
-                TimeStartOfDelivery = AdminManager.Now,
-                TimeEndOfDelivery = AdminManager.Now,
+                TimeStartOfDelivery = currentClock,
+                TimeEndOfDelivery = currentClock,
                 StatusOfTheEndDelivery = DO.DeliveryStatus.Cancelled,
                 Distance = null
             };
@@ -279,13 +289,14 @@ internal static class OrderManager //stage 4
     {
         var orders = s_dal.Order.ReadAll().ToList();
         var summary = new Dictionary<string, int>();
+        var currentClock = AdminManager.GetConfig().Clock; // Single snapshot
 
         foreach (var order in orders)
         {
             var orderStatus = CalculateOrderStatus(order.Id);
             var deliveries = s_dal.Delivery.ReadAll(d => d.OrderId == order.Id).ToList();
             var latestDelivery = deliveries.OrderByDescending(d => d.Id).FirstOrDefault();
-            var scheduleStatus = CalculateScheduleStatus(order.CreationTime, latestDelivery?.TimeEndOfDelivery, orderStatus);
+            var scheduleStatus = CalculateScheduleStatus(order.CreationTime, latestDelivery?.TimeEndOfDelivery, orderStatus, currentClock);
 
             var key = $"{orderStatus}_{scheduleStatus}";
             if (!summary.ContainsKey(key))
@@ -306,13 +317,14 @@ internal static class OrderManager //stage 4
     {
         var orders = s_dal.Order.ReadAll();
         var config = AdminManager.GetConfig();
+        var currentClock = config.Clock; // Single snapshot
 
         var orderList = orders.Select(o =>
         {
             var orderStatus = CalculateOrderStatus(o.Id);
             var deliveries = s_dal.Delivery.ReadAll(d => d.OrderId == o.Id).ToList();
             var latestDelivery = deliveries.OrderByDescending(d => d.Id).FirstOrDefault();
-            var scheduleStatus = CalculateScheduleStatus(o.CreationTime, latestDelivery?.TimeEndOfDelivery, orderStatus);
+            var scheduleStatus = CalculateScheduleStatus(o.CreationTime, latestDelivery?.TimeEndOfDelivery, orderStatus, currentClock);
 
             double airDistance = 0;
             if (o.Latitude.HasValue && o.Longitude.HasValue &&
@@ -325,7 +337,7 @@ internal static class OrderManager //stage 4
 
             var maxDeliveryTime = o.CreationTime + config.OrderTakingTime;
             var remainingTime = orderStatus == OrderStatus.Open || orderStatus == OrderStatus.InTreatment
-                ? maxDeliveryTime - AdminManager.Now
+                ? maxDeliveryTime - currentClock
                 : TimeSpan.Zero;
             if (remainingTime < TimeSpan.Zero) remainingTime = TimeSpan.Zero;
 
@@ -414,6 +426,7 @@ internal static class OrderManager //stage 4
 
         // Calculate distance
         var config = AdminManager.GetConfig();
+        var currentClock = config.Clock; // Single snapshot
         double? distance = null;
         if (config.CompanyAddress != null)
         {
@@ -428,7 +441,7 @@ internal static class OrderManager //stage 4
             OrderId = orderId,
             CourierId = courierId,
             TypeOfDelivery = order.TypeOfOrder,
-            TimeStartOfDelivery = AdminManager.Now,
+            TimeStartOfDelivery = currentClock,
             Distance = distance,
             StatusOfTheEndDelivery = DO.DeliveryStatus.Created,
             TimeEndOfDelivery = null
@@ -458,9 +471,11 @@ internal static class OrderManager //stage 4
             _ => DO.DeliveryStatus.Failed
         };
 
+        var currentClock = AdminManager.GetConfig().Clock; // Single snapshot
+
         var updatedDelivery = delivery with
         {
-            TimeEndOfDelivery = AdminManager.Now,
+            TimeEndOfDelivery = currentClock,
             StatusOfTheEndDelivery = status
         };
 
@@ -514,6 +529,7 @@ internal static class OrderManager //stage 4
             ?? throw new BlDoesNotExistException(delivery.OrderId, typeof(DO.Order));
 
         var config = AdminManager.GetConfig();
+        var currentClock = config.Clock; // Single snapshot
         var courier = s_dal.Courier.Read(delivery.CourierId);
 
         double airDistance = 0;
@@ -534,8 +550,8 @@ internal static class OrderManager //stage 4
         }
 
         var maxDeliveryTime = order.CreationTime + config.OrderTakingTime;
-        var scheduleStatus = CalculateScheduleStatus(order.CreationTime, null, OrderStatus.InTreatment);
-        var remainingTime = maxDeliveryTime - AdminManager.Now;
+        var scheduleStatus = CalculateScheduleStatus(order.CreationTime, null, OrderStatus.InTreatment, currentClock);
+        var remainingTime = maxDeliveryTime - currentClock;
         if (remainingTime < TimeSpan.Zero) remainingTime = TimeSpan.Zero;
 
         return new BO.OrderInProgress
@@ -627,6 +643,7 @@ internal static class OrderManager //stage 4
             ?? throw new BlDoesNotExistException(courierId, typeof(DO.Courier));
 
         var config = AdminManager.GetConfig();
+        var currentClock = config.Clock; // Single snapshot
 
         // Get all open orders
         var allOrders = s_dal.Order.ReadAll();
@@ -665,8 +682,8 @@ internal static class OrderManager //stage 4
                 }
 
                 var maxDeliveryTime = o.CreationTime + config.OrderTakingTime;
-                var scheduleStatus = CalculateScheduleStatus(o.CreationTime, null, OrderStatus.Open);
-                var remainingTime = maxDeliveryTime - AdminManager.Now;
+                var scheduleStatus = CalculateScheduleStatus(o.CreationTime, null, OrderStatus.Open, currentClock);
+                var remainingTime = maxDeliveryTime - currentClock;
                 if (remainingTime < TimeSpan.Zero) remainingTime = TimeSpan.Zero;
 
                 return new BO.OpenOrderInList

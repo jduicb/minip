@@ -35,9 +35,21 @@ internal static class AdminManager
     }
 
     /// <summary>
-    /// Property for providing current application's clock value for any BL class that may need it
+    /// Property for providing current application's clock value for any BL class that may need it.
+    /// Thread-safe: Uses lock to prevent race conditions (Stage 4 implementation, critical for Stage 7).
+    /// Note: For consistent calculations within a single operation, prefer getting config.Clock once
+    /// and passing it as a parameter rather than calling this property multiple times.
     /// </summary>
-    internal static DateTime Now { get => s_dal.Config.Clock; }
+    internal static DateTime Now 
+    { 
+        get
+        {
+            lock (s_configLock)
+            {
+                return s_dal.Config.Clock;
+            }
+        }
+    }
 
     /// <summary>
     /// Event for config update observers (Stage 5 - UI updates)
