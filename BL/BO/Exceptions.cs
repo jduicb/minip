@@ -78,16 +78,15 @@ public class BlNullPropertyException : BlException
 
     public BlNullPropertyException(string message) : base(message) { }
     
-    public BlNullPropertyException(string propertyName, string message) 
-        : base(message)
+    public BlNullPropertyException(string propertyName, Type entityType) 
+        : base($"Property '{propertyName}' of {entityType.Name} cannot be null.")
     {
         PropertyName = propertyName;
     }
     
-    public BlNullPropertyException(string propertyName) 
-        : base($"Property '{propertyName}' cannot be null.")
+    public BlNullPropertyException(string message, Exception innerException) 
+        : base(message, innerException)
     {
-        PropertyName = propertyName;
     }
 }
 

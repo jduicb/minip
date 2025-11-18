@@ -84,14 +84,12 @@ internal class Program
             }
             catch (BlException ex)
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"❌ BL Error: {ex.Message}");
-                Console.ResetColor();
+                PrintException(ex);
             }
             catch (Exception ex)
             {
                 Console.ForegroundColor = ConsoleColor.DarkRed;
-                Console.WriteLine($"💥 Unexpected Error: {ex.Message}");
+                Console.WriteLine($"💥 Unexpected Error ({ex.GetType().Name}): {ex.Message}");
                 Console.ResetColor();
             }
 
@@ -120,9 +118,7 @@ internal class Program
         }
         catch (BlException ex)
         {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"❌ Login failed: {ex.Message}");
-            Console.ResetColor();
+            PrintException(ex);
         }
     }
 
@@ -143,22 +139,29 @@ internal class Program
                 "0. Back\n" +
                 "Enter choice: ", 0, 4);
 
-            switch ((AdminMenu)choice)
+            try
             {
-                case AdminMenu.Back:
-                    return;
-                case AdminMenu.CourierManagement:
-                    RunCourierManagement();
-                    break;
-                case AdminMenu.OrderManagement:
-                    RunOrderManagement();
-                    break;
-                case AdminMenu.SystemConfiguration:
-                    RunSystemConfiguration();
-                    break;
-                case AdminMenu.DatabaseManagement:
-                    RunDatabaseManagement();
-                    break;
+                switch ((AdminMenu)choice)
+                {
+                    case AdminMenu.Back:
+                        return;
+                    case AdminMenu.CourierManagement:
+                        RunCourierManagement();
+                        break;
+                    case AdminMenu.OrderManagement:
+                        RunOrderManagement();
+                        break;
+                    case AdminMenu.SystemConfiguration:
+                        RunSystemConfiguration();
+                        break;
+                    case AdminMenu.DatabaseManagement:
+                        RunDatabaseManagement();
+                        break;
+                }
+            }
+            catch (BlException ex)
+            {
+                PrintException(ex);
             }
 
             Pause();
@@ -177,23 +180,30 @@ internal class Program
             "0. Back\n" +
             "Enter choice: ", 0, 5);
 
-        switch (choice)
+        try
         {
-            case 1:
-                ViewAllCouriers();
-                break;
-            case 2:
-                ViewCourierDetails();
-                break;
-            case 3:
-                AddCourier();
-                break;
-            case 4:
-                UpdateCourier();
-                break;
-            case 5:
-                DeleteCourier();
-                break;
+            switch (choice)
+            {
+                case 1:
+                    ViewAllCouriers();
+                    break;
+                case 2:
+                    ViewCourierDetails();
+                    break;
+                case 3:
+                    AddCourier();
+                    break;
+                case 4:
+                    UpdateCourier();
+                    break;
+                case 5:
+                    DeleteCourier();
+                    break;
+            }
+        }
+        catch (BlException ex)
+        {
+            PrintException(ex);
         }
     }
 
@@ -287,26 +297,33 @@ internal class Program
             "0. Back\n" +
             "Enter choice: ", 0, 6);
 
-        switch (choice)
+        try
         {
-            case 1:
-                ViewAllOrders();
-                break;
-            case 2:
-                ViewOrderDetails();
-                break;
-            case 3:
-                AddOrder();
-                break;
-            case 4:
-                UpdateOrder();
-                break;
-            case 5:
-                CancelOrder();
-                break;
-            case 6:
-                ViewOrderSummary();
-                break;
+            switch (choice)
+            {
+                case 1:
+                    ViewAllOrders();
+                    break;
+                case 2:
+                    ViewOrderDetails();
+                    break;
+                case 3:
+                    AddOrder();
+                    break;
+                case 4:
+                    UpdateOrder();
+                    break;
+                case 5:
+                    CancelOrder();
+                    break;
+                case 6:
+                    ViewOrderSummary();
+                    break;
+            }
+        }
+        catch (BlException ex)
+        {
+            PrintException(ex);
         }
     }
 
@@ -404,22 +421,37 @@ internal class Program
         int choice = AskInt(
             "\n=== SYSTEM CONFIGURATION ===\n" +
             "1. View current configuration\n" +
-            "2. Update configuration\n" +
-            "3. Advance clock\n" +
+            "2. Update configuration (full)\n" +
+            "3. Get specific config variable\n" +
+            "4. Set specific config variable\n" +
+            "5. Advance clock\n" +
             "0. Back\n" +
-            "Enter choice: ", 0, 3);
+            "Enter choice: ", 0, 5);
 
-        switch (choice)
+        try
         {
-            case 1:
-                ViewConfiguration();
-                break;
-            case 2:
-                UpdateConfiguration();
-                break;
-            case 3:
-                AdvanceClock();
-                break;
+            switch (choice)
+            {
+                case 1:
+                    ViewConfiguration();
+                    break;
+                case 2:
+                    UpdateConfiguration();
+                    break;
+                case 3:
+                    GetConfigVariable();
+                    break;
+                case 4:
+                    SetConfigVariable();
+                    break;
+                case 5:
+                    AdvanceClock();
+                    break;
+            }
+        }
+        catch (BlException ex)
+        {
+            PrintException(ex);
         }
     }
 
@@ -460,6 +492,59 @@ internal class Program
         Console.ResetColor();
     }
 
+    private static void GetConfigVariable()
+    {
+        var configVar = AskEnum<ConfigVariable>("Select configuration variable to view");
+        var value = s_bl.Admin.GetConfigVariable(s_currentUserId, configVar);
+        Console.WriteLine($"\n{configVar} = {value}");
+    }
+
+    private static void SetConfigVariable()
+    {
+        var configVar = AskEnum<ConfigVariable>("Select configuration variable to set");
+        Console.Write("Enter new value: ");
+        string? input = Console.ReadLine();
+        
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            Console.WriteLine("❌ Value cannot be empty");
+            return;
+        }
+        
+        // Try to parse as appropriate type based on the variable
+        object value;
+        if (configVar == ConfigVariable.CompanyAddress)
+        {
+            value = input;
+        }
+        else if (configVar == ConfigVariable.RiskRange || configVar == ConfigVariable.MaxDeliveryRange || 
+                 configVar == ConfigVariable.InactivityRange)
+        {
+            if (TimeSpan.TryParse(input, out TimeSpan timeValue))
+                value = timeValue;
+            else
+            {
+                Console.WriteLine("❌ Invalid TimeSpan format (use hh:mm:ss)");
+                return;
+            }
+        }
+        else
+        {
+            if (double.TryParse(input, out double doubleValue))
+                value = doubleValue;
+            else
+            {
+                Console.WriteLine("❌ Invalid number format");
+                return;
+            }
+        }
+        
+        s_bl.Admin.SetConfigVariable(s_currentUserId, configVar, value);
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine($"✅ {configVar} updated successfully!");
+        Console.ResetColor();
+    }
+
     private static void AdvanceClock()
     {
         var timeUnit = AskEnum<TimeUnit>("Enter time unit to advance");
@@ -479,28 +564,35 @@ internal class Program
             "0. Back\n" +
             "Enter choice: ", 0, 2);
 
-        switch (choice)
+        try
         {
-            case 1:
-                Console.Write("This will initialize the database with sample data. Continue? (yes/no): ");
-                if (Console.ReadLine()?.ToLower() == "yes")
-                {
-                    s_bl.Admin.InitializeDB(s_currentUserId);
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine("✅ Database initialized successfully!");
-                    Console.ResetColor();
-                }
-                break;
-            case 2:
-                Console.Write("This will DELETE ALL DATA. Are you sure? (yes/no): ");
-                if (Console.ReadLine()?.ToLower() == "yes")
-                {
-                    s_bl.Admin.ResetDB(s_currentUserId);
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine("✅ Database reset successfully!");
-                    Console.ResetColor();
-                }
-                break;
+            switch (choice)
+            {
+                case 1:
+                    Console.Write("This will initialize the database with sample data. Continue? (yes/no): ");
+                    if (Console.ReadLine()?.ToLower() == "yes")
+                    {
+                        s_bl.Admin.InitializeDB(s_currentUserId);
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("✅ Database initialized successfully!");
+                        Console.ResetColor();
+                    }
+                    break;
+                case 2:
+                    Console.Write("This will DELETE ALL DATA. Are you sure? (yes/no): ");
+                    if (Console.ReadLine()?.ToLower() == "yes")
+                    {
+                        s_bl.Admin.ResetDB(s_currentUserId);
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("✅ Database reset successfully!");
+                        Console.ResetColor();
+                    }
+                    break;
+            }
+        }
+        catch (BlException ex)
+        {
+            PrintException(ex);
         }
     }
 
@@ -551,9 +643,7 @@ internal class Program
             }
             catch (BlException ex)
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"❌ Error: {ex.Message}");
-                Console.ResetColor();
+                PrintException(ex);
             }
 
             Pause();
@@ -668,9 +758,34 @@ internal class Program
 
     private static void ViewClock()
     {
-        var clock = s_bl.Admin.GetClock(s_currentUserId);
-        Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.WriteLine($"\n🕐 System Clock: {clock}");
+        try
+        {
+            var clock = s_bl.Admin.GetClock(s_currentUserId);
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine($"\n🕐 System Clock: {clock}");
+            Console.ResetColor();
+        }
+        catch (BlException ex)
+        {
+            PrintException(ex);
+        }
+    }
+
+    /// <summary>
+    /// Prints exception information including exception type name, message, and inner exception details
+    /// </summary>
+    private static void PrintException(Exception ex)
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine($"\n❌ Exception Type: {ex.GetType().Name}");
+        Console.WriteLine($"Message: {ex.Message}");
+        
+        if (ex.InnerException != null)
+        {
+            Console.WriteLine($"\nInner Exception Type: {ex.InnerException.GetType().Name}");
+            Console.WriteLine($"Inner Exception Message: {ex.InnerException.Message}");
+        }
+        
         Console.ResetColor();
     }
 
