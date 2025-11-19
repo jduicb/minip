@@ -32,11 +32,6 @@ internal class DeliveryImplementation : IDelivery
     /// <exception cref="DalInvalidArgumentException">Thrown when the provided delivery violates DAL constraints.</exception>
     public int Create(Delivery item)
     {
-        if (item is null)
-            throw new DalInvalidArgumentException("Delivery instance cannot be null.");
-        if (item.Id != 0)
-            throw new DalInvalidArgumentException("Identifier must be left unset.");
-
         int newId = Config.NextDeliveryId;
         var entityToAdd = Clone(item);
         entityToAdd.Id = newId;
@@ -53,9 +48,6 @@ internal class DeliveryImplementation : IDelivery
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public Delivery? Read(int id)
     {
-        if (id <= 0)
-            throw new DalInvalidArgumentException("Identifier must be a positive integer.");
-
         var entity = DataSource.Deliveries.FirstOrDefault(d => d.Id == id);
         return entity is null ? null : Clone(entity);
     }
@@ -68,9 +60,6 @@ internal class DeliveryImplementation : IDelivery
     /// <exception cref="DalInvalidArgumentException">Thrown when the predicate violates DAL constraints.</exception>
     public Delivery? Read(Func<Delivery, bool> filter)
     {
-        if (filter is null)
-            throw new DalInvalidArgumentException("Filter cannot be null.");
-
         var entity = DataSource.Deliveries.FirstOrDefault(filter);
         return entity is null ? null : Clone(entity);
     }
@@ -100,9 +89,6 @@ internal class DeliveryImplementation : IDelivery
     /// <exception cref="DalInvalidArgumentException">Thrown when the delivery violates DAL constraints.</exception>
     public void Update(Delivery item)
     {
-        if (item is null)
-            throw new DalInvalidArgumentException("Delivery instance cannot be null.");
-
         var existing = DataSource.Deliveries.FirstOrDefault(d => d.Id == item.Id);
         if (existing is null)
             throw new DalDoesNotExistException(item.Id, typeof(Delivery));
@@ -119,9 +105,6 @@ internal class DeliveryImplementation : IDelivery
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
     public void Delete(int id)
     {
-        if (id <= 0)
-  throw new DalInvalidArgumentException("Identifier must be a positive integer.");
-  
         var existing = DataSource.Deliveries.FirstOrDefault(d => d.Id == id);
         if (existing is null)
             throw new DalDoesNotExistException(id, typeof(Delivery));

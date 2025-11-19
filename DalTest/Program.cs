@@ -25,7 +25,8 @@ internal class Program
     {
         Back = 0,
         ResetConfig = 1,
-        ResetDatabase = 2
+        ResetDatabase = 2,
+        EditConfigValues = 3 // ? ADDED
     }
 
     private enum EntityMenu
@@ -91,8 +92,9 @@ internal class Program
                 "Config Menu:\n" +
                 "1. Reset configuration\n" +
                 "2. Reset database\n" +
+                "3. Edit configuration values\n" + // ? ADDED
                 "0. Back\n" +
-                "Enter choice: ", 0, 2);
+                "Enter choice: ", 0, 3); // ? Changed max from 2 to 3
 
             switch ((ConfigMenu)choice)
             {
@@ -110,8 +112,81 @@ internal class Program
                     Console.WriteLine("Database was reset.");
                     Pause();
                     break;
+
+                case ConfigMenu.EditConfigValues: // ? ADDED
+                    EditConfigValues();
+                    Pause();
+                    break;
             }
         }
+    }
+
+    // ? ADDED: New method for editing configuration
+    private static void EditConfigValues()
+    {
+        Console.WriteLine("=== Edit Configuration Values ===\n");
+
+        // Manager settings
+        Console.WriteLine("--- Manager Settings ---");
+        int managerId = AskInt("Enter manager ID (9 digits, 0 to skip): ", 0, 999999999);
+        if (managerId > 0)
+            s_dal.Config.ManagerId = managerId;
+
+        string password = AskString("Enter manager password (empty to skip): ");
+        if (!string.IsNullOrWhiteSpace(password))
+            s_dal.Config.ManagerPassword = password;
+
+        // Company location
+        Console.WriteLine("\n--- Company Location ---");
+        string address = AskString("Enter company address (empty to skip): ");
+        if (!string.IsNullOrWhiteSpace(address))
+            s_dal.Config.CompanyAddress = address;
+
+        double lat = AskDoubleOrZero("Enter company latitude (0 to skip): ");
+        if (lat != 0)
+            s_dal.Config.Latitude = lat;
+
+        double lng = AskDoubleOrZero("Enter company longitude (0 to skip): ");
+        if (lng != 0)
+            s_dal.Config.Longitude = lng;
+
+        // Delivery settings
+        Console.WriteLine("\n--- Delivery Settings ---");
+        double maxDist = AskDoubleOrZero("Enter max delivery distance in km (0 to skip): ");
+        if (maxDist > 0)
+            s_dal.Config.MaxDeliveryDistance = maxDist;
+
+        // Speed settings
+        Console.WriteLine("\n--- Average Speeds (km/h) ---");
+        double speedCar = AskDoubleOrZero("Enter avg speed for Car (0 to skip): ");
+        if (speedCar > 0)
+            s_dal.Config.AvgSpeedCar = speedCar;
+
+        double speedBike = AskDoubleOrZero("Enter avg speed for Motorcycle (0 to skip): ");
+        if (speedBike > 0)
+            s_dal.Config.AvgSpeedBike = speedBike;
+
+        double speedBicycle = AskDoubleOrZero("Enter avg speed for Bicycle (0 to skip): ");
+        if (speedBicycle > 0)
+            s_dal.Config.AvgSpeedBicycle = speedBicycle;
+
+        double speedFoot = AskDoubleOrZero("Enter avg speed for On Foot (0 to skip): ");
+        if (speedFoot > 0)
+            s_dal.Config.AvgSpeedOnFoot = speedFoot;
+
+        Console.WriteLine("\nConfiguration updated successfully.");
+    }
+
+    // ? ADDED: Helper method
+    private static double AskDoubleOrZero(string prompt)
+    {
+        Console.Write(prompt);
+        string? s = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(s))
+            return 0;
+        if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double v))
+            return v;
+        return 0;
     }
 
     private static void RunEntityMenu(string entity)
@@ -341,7 +416,7 @@ internal class Program
                 delivery.TypeOfDelivery = AskOptionalEnum("Enter delivery type", delivery.TypeOfDelivery);
                 delivery.TimeStartOfDelivery = AskOptionalDateTime("Enter delivery start time", delivery.TimeStartOfDelivery);
                 delivery.Distance = AskOptionalNullableDouble("Enter distance", delivery.Distance);
-                delivery.StatusOfTheEndDelivery = AskOptionalEnum("Enter delivery status", delivery.StatusOfTheEndDelivery);
+                delivery.StatusOfTheEndDelivery = AskOptionalNullableEnum("Enter delivery status", delivery.StatusOfTheEndDelivery);
                 delivery.TimeEndOfDelivery = AskOptionalNullableDateTime("Enter delivery end time", delivery.TimeEndOfDelivery);
 
                 s_dal!.Delivery!.Update(delivery);
@@ -575,6 +650,25 @@ internal class Program
             string? input = Console.ReadLine();
             if (string.IsNullOrWhiteSpace(input))
                 return current;
+            if (Enum.TryParse<TEnum>(input, true, out var value))
+                return value;
+            Console.WriteLine("Invalid input.");
+        }
+    }
+
+    private static TEnum? AskOptionalNullableEnum<TEnum>(string prompt, TEnum? current)
+        where TEnum : struct, Enum
+    {
+        string options = string.Join(", ", Enum.GetNames(typeof(TEnum)));
+        while (true)
+        {
+            string display = current.HasValue ? current.Value.ToString() : "empty";
+            Console.Write($"{prompt} ({options}, leave empty to keep {display}, type 'null' to clear): ");
+            string? input = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(input))
+                return current;
+            if (string.Equals(input.Trim(), "null", StringComparison.OrdinalIgnoreCase))
+                return null;
             if (Enum.TryParse<TEnum>(input, true, out var value))
                 return value;
             Console.WriteLine("Invalid input.");

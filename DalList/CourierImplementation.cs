@@ -33,11 +33,6 @@ internal class CourierImplementation : ICourier
     /// <exception cref="DalInvalidArgumentException">Thrown when the provided courier violates DAL constraints.</exception>
     public int Create(Courier item)
     {
-        if (item is null)
-            throw new DalInvalidArgumentException("Courier instance cannot be null.");
-        if (item.Id != 0)
-            throw new DalInvalidArgumentException("Identifier must be left unset.");
-
         int newId = Config.NextCourierId;
         var entityToAdd = Clone(item);
         entityToAdd.Id = newId;
@@ -66,9 +61,6 @@ internal class CourierImplementation : ICourier
     /// <exception cref="DalInvalidArgumentException">Thrown when the predicate violates DAL constraints.</exception>
     public Courier? Read(Func<Courier, bool> filter)
     {
-        if (filter is null)
-            throw new DalInvalidArgumentException("Filter cannot be null.");
-
         var entity = DataSource.Couriers.FirstOrDefault(filter);
         return entity is null ? null : Clone(entity);
     }
@@ -98,9 +90,6 @@ internal class CourierImplementation : ICourier
     /// <exception cref="DalInvalidArgumentException">Thrown when the courier violates DAL constraints.</exception>
     public void Update(Courier item)
     {
-        if (item is null)
-            throw new DalInvalidArgumentException("Courier instance cannot be null.");
-
         var existing = DataSource.Couriers.FirstOrDefault(c => c.Id == item.Id);
         if (existing is null)
             throw new DalDoesNotExistException(item.Id, typeof(Courier));

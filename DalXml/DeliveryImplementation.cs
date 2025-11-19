@@ -34,9 +34,6 @@ internal class DeliveryImplementation : IDelivery
 
     public int Create(Delivery item)
     {
-        if (item is null) throw new DalInvalidArgumentException("Delivery instance cannot be null.");
-        if (item.Id != 0) throw new DalInvalidArgumentException("Identifier must be left unset.");
-
         var items = Load();
         int newId = Config.NextDeliveryId;
         var entity = item with { Id = newId };
@@ -47,16 +44,12 @@ internal class DeliveryImplementation : IDelivery
 
     public Delivery? Read(int id)
     {
-        if (id <= 0)
-            throw new DalInvalidArgumentException("Identifier must be a positive integer.");
-
         var items = Load();
         return items.FirstOrDefault(d => d.Id == id);
     }
 
     public Delivery? Read(Func<Delivery, bool> filter)
     {
-        if (filter is null) throw new DalInvalidArgumentException("Filter cannot be null.");
         var items = Load();
         return items.FirstOrDefault(filter);
     }
@@ -69,7 +62,6 @@ internal class DeliveryImplementation : IDelivery
 
     public void Update(Delivery item)
     {
-        if (item is null) throw new DalInvalidArgumentException("Delivery instance cannot be null.");
         var items = Load();
         int idx = items.FindIndex(d => d.Id == item.Id);
         if (idx < 0) throw new DalDoesNotExistException(item.Id, typeof(Delivery));
@@ -79,9 +71,6 @@ internal class DeliveryImplementation : IDelivery
 
     public void Delete(int id)
     {
-        if (id <= 0)
-            throw new DalInvalidArgumentException("Identifier must be a positive integer.");
-
         var items = Load();
         int removed = items.RemoveAll(d => d.Id == id);
         if (removed == 0) throw new DalDoesNotExistException(id, typeof(Delivery));

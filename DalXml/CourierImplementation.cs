@@ -60,9 +60,6 @@ NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : null),
 
     public int Create(Courier item)
     {
-        if (item is null) throw new DalInvalidArgumentException("Courier instance cannot be null.");
-        if (item.Id != 0) throw new DalInvalidArgumentException("Identifier must be left unset.");
-
         int newId = Config.NextCourierId;
         var entity = item with { Id = newId };
 
@@ -80,7 +77,6 @@ NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : null),
 
     public Courier? Read(Func<Courier, bool> filter)
     {
-        if (filter is null) throw new DalInvalidArgumentException("Filter cannot be null.");
         return LoadItems().Select(Deserialize).FirstOrDefault(filter);
     }
 
@@ -92,8 +88,6 @@ NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : null),
 
     public void Update(Courier item)
     {
-        if (item is null) throw new DalInvalidArgumentException("Courier instance cannot be null.");
-
         var items = LoadItems().ToList();
         int idx = items.FindIndex(x => (int)x.Element("Id")! == item.Id);
         if (idx < 0) throw new DalDoesNotExistException(item.Id, typeof(Courier));

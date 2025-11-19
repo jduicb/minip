@@ -30,9 +30,6 @@ internal class OrderImplementation : IOrder
 
     public int Create(Order item)
     {
-        if (item is null) throw new DalInvalidArgumentException("Order instance cannot be null.");
-        if (item.Id != 0) throw new DalInvalidArgumentException("Identifier must be left unset.");
-
         var items = Load();
         int newId = Config.NextOrderId;
         var entity = item with { Id = newId };
@@ -43,16 +40,12 @@ internal class OrderImplementation : IOrder
 
     public Order? Read(int id)
     {
-        if (id <= 0)
-            throw new DalInvalidArgumentException("Identifier must be a positive integer.");
-
         var items = Load();
         return items.FirstOrDefault(o => o.Id == id);
     }
 
     public Order? Read(Func<Order, bool> filter)
     {
-        if (filter is null) throw new DalInvalidArgumentException("Filter cannot be null.");
         var items = Load();
         return items.FirstOrDefault(filter);
     }
@@ -65,7 +58,6 @@ internal class OrderImplementation : IOrder
 
     public void Update(Order item)
     {
-        if (item is null) throw new DalInvalidArgumentException("Order instance cannot be null.");
         var items = Load();
         int idx = items.FindIndex(o => o.Id == item.Id);
         if (idx < 0) throw new DalDoesNotExistException(item.Id, typeof(Order));
@@ -75,9 +67,6 @@ internal class OrderImplementation : IOrder
 
     public void Delete(int id)
     {
-        if (id <= 0)
-            throw new DalInvalidArgumentException("Identifier must be a positive integer.");
-
         var items = Load();
         int removed = items.RemoveAll(o => o.Id == id);
         if (removed == 0) throw new DalDoesNotExistException(id, typeof(Order));

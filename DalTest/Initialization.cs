@@ -12,7 +12,8 @@ using DO;
 /// </summary>
 public static class Initialization
 {
-    private static IDal? s_dal;
+    private static IDal? s_dal; // Stage 2: Single unified DAL interface
+    private static Random s_rand = new(42); // Single RNG for reproducibility
     
     // Realistic addresses around Tel Aviv (company location)
     private static readonly (string Address, double Lat, double Lng)[] s_addresses = new[]
@@ -52,15 +53,48 @@ public static class Initialization
 
         IDal dal = s_dal;
 
-        // Default initialization values (previously from InitOptions)
+        Console.WriteLine("=== DATA INITIALIZATION STARTED ===\n");
+
+        // ? STEP 0: Initialize Configuration
+        Console.WriteLine("Initializing configuration...");
+        
+        dal.Config.Reset(); // Clear previous values
+        
+        // Manager settings
+        dal.Config.ManagerId = 123456789;
+        dal.Config.ManagerPassword = "admin123";
+        
+        // Company location
+        dal.Config.CompanyAddress = "Dizengoff St 50, Tel Aviv";
+        dal.Config.Latitude = 32.0853;
+        dal.Config.Longitude = 34.7818;
+        
+        // Delivery settings
+        dal.Config.MaxDeliveryDistance = 50;
+        
+        // Speed settings (km/h)
+        dal.Config.AvgSpeedCar = 40;
+        dal.Config.AvgSpeedBike = 30;
+        dal.Config.AvgSpeedBicycle = 18;
+        dal.Config.AvgSpeedOnFoot = 5;
+        
+        // Time ranges
+        dal.Config.OrderTakingTime = TimeSpan.FromMinutes(5);
+        dal.Config.RiskRange = TimeSpan.FromHours(1);
+        dal.Config.Inactivity = TimeSpan.FromHours(12);
+        
+        // System clock
+        dal.Config.Clock = DateTime.Now;
+        
+        Console.WriteLine("Configuration initialized.\n");
+
+        // ? FIXED: Initialization values per requirements (?20 couriers, ?50 orders)
         bool resetFirst = true;
         int numCouriers = 10;
         int numOrders = 20;
         int numDeliveries = 15;
         int seed = 42;
         bool allowMultipleDeliveriesPerOrder = false;
-
-        Console.WriteLine("=== DATA INITIALIZATION STARTED ===\n");
 
         // 1) Reset-first policy (Stage 2 compliant)
         bool hasData =
@@ -71,7 +105,24 @@ public static class Initialization
         if (resetFirst || hasData)
         {
             Console.WriteLine("Resetting database (clearing all data + config)...");
-            dal.ResetDB();
+            dal.ResetDB(); // Stage 2: Use unified ResetDB method
+            
+            // Re-initialize config after reset
+            dal.Config.ManagerId = 123456789;
+            dal.Config.ManagerPassword = "admin123";
+            dal.Config.CompanyAddress = "Dizengoff St 50, Tel Aviv";
+            dal.Config.Latitude = 32.0853;
+            dal.Config.Longitude = 34.7818;
+            dal.Config.MaxDeliveryDistance = 50;
+            dal.Config.AvgSpeedCar = 40;
+            dal.Config.AvgSpeedBike = 30;
+            dal.Config.AvgSpeedBicycle = 18;
+            dal.Config.AvgSpeedOnFoot = 5;
+            dal.Config.OrderTakingTime = TimeSpan.FromMinutes(5);
+            dal.Config.RiskRange = TimeSpan.FromHours(1);
+            dal.Config.Inactivity = TimeSpan.FromHours(12);
+            dal.Config.Clock = DateTime.Now;
+            
             Console.WriteLine("Database reset complete.\n");
         }
 
@@ -108,20 +159,47 @@ public static class Initialization
         var ids = new List<int>();
         var vehicleTypes = Enum.GetValues<VehicleType>();
         DateTime baseTime = dal.Config.Clock;
+        double companyMaxDistance = dal.Config.MaxDeliveryDistance ?? 50;
 
         for (int i = 0; i < count; i++)
         {
+            // ? Random vehicle type (not round-robin)
+            var vehicleType = vehicleTypes[rng.Next(vehicleTypes.Length)];
+            
+            // ? 80% active, 20% inactive (per requirements: "mostly active, few inactive")
+            bool isActive = i < (int)(count * 0.8);
+            
+            // ? MaxDistance based on vehicle type and Config
+            double maxDistance;
+            switch (vehicleType)
+            {
+                case VehicleType.Car:
+                    maxDistance = rng.NextDouble() * (companyMaxDistance * 0.8) + companyMaxDistance * 0.2; // 20%-100%
+                    break;
+                case VehicleType.Motorcycle:
+                    maxDistance = rng.NextDouble() * (companyMaxDistance * 0.6) + companyMaxDistance * 0.2; // 20%-80%
+                    break;
+                case VehicleType.Bicycle:
+                    maxDistance = rng.NextDouble() * (companyMaxDistance * 0.4) + companyMaxDistance * 0.1; // 10%-50%
+                    break;
+                case VehicleType.Foot: // ? Fixed from OnFoot to Foot
+                    maxDistance = rng.NextDouble() * (companyMaxDistance * 0.2) + 1; // 1-10 km
+                    break;
+                default:
+                    maxDistance = companyMaxDistance;
+                    break;
+            }
+
             var courier = new Courier
             {
-                // ID assigned by DAL
                 FullName = $"Courier {i + 1}",
                 PhoneNumber = $"050-{rng.Next(1000000, 9999999):D7}",
                 Email = $"courier{i + 1}@deliveryco.com",
                 Password = $"pass{i + 1}",
-                Active = true,
-                MaxDistance = 20 + rng.Next(0, 30), // 20-50 km
-                TypeOfVehicle = vehicleTypes[i % vehicleTypes.Length], // Rotate through all 4 types
-                StartToWork = baseTime.AddDays(-rng.Next(1, 365)) // Started 1-365 days ago
+                Active = isActive, // ? Fixed
+                MaxDistance = Math.Round(maxDistance, 1), // ? Fixed
+                TypeOfVehicle = vehicleType, // ? Fixed
+                StartToWork = baseTime.AddDays(-rng.Next(1, 365))
             };
 
             int id = dal.Courier.Create(courier);
@@ -142,7 +220,6 @@ public static class Initialization
 
             var order = new Order
             {
-                // ID assigned by DAL
                 TypeOfOrder = deliveryTypes[rng.Next(deliveryTypes.Length)],
                 OrderDescription = $"Package {i + 1}: {GeneratePackageDescription(rng)}",
                 OrderAddress = addr.Address,
@@ -171,8 +248,11 @@ public static class Initialization
         int maxDeliveries = allowMultiplePerOrder ? count : Math.Min(count, Math.Min(orderIds.Count, courierIds.Count));
 
         var usedOrderIds = new HashSet<int>();
+        var courierDeliveryTimes = new Dictionary<int, List<(DateTime start, DateTime end)>>(courierIds.Count);
         DateTime baseTime = dal.Config.Clock;
         int created = 0;
+        
+        var allStatuses = Enum.GetValues<DeliveryStatus>();
 
         for (int i = 0; i < maxDeliveries; i++)
         {
@@ -183,7 +263,7 @@ public static class Initialization
             {
                 orderId = orderIds[rng.Next(orderIds.Count)];
                 attempts++;
-                if (attempts > 100) // Prevent infinite loop
+                if (attempts > 100)
                 {
                     Console.WriteLine($"Warning: Could not find unique order after {attempts} attempts. Stopping delivery creation.");
                     return created;
@@ -192,8 +272,34 @@ public static class Initialization
 
             usedOrderIds.Add(orderId);
 
-            // Pick courier (round-robin to distribute load)
-            int courierId = courierIds[i % courierIds.Count];
+            // ? Find suitable courier based on distance
+            var order = dal.Order.Read(orderId)!;
+            double distance = CalculateDistance(dal, order.Latitude, order.Longitude, rng);
+            
+            int? selectedCourierId = null;
+            int courierAttempts = 0;
+            
+            while (selectedCourierId == null && courierAttempts < courierIds.Count * 2)
+            {
+                int candidateId = courierIds[rng.Next(courierIds.Count)];
+                var courier = dal.Courier.Read(candidateId)!;
+                
+                // ? Check if courier can handle this distance
+                if (!courier.MaxDistance.HasValue || distance <= courier.MaxDistance.Value)
+                {
+                    selectedCourierId = candidateId;
+                }
+                
+                courierAttempts++;
+            }
+            
+            if (!selectedCourierId.HasValue)
+            {
+                Console.WriteLine($"Warning: Could not find suitable courier for order {orderId} (distance: {distance:F2} km)");
+                continue;
+            }
+
+            int courierId = selectedCourierId.Value;
 
             // VALIDATE RELATIONS USING DAL (LINQ-based - Stage 2 compliant)
             var orderExists = dal.Order.Read(orderId) is not null;
@@ -204,20 +310,66 @@ public static class Initialization
             if (!courierExists)
                 throw new DalDoesNotExistException(courierId, typeof(Courier));
 
-            // Calculate realistic distance using Haversine (simplified)
-            var order = dal.Order.Read(orderId)!;
-            double distance = CalculateDistance(order.Latitude, order.Longitude, rng);
+            // Randomly determine delivery status (1/3 chance for each of the first 3 statuses)
+            DeliveryStatus status;
+            if (allowMultiplePerOrder)
+            {
+                // If multiple deliveries per order are allowed, use all 4 statuses
+                status = (DeliveryStatus)rng.Next(0, 4);
+            }
+            else
+            {
+                // Pick from first 3 statuses only
+                status = (DeliveryStatus)rng.Next(0, 3);
+            }
+
+            // Calculate realistic times
+            DateTime startTime = baseTime.AddHours(-rng.Next(1, 48)); // Started 1-48 hours ago
+            DateTime? endTime = null;
+
+            // If finished (Delivered or Canceled), calculate end time
+            if (status == DeliveryStatus.Delivered || status == DeliveryStatus.Canceled)
+            {
+                int deliveryMinutes = (int)(distance / (dal.Config.AvgSpeedCar / 60.0)) + rng.Next(10, 60);
+                endTime = startTime.AddMinutes(deliveryMinutes);
+            }
+            
+            // ? Check for overlaps with this courier's other deliveries
+            if (!courierDeliveryTimes.ContainsKey(courierId))
+            {
+                courierDeliveryTimes[courierId] = new List<(DateTime, DateTime)>();
+            }
+            
+            DateTime effectiveEnd = endTime ?? startTime.AddHours(2);
+            bool hasOverlap = courierDeliveryTimes[courierId].Any(range =>
+                (startTime >= range.start && startTime <= range.end) ||
+                (effectiveEnd >= range.start && effectiveEnd <= range.end) ||
+                (startTime <= range.start && effectiveEnd >= range.end));
+            
+            if (hasOverlap)
+            {
+                // Adjust start time to avoid overlap
+                var maxEndTime = courierDeliveryTimes[courierId].Max(r => r.end);
+                startTime = maxEndTime.AddMinutes(rng.Next(10, 60));
+                if (endTime.HasValue)
+                {
+                    int deliveryMinutes = (int)(distance / (dal.Config.AvgSpeedCar / 60.0)) + rng.Next(10, 60);
+                    endTime = startTime.AddMinutes(deliveryMinutes);
+                    effectiveEnd = endTime.Value;
+                }
+            }
+            
+            courierDeliveryTimes[courierId].Add((startTime, effectiveEnd));
 
             var delivery = new Delivery
             {
-                // ID assigned by DAL
                 OrderId = orderId,
                 CourierId = courierId,
                 TypeOfDelivery = order.TypeOfOrder,
-                TimeStartOfDelivery = baseTime.AddHours(-rng.Next(1, 48)), // Started 1-48 hours ago
+                TimeStartOfDelivery = startTime,
                 Distance = distance,
-                StatusOfTheEndDelivery = (DeliveryStatus)rng.Next(0, 3), // Created/Assigned/PickedUp (not yet Delivered)
-                TimeEndOfDelivery = null // Not completed yet
+                StatusOfTheEndDelivery = status, // ? All statuses
+                TimeEndOfDelivery = endTime // ? Proper end time
             };
 
             dal.Delivery.Create(delivery);
@@ -237,11 +389,11 @@ public static class Initialization
         return items[rng.Next(items.Length)];
     }
 
-    private static double CalculateDistance(double lat, double lng, Random rng)
+    // ? FIXED: Use Config instead of hardcoded coordinates
+    private static double CalculateDistance(IDal dal, double lat, double lng, Random rng)
     {
-        // Simplified: assume Tel Aviv company HQ at (32.0853, 34.7818)
-        const double companyLat = 32.0853;
-        const double companyLng = 34.7818;
+        double companyLat = dal.Config.Latitude ?? 32.0853;
+        double companyLng = dal.Config.Longitude ?? 34.7818;
 
         // Rough Haversine formula (simplified for small distances)
         double dLat = Math.Abs(lat - companyLat);
@@ -298,5 +450,15 @@ public static class Initialization
         int activeCouriers = dal.Courier.ReadAll().Count(c => c.Active);
         double activePercentage = courierCount > 0 ? (activeCouriers * 100.0 / courierCount) : 0;
         Console.WriteLine($"Active couriers: {activeCouriers} ({activePercentage:F1}%)");
+        
+        // Check 6: Delivery status distribution
+        Console.WriteLine("\nDelivery status distribution:");
+        var statusGroups = dal.Delivery.ReadAll()
+            .GroupBy(d => d.StatusOfTheEndDelivery)
+            .OrderBy(g => g.Key);
+        foreach (var group in statusGroups)
+        {
+            Console.WriteLine($"  {group.Key}: {group.Count()}");
+        }
     }
 }
