@@ -319,8 +319,8 @@ internal class Program
                 order.TypeOfOrder = AskOptionalEnum("Enter order type", order.TypeOfOrder);
                 order.OrderDescription = AskOptionalString("Enter order description", order.OrderDescription);
                 order.OrderAddress = AskOptionalString("Enter order address", order.OrderAddress);
-                order.Latitude = AskOptionalNullableDouble("Enter latitude", order.Latitude);
-                order.Longitude = AskOptionalNullableDouble("Enter longitude", order.Longitude);
+                order.Latitude = AskOptionalDouble("Enter latitude", order.Latitude);
+                order.Longitude = AskOptionalDouble("Enter longitude", order.Longitude);
                 order.CustomerName = AskOptionalString("Enter customer name", order.CustomerName);
                 order.CustomerPhone = AskOptionalString("Enter customer phone", order.CustomerPhone);
 

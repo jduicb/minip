@@ -39,7 +39,6 @@ public class Order
     /// <summary>
     /// Latitude coordinate of the address.
     /// Calculated by BL: Geocoded automatically when address is added/updated via Tools.GetCoordinates
-    /// Null if address geocoding failed
     /// Read-only (auto-updated)
     /// Not displayed in UI
     /// </summary>
@@ -48,7 +47,6 @@ public class Order
     /// <summary>
     /// Longitude coordinate of the address.
     /// Calculated by BL: Geocoded automatically when address is added/updated via Tools.GetCoordinates
-    /// Null if address geocoding failed
     /// Read-only (auto-updated)
     /// Not displayed in UI
     /// </summary>

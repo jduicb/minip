@@ -86,9 +86,11 @@ internal static class OrderManager //stage 4
                 throw new BlInvalidArgumentException("Customer name is required");
             if (!CourierManager.IsValidPhone(order.CustomerPhone))
                 throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
+            
+            double lat, lon;
             try
             {
-                var (lat, lon) = Tools.GetCoordinates(order.Address);
+                (lat, lon) = Tools.GetCoordinates(order.Address);
                 order.Latitude = lat;
                 order.Longitude = lon;
             }
@@ -102,8 +104,8 @@ internal static class OrderManager //stage 4
                 TypeOfOrder = (DO.DeliveryType)order.OrderType,
                 OrderDescription = order.Description,
                 OrderAddress = order.Address,
-                Latitude = order.Latitude,
-                Longitude = order.Longitude,
+                Latitude = lat,
+                Longitude = lon,
                 CustomerName = order.CustomerName,
                 CustomerPhone = order.CustomerPhone,
                 CreationTime = clock
@@ -147,9 +149,9 @@ internal static class OrderManager //stage 4
             var deliveryListMaterialized = deliveryList.ToList();
 
             double airDistance = 0;
-            if (doOrder.Latitude.HasValue && doOrder.Longitude.HasValue && config.Latitude.HasValue && config.Longitude.HasValue)
+            if (config.Latitude.HasValue && config.Longitude.HasValue)
             {
-                airDistance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, doOrder.Latitude.Value, doOrder.Longitude.Value);
+                airDistance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, doOrder.Latitude, doOrder.Longitude);
             }
             var activeDelivery = deliveries.FirstOrDefault(d => !d.TimeEndOfDelivery.HasValue);
             DateTime? expectedDeliveryTime = null;
@@ -206,11 +208,12 @@ internal static class OrderManager //stage 4
                 throw new BlInvalidArgumentException("Customer name is required");
             if (!CourierManager.IsValidPhone(order.CustomerPhone))
                 throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
+            double lat, lon;
             if (existingOrder.OrderAddress != order.Address)
             {
                 try
                 {
-                    var (lat, lon) = Tools.GetCoordinates(order.Address);
+                    (lat, lon) = Tools.GetCoordinates(order.Address);
                     order.Latitude = lat;
                     order.Longitude = lon;
                 }
@@ -219,14 +222,19 @@ internal static class OrderManager //stage 4
                     throw new BlInvalidAddressException($"Failed to geocode address: {order.Address}", ex);
                 }
             }
+            else
+            {
+                lat = existingOrder.Latitude;
+                lon = existingOrder.Longitude;
+            }
             var updatedOrder = new DO.Order
             {
                 Id = order.OrderId,
                 TypeOfOrder = existingOrder.TypeOfOrder,
                 OrderDescription = order.Description,
                 OrderAddress = order.Address,
-                Latitude = order.Latitude ?? existingOrder.Latitude,
-                Longitude = order.Longitude ?? existingOrder.Longitude,
+                Latitude = lat,
+                Longitude = lon,
                 CustomerName = order.CustomerName,
                 CustomerPhone = order.CustomerPhone,
                 CreationTime = existingOrder.CreationTime
@@ -318,8 +326,8 @@ internal static class OrderManager //stage 4
                             let deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.OrderId == o.Id)).ToList()
                             let latest = deliveries.OrderByDescending(d => d.Id).FirstOrDefault()
                             let schedule = CalculateScheduleStatus(o.CreationTime, latest?.TimeEndOfDelivery, status, clock)
-                            let airDistance = (o.Latitude.HasValue && o.Longitude.HasValue && config.Latitude.HasValue && config.Longitude.HasValue)
-                                ? Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, o.Latitude.Value, o.Longitude.Value)
+                            let airDistance = (config.Latitude.HasValue && config.Longitude.HasValue)
+                                ? Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, o.Latitude, o.Longitude)
                                 : 0
                             let maxDeliveryTime = o.CreationTime + config.OrderTakingTime
                             let remainingTime = (status == BO.OrderStatus.Open || status == BO.OrderStatus.InTreatment)
@@ -474,8 +482,8 @@ internal static class OrderManager //stage 4
             var clock = config.Clock;
             var courier = WrapDal(() => s_dal.Courier.Read(delivery.CourierId));
             double airDistance = 0;
-            if (order.Latitude.HasValue && order.Longitude.HasValue && config.Latitude.HasValue && config.Longitude.HasValue)
-                airDistance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, order.Latitude.Value, order.Longitude.Value);
+            if (config.Latitude.HasValue && config.Longitude.HasValue)
+                airDistance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, order.Latitude, order.Longitude);
             DateTime expected = delivery.TimeStartOfDelivery;
             if (delivery.Distance.HasValue && courier != null)
             {
@@ -571,8 +579,8 @@ internal static class OrderManager //stage 4
             var openOrders = orders.Where(o => CalculateOrderStatus(o.Id) == BO.OrderStatus.Open).ToList();
             // Query syntax for projection - instance #5
             var projected = from o in openOrders
-                            let airDistance = (o.Latitude.HasValue && o.Longitude.HasValue && config.Latitude.HasValue && config.Longitude.HasValue)
-                                ? Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, o.Latitude.Value, o.Longitude.Value)
+                            let airDistance = (config.Latitude.HasValue && config.Longitude.HasValue)
+                                ? Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, o.Latitude, o.Longitude)
                                 : 0
                             where (!courier.MaxDistance.HasValue || airDistance <= courier.MaxDistance.Value) &&
                                   (!config.MaxDeliveryDistance.HasValue || airDistance <= config.MaxDeliveryDistance.Value)

@@ -10,9 +10,11 @@ public record Order
     public DeliveryType TypeOfOrder { get; set; }
     public string? OrderDescription { get; set; }
     public string OrderAddress { get; set; }
-    public double? Latitude { get; set; }
-    public double? Longitude { get; set; }
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
     public string CustomerName { get; set; }
     public string CustomerPhone { get; set; }
+    
+
     public DateTime CreationTime { get; set; }
 }

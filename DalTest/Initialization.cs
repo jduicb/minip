@@ -206,7 +206,7 @@ public static class Initialization
 
             // Calculate realistic distance using Haversine (simplified)
             var order = dal.Order.Read(orderId)!;
-            double distance = CalculateDistance(order.Latitude ?? 0, order.Longitude ?? 0, rng);
+            double distance = CalculateDistance(order.Latitude, order.Longitude, rng);
 
             var delivery = new Delivery
             {
