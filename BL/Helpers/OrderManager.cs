@@ -36,6 +36,10 @@ internal static class OrderManager //stage 4
 
     #region Status Calculations
 
+    /// <summary>
+    /// Calculates order status based on delivery history by querying DAL.
+    /// Use this when delivery data is not already available.
+    /// </summary>
     internal static BO.OrderStatus CalculateOrderStatus(int orderId)
     {
         try
@@ -57,6 +61,27 @@ internal static class OrderManager //stage 4
         {
             throw MapDalException(ex);
         }
+    }
+
+    /// <summary>
+    /// Calculates order status from pre-fetched deliveries to avoid redundant DAL queries.
+    /// Performance optimization: Use this overload when deliveries are already available.
+    /// </summary>
+    /// <param name="deliveries">Pre-fetched delivery records for the order</param>
+    /// <returns>Calculated order status</returns>
+    internal static BO.OrderStatus CalculateOrderStatus(List<DO.Delivery> deliveries)
+    {
+        var ordered = deliveries.OrderByDescending(d => d.Id).ToList();
+        if (!ordered.Any()) return BO.OrderStatus.Open;
+        var latest = ordered.First();
+        if (!latest.TimeEndOfDelivery.HasValue) return BO.OrderStatus.InTreatment;
+        return latest.StatusOfTheEndDelivery switch
+        {
+            DO.DeliveryStatus.Delivered => BO.OrderStatus.Supplied,
+            DO.DeliveryStatus.Cancelled => BO.OrderStatus.Cancelled,
+            DO.DeliveryStatus.Refused => BO.OrderStatus.Refused,
+            _ => BO.OrderStatus.Open
+        };
     }
 
     internal static ScheduleStatus CalculateScheduleStatus(DateTime creationTime, DateTime? endTime, BO.OrderStatus orderStatus, DateTime currentClock)
@@ -312,11 +337,14 @@ internal static class OrderManager //stage 4
             var orders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
             var clock = AdminManager.GetConfig().Clock;
 
+            // OPTIMIZED: Fetch all deliveries once instead of per-order
+            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
+            
             // Query syntax with grouping, let, select new - instance #2
             var summaryQuery = from o in orders
-                               let status = CalculateOrderStatus(o.Id)
-                               let deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.OrderId == o.Id)).ToList()
+                               let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
                                let latest = deliveries.OrderByDescending(d => d.Id).FirstOrDefault()
+                               let status = CalculateOrderStatus(deliveries)
                                let schedule = CalculateScheduleStatus(o.CreationTime, latest?.TimeEndOfDelivery, status, clock)
                                group o by new { status, schedule } into g
                                select new { Key = $"{g.Key.status}_{g.Key.schedule}", Count = g.Count() };
@@ -335,13 +363,16 @@ internal static class OrderManager //stage 4
         {
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
-            var orders = WrapDal(() => s_dal.Order.ReadAll());
+            var orders = WrapDal(() => s_dal.Order.ReadAll()).ToList(); // Materialize once
+
+            // OPTIMIZED: Fetch all deliveries once
+            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
 
             // Projection with query syntax - instance #3
             var baseQuery = from o in orders
-                            let status = CalculateOrderStatus(o.Id)
-                            let deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.OrderId == o.Id)).ToList()
+                            let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
                             let latest = deliveries.OrderByDescending(d => d.Id).FirstOrDefault()
+                            let status = CalculateOrderStatus(deliveries)
                             let schedule = CalculateScheduleStatus(o.CreationTime, latest?.TimeEndOfDelivery, status, clock)
                             let airDistance = (config.Latitude.HasValue && config.Longitude.HasValue)
                                 ? Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, o.Latitude, o.Longitude)
@@ -366,6 +397,7 @@ internal static class OrderManager //stage 4
             var materialized = baseQuery.ToList();
 
             // Filtering with extension methods (chain) - instance #1
+            // OPTIMIZED: Filter on original orders list for Address/CustomerName instead of re-querying DAL
             if (filterProperty.HasValue && filterValue != null)
             {
                 materialized = filterProperty.Value switch
@@ -373,10 +405,18 @@ internal static class OrderManager //stage 4
                     BO.OrderFilterProperty.OrderStatus => materialized.Where(o => o.OrderStatus.Equals(filterValue)).ToList(),
                     BO.OrderFilterProperty.ScheduleStatus => materialized.Where(o => o.ScheduleStatus.Equals(filterValue)).ToList(),
                     BO.OrderFilterProperty.OrderType => materialized.Where(o => o.OrderType.Equals(filterValue)).ToList(),
-                    BO.OrderFilterProperty.Address => materialized.Where(o => (WrapDal(() => s_dal.Order.Read(o.OrderId))?.OrderAddress ?? string.Empty)
-                        .Contains(filterValue.ToString()!, StringComparison.OrdinalIgnoreCase)).ToList(),
-                    BO.OrderFilterProperty.CustomerName => materialized.Where(o => (WrapDal(() => s_dal.Order.Read(o.OrderId))?.CustomerName ?? string.Empty)
-                        .Contains(filterValue.ToString()!, StringComparison.OrdinalIgnoreCase)).ToList(),
+                    BO.OrderFilterProperty.Address => materialized.Where(o => 
+                    {
+                        var originalOrder = orders.FirstOrDefault(ord => ord.Id == o.OrderId);
+                        return originalOrder != null && 
+                               originalOrder.OrderAddress.Contains(filterValue.ToString()!, StringComparison.OrdinalIgnoreCase);
+                    }).ToList(),
+                    BO.OrderFilterProperty.CustomerName => materialized.Where(o => 
+                    {
+                        var originalOrder = orders.FirstOrDefault(ord => ord.Id == o.OrderId);
+                        return originalOrder != null && 
+                               originalOrder.CustomerName.Contains(filterValue.ToString()!, StringComparison.OrdinalIgnoreCase);
+                    }).ToList(),
                     _ => materialized
                 };
             }
@@ -389,7 +429,11 @@ internal static class OrderManager //stage 4
                 BO.OrderSortProperty.OrderType => materialized.OrderBy(o => o.OrderType),
                 BO.OrderSortProperty.AirDistance => materialized.OrderBy(o => o.AirDistance),
                 BO.OrderSortProperty.RemainingTime => materialized.OrderBy(o => o.RemainingTime),
-                BO.OrderSortProperty.CreationTime => materialized.OrderByDescending(o => WrapDal(() => s_dal.Order.Read(o.OrderId))!.CreationTime),
+                BO.OrderSortProperty.CreationTime => materialized.OrderBy(o =>
+                {
+                    var originalOrder = orders.FirstOrDefault(ord => ord.Id == o.OrderId);
+                    return originalOrder?.CreationTime ?? DateTime.MinValue;
+                }).ThenByDescending(o => o.OrderId),
                 _ => materialized.OrderBy(o => o.OrderStatus)
             };
             return sorted.ToList();
@@ -541,10 +585,15 @@ internal static class OrderManager //stage 4
     {
         try
         {
-            var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courierId && d.TimeEndOfDelivery.HasValue));
+            var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courierId && d.TimeEndOfDelivery.HasValue)).ToList();
+            
+            // OPTIMIZED: Fetch all relevant orders once instead of per-delivery
+            var orderIds = deliveries.Select(d => d.OrderId).Distinct().ToList();
+            var allOrders = WrapDal(() => s_dal.Order.ReadAll()).Where(o => orderIds.Contains(o.Id)).ToList();
+            
             // Query syntax with filtering, ordering - instance #4
             var baseQuery = from d in deliveries
-                            let order = WrapDal(() => s_dal.Order.Read(d.OrderId))
+                            let order = allOrders.FirstOrDefault(o => o.Id == d.OrderId)
                             where order != null
                             let completion = d.TimeEndOfDelivery!.Value - d.TimeStartOfDelivery
                             select new BO.ClosedDeliveryInList
@@ -555,6 +604,7 @@ internal static class OrderManager //stage 4
                                 Address = order.OrderAddress,
                                 DeliveryType = (BO.DeliveryType)d.TypeOfDelivery,
                                 ActualDistance = d.Distance,
+                                StartTime = d.TimeStartOfDelivery,
                                 CompletionTime = completion,
                                 FinishType = d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered ? BO.DeliveryFinishType.Supplied :
                                              d.StatusOfTheEndDelivery == DO.DeliveryStatus.Refused ? BO.DeliveryFinishType.CustomerRefused :
@@ -570,7 +620,7 @@ internal static class OrderManager //stage 4
                 BO.ClosedDeliverySortProperty.OrderId => list.OrderBy(d => d.OrderId),
                 BO.ClosedDeliverySortProperty.OrderType => list.OrderBy(d => d.OrderType),
                 BO.ClosedDeliverySortProperty.DeliveryType => list.OrderBy(d => d.DeliveryType),
-                BO.ClosedDeliverySortProperty.StartTime => list.OrderByDescending(d => WrapDal(() => s_dal.Delivery.Read(d.DeliveryId))!.TimeStartOfDelivery),
+                BO.ClosedDeliverySortProperty.StartTime => list.OrderByDescending(d => d.StartTime),
                 BO.ClosedDeliverySortProperty.CompletionTime => list.OrderBy(d => d.CompletionTime),
                 BO.ClosedDeliverySortProperty.FinishType => list.OrderBy(d => d.FinishType),
                 BO.ClosedDeliverySortProperty.ActualDistance => list.OrderBy(d => d.ActualDistance ?? 0),
@@ -592,8 +642,18 @@ internal static class OrderManager //stage 4
                 ?? throw new BlDoesNotExistException(courierId, typeof(DO.Courier));
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
-            var orders = WrapDal(() => s_dal.Order.ReadAll());
-            var openOrders = orders.Where(o => CalculateOrderStatus(o.Id) == BO.OrderStatus.Open).ToList();
+            
+            // OPTIMIZED: Fetch all orders and deliveries once
+            var allOrders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
+            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
+            
+            // Filter to open orders using the optimized overload
+            var openOrders = allOrders.Where(o => 
+            {
+                var orderDeliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList();
+                return CalculateOrderStatus(orderDeliveries) == BO.OrderStatus.Open;
+            }).ToList();
+            
             // Query syntax for projection - instance #5
             var projected = from o in openOrders
                             let airDistance = (config.Latitude.HasValue && config.Longitude.HasValue)
@@ -608,6 +668,7 @@ internal static class OrderManager //stage 4
                                 ? TimeSpan.FromHours(actualDistance.Value / GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle))
                                 : (TimeSpan?)null
                             let maxDeliveryTime = o.CreationTime + config.OrderTakingTime
+                            let orderDeliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
                             let scheduleStatus = CalculateScheduleStatus(o.CreationTime, null, BO.OrderStatus.Open, clock)
                             let remaining = maxDeliveryTime - clock < TimeSpan.Zero ? TimeSpan.Zero : maxDeliveryTime - clock
                             select new BO.OpenOrderInList
@@ -615,6 +676,9 @@ internal static class OrderManager //stage 4
                                 CourierId = courierId,
                                 OrderId = o.Id,
                                 OrderType = (BO.OrderType)o.TypeOfOrder,
+                                Volume = o.Volume,
+                                Weight = o.Weight,
+                                IsFragile = o.IsFragile,
                                 Address = o.OrderAddress,
                                 AirDistance = airDistance,
                                 ActualDistance = actualDistance,
