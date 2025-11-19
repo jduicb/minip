@@ -18,6 +18,9 @@ public record Order
     public double Longitude { get; set; }
     public string CustomerName { get; set; } = string.Empty;
     public string CustomerPhone { get; set; } = string.Empty;
+    public double? Volume { get; set; }
+    public double? Weight { get; set; }
+    public bool IsFragile { get; set; }
     
     public DateTime CreationTime { get; set; }
 }

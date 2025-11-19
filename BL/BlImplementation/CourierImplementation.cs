@@ -70,15 +70,15 @@ internal class CourierImplementation : ICourier
         // Admin or the courier themselves can update
         // However, only admin can change IsActive status
         bool isAdmin = AdminManager.IsAdmin(requesterId);
-        bool isSelf = requesterId == courierToUpdate.CourierId;
+        bool isSelf = requesterId == courierToUpdate.Id;
 
         if (!isAdmin && !isSelf)
-            throw new BO.BlAuthorizationException($"User {requesterId} is not authorized to update courier {courierToUpdate.CourierId}");
+            throw new BO.BlAuthorizationException($"User {requesterId} is not authorized to update courier {courierToUpdate.Id}");
 
         // If non-admin is trying to change IsActive, prevent it
         if (!isAdmin)
         {
-            var existingCourier = CourierManager.GetCourier(courierToUpdate.CourierId);
+            var existingCourier = CourierManager.GetCourier(courierToUpdate.Id);
             if (existingCourier.IsActive != courierToUpdate.IsActive)
                 throw new BO.BlAuthorizationException("Only admin can change courier active status");
         }

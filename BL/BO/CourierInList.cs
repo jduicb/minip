@@ -12,7 +12,7 @@ public class CourierInList
     /// Source: DO.Courier.Id
     /// Read-only
     /// </summary>
-    public int CourierId { get; set; }
+    public int Id { get; set; }
 
     /// <summary>
     /// Full name of the courier.
@@ -65,7 +65,7 @@ public class CourierInList
     public int? CurrentOrderId { get; set; }
 
     public override string ToString() =>
-        $"Courier #{CourierId}: {Name} ({DeliveryType}), " +
+        $"Courier #{Id}: {Name} ({DeliveryType}), " +
         $"Active: {IsActive}, Stats: {OnTimeDeliveries}?/{LateDeliveries}?" +
         $"{(CurrentOrderId.HasValue ? $", Handling Order #{CurrentOrderId}" : "")}";
 }

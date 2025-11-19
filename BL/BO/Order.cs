@@ -11,12 +11,12 @@ public class Order
     /// Source: DO.Order.Id
     /// Read-only
     /// </summary>
-    public int OrderId { get; set; }
+    public int Id { get; set; }
 
     /// <summary>
     /// Type of order (Regular/Express).
     /// Source: DO.Order.OrderType (mapped to BO.OrderType)
-    /// Read-only
+    /// Editable by: Admin
     /// </summary>
     public OrderType OrderType { get; set; }
 
@@ -42,7 +42,7 @@ public class Order
     /// Read-only (auto-updated)
     /// Not displayed in UI
     /// </summary>
-    public double? Latitude { get; set; }
+    public double Latitude { get; set; }
 
     /// <summary>
     /// Longitude coordinate of the address.
@@ -50,7 +50,7 @@ public class Order
     /// Read-only (auto-updated)
     /// Not displayed in UI
     /// </summary>
-    public double? Longitude { get; set; }
+    public double Longitude { get; set; }
 
     /// <summary>
     /// Air distance from company to order address (in km).
@@ -76,6 +76,29 @@ public class Order
     public string CustomerPhone { get; set; } = string.Empty;
 
     /// <summary>
+    /// Package volume in cubic meters.
+    /// Source: DO.Order.Volume
+    /// Editable by: Admin
+    /// Optional field
+    /// </summary>
+    public double? Volume { get; set; }
+
+    /// <summary>
+    /// Package weight in kilograms.
+    /// Source: DO.Order.Weight
+    /// Editable by: Admin
+    /// Optional field
+    /// </summary>
+    public double? Weight { get; set; }
+
+    /// <summary>
+    /// Whether package contains fragile items.
+    /// Source: DO.Order.IsFragile
+    /// Editable by: Admin
+    /// </summary>
+    public bool IsFragile { get; set; }
+
+    /// <summary>
     /// When the order was created.
     /// Source: DO.Order.CreationTime
     /// Read-only: Set automatically to IConfig.Clock when order is created
@@ -85,10 +108,10 @@ public class Order
     /// <summary>
     /// Expected delivery completion time (if delivery in progress).
     /// Calculated by BL: DeliveryStartTime + (ActualDistance / AvgSpeed)
-    /// Null if order is still Open (not yet picked up)
+    /// If no active delivery: defaults to MaxDeliveryTime
     /// Read-only
     /// </summary>
-    public DateTime? ExpectedDeliveryTime { get; set; }
+    public DateTime ExpectedDeliveryTime { get; set; }
 
     /// <summary>
     /// Maximum allowed delivery time (deadline).
@@ -127,7 +150,7 @@ public class Order
     public List<DeliveryPerOrderInList>? Deliveries { get; set; }
 
     public override string ToString() =>
-        $"Order #{OrderId} ({OrderType}): {Address}, " +
+        $"Order #{Id} ({OrderType}): {Address}, " +
         $"Customer: {CustomerName}, " +
         $"Status: {OrderStatus}/{ScheduleStatus}, " +
         $"Created: {OrderCreationTime:g}, " +

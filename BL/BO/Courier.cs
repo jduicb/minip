@@ -10,7 +10,7 @@ public class Courier
     /// Courier's ID number (Israeli ID format).
     /// Source: DO.Courier.Id
     /// </summary>
-    public int CourierId { get; set; }
+    public int Id { get; set; }
 
     /// <summary>
     /// Full name (first + last name).
@@ -97,7 +97,7 @@ public class Courier
     public OrderInProgress? CurrentOrder { get; set; }
 
     public override string ToString() =>
-        $"Courier #{CourierId}: {FullName}, {DeliveryType}, " +
+        $"Courier #{Id}: {FullName}, {DeliveryType}, " +
         $"Active: {IsActive}, On-Time: {OnTimeDeliveries}, Late: {LateDeliveries}" +
         $"{(CurrentOrder != null ? $", Current Order: #{CurrentOrder.OrderId}" : "")}";
 }

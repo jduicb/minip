@@ -108,10 +108,13 @@ internal static class OrderManager //stage 4
                 Longitude = lon,
                 CustomerName = order.CustomerName,
                 CustomerPhone = order.CustomerPhone,
+                Volume = order.Volume,
+                Weight = order.Weight,
+                IsFragile = order.IsFragile,
                 CreationTime = clock
             };
             int id = WrapDal(() => s_dal.Order.Create(doOrder));
-            order.OrderId = id;
+            order.Id = id;
         }
         catch (Exception ex) when (ex is DalInvalidArgumentException or DalAlreadyExistsException)
         {
@@ -136,7 +139,7 @@ internal static class OrderManager //stage 4
                                select new BO.DeliveryPerOrderInList
                                {
                                    DeliveryId = d.Id,
-                                   CourierId = d.CourierId,
+                                   CourierId = d.CourierId == 0 ? null : d.CourierId,
                                    CourierName = courier?.FullName ?? "Unknown",
                                    DeliveryType = (BO.DeliveryType)d.TypeOfDelivery,
                                    StartTime = d.TimeStartOfDelivery,
@@ -154,7 +157,7 @@ internal static class OrderManager //stage 4
                 airDistance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, doOrder.Latitude, doOrder.Longitude);
             }
             var activeDelivery = deliveries.FirstOrDefault(d => !d.TimeEndOfDelivery.HasValue);
-            DateTime? expectedDeliveryTime = null;
+            DateTime expectedDeliveryTime;
             if (activeDelivery != null && activeDelivery.Distance.HasValue)
             {
                 var courier = WrapDal(() => s_dal.Courier.Read(activeDelivery.CourierId));
@@ -163,6 +166,16 @@ internal static class OrderManager //stage 4
                     var avgSpeed = GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle);
                     expectedDeliveryTime = activeDelivery.TimeStartOfDelivery.AddHours(activeDelivery.Distance.Value / avgSpeed);
                 }
+                else
+                {
+                    // Default to MaxDeliveryTime if courier not found
+                    expectedDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
+                }
+            }
+            else
+            {
+                // No active delivery - default to MaxDeliveryTime
+                expectedDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
             }
             var maxDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
             var latestDelivery = deliveries.LastOrDefault();
@@ -171,7 +184,7 @@ internal static class OrderManager //stage 4
             if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
             return new BO.Order
             {
-                OrderId = doOrder.Id,
+                Id = doOrder.Id,
                 OrderType = (BO.OrderType)doOrder.TypeOfOrder,
                 Description = doOrder.OrderDescription,
                 Address = doOrder.OrderAddress,
@@ -180,6 +193,9 @@ internal static class OrderManager //stage 4
                 AirDistance = airDistance,
                 CustomerName = doOrder.CustomerName,
                 CustomerPhone = doOrder.CustomerPhone,
+                Volume = doOrder.Volume,
+                Weight = doOrder.Weight,
+                IsFragile = doOrder.IsFragile,
                 OrderCreationTime = doOrder.CreationTime,
                 ExpectedDeliveryTime = expectedDeliveryTime,
                 MaxDeliveryTime = maxDeliveryTime,
@@ -199,11 +215,11 @@ internal static class OrderManager //stage 4
     {
         try
         {
-            var existingOrder = WrapDal(() => s_dal.Order.Read(order.OrderId))
-                ?? throw new BlDoesNotExistException(order.OrderId, typeof(DO.Order));
-            var status = CalculateOrderStatus(order.OrderId);
+            var existingOrder = WrapDal(() => s_dal.Order.Read(order.Id))
+                ?? throw new BlDoesNotExistException(order.Id, typeof(DO.Order));
+            var status = CalculateOrderStatus(order.Id);
             if (status != BO.OrderStatus.Open)
-                throw new BlOrderCannotBeUpdatedException($"Order {order.OrderId} cannot be updated - status is {status}");
+                throw new BlOrderCannotBeUpdatedException($"Order {order.Id} cannot be updated - status is {status}");
             if (string.IsNullOrWhiteSpace(order.CustomerName))
                 throw new BlInvalidArgumentException("Customer name is required");
             if (!CourierManager.IsValidPhone(order.CustomerPhone))
@@ -227,17 +243,18 @@ internal static class OrderManager //stage 4
                 lat = existingOrder.Latitude;
                 lon = existingOrder.Longitude;
             }
-            var updatedOrder = new DO.Order
+            var updatedOrder = existingOrder with
             {
-                Id = order.OrderId,
-                TypeOfOrder = existingOrder.TypeOfOrder,
+                TypeOfOrder = (DO.DeliveryType)order.OrderType,
                 OrderDescription = order.Description,
                 OrderAddress = order.Address,
                 Latitude = lat,
                 Longitude = lon,
                 CustomerName = order.CustomerName,
                 CustomerPhone = order.CustomerPhone,
-                CreationTime = existingOrder.CreationTime
+                Volume = order.Volume,
+                Weight = order.Weight,
+                IsFragile = order.IsFragile
             };
             WrapDal(() => s_dal.Order.Update(updatedOrder));
         }

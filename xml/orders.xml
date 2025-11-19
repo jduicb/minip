@@ -3,23 +3,23 @@
   <Order>
     <Id>1</Id>
     <TypeOfOrder>Express</TypeOfOrder>
-    <OrderDescription>Package 1: Furniture</OrderDescription>
+    <OrderDescription>Package 1: Food</OrderDescription>
     <OrderAddress>Dizengoff St 50, Tel Aviv</OrderAddress>
     <Latitude>32.0853</Latitude>
     <Longitude>34.7818</Longitude>
     <CustomerName>Customer 1</CustomerName>
-    <CustomerPhone>052-2677405</CustomerPhone>
+    <CustomerPhone>052-2342071</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>2</Id>
     <TypeOfOrder>Regular</TypeOfOrder>
-    <OrderDescription>Package 2: Books</OrderDescription>
+    <OrderDescription>Package 2: Electronics</OrderDescription>
     <OrderAddress>Rothschild Blvd 12, Tel Aviv</OrderAddress>
     <Latitude>32.0661</Latitude>
     <Longitude>34.7748</Longitude>
     <CustomerName>Customer 2</CustomerName>
-    <CustomerPhone>052-6248441</CustomerPhone>
+    <CustomerPhone>052-8034785</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
@@ -30,18 +30,18 @@
     <Latitude>32.0644</Latitude>
     <Longitude>34.7701</Longitude>
     <CustomerName>Customer 3</CustomerName>
-    <CustomerPhone>052-5821497</CustomerPhone>
+    <CustomerPhone>052-3249647</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>4</Id>
     <TypeOfOrder>Express</TypeOfOrder>
-    <OrderDescription>Package 4: Documents</OrderDescription>
+    <OrderDescription>Package 4: Books</OrderDescription>
     <OrderAddress>Ben Yehuda St 123, Tel Aviv</OrderAddress>
     <Latitude>32.0808</Latitude>
     <Longitude>34.773</Longitude>
     <CustomerName>Customer 4</CustomerName>
-    <CustomerPhone>052-4461162</CustomerPhone>
+    <CustomerPhone>052-6833312</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
@@ -52,172 +52,172 @@
     <Latitude>32.0739</Latitude>
     <Longitude>34.7752</Longitude>
     <CustomerName>Customer 5</CustomerName>
-    <CustomerPhone>052-1459081</CustomerPhone>
+    <CustomerPhone>052-6441032</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>6</Id>
     <TypeOfOrder>Express</TypeOfOrder>
-    <OrderDescription>Package 6: Documents</OrderDescription>
+    <OrderDescription>Package 6: Electronics</OrderDescription>
     <OrderAddress>Rabin Square 1, Tel Aviv</OrderAddress>
     <Latitude>32.0808</Latitude>
     <Longitude>34.7806</Longitude>
     <CustomerName>Customer 6</CustomerName>
-    <CustomerPhone>052-2036587</CustomerPhone>
+    <CustomerPhone>052-4783295</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>7</Id>
-    <TypeOfOrder>Regular</TypeOfOrder>
-    <OrderDescription>Package 7: Toys</OrderDescription>
+    <TypeOfOrder>Express</TypeOfOrder>
+    <OrderDescription>Package 7: Documents</OrderDescription>
     <OrderAddress>Jaffa Port, Jaffa</OrderAddress>
     <Latitude>32.0543</Latitude>
     <Longitude>34.7516</Longitude>
     <CustomerName>Customer 7</CustomerName>
-    <CustomerPhone>052-3606459</CustomerPhone>
+    <CustomerPhone>052-2966009</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>8</Id>
-    <TypeOfOrder>Express</TypeOfOrder>
-    <OrderDescription>Package 8: Clothing</OrderDescription>
+    <TypeOfOrder>Regular</TypeOfOrder>
+    <OrderDescription>Package 8: Books</OrderDescription>
     <OrderAddress>Carmel Market 10, Tel Aviv</OrderAddress>
     <Latitude>32.0752</Latitude>
     <Longitude>34.7695</Longitude>
     <CustomerName>Customer 8</CustomerName>
-    <CustomerPhone>052-1400485</CustomerPhone>
+    <CustomerPhone>052-3406945</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>9</Id>
-    <TypeOfOrder>Express</TypeOfOrder>
-    <OrderDescription>Package 9: Furniture</OrderDescription>
+    <TypeOfOrder>Regular</TypeOfOrder>
+    <OrderDescription>Package 9: Documents</OrderDescription>
     <OrderAddress>Neve Tzedek 7, Tel Aviv</OrderAddress>
     <Latitude>32.0591</Latitude>
     <Longitude>34.7623</Longitude>
     <CustomerName>Customer 9</CustomerName>
-    <CustomerPhone>052-1457152</CustomerPhone>
+    <CustomerPhone>052-1638486</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>10</Id>
     <TypeOfOrder>Regular</TypeOfOrder>
-    <OrderDescription>Package 10: Documents</OrderDescription>
+    <OrderDescription>Package 10: Electronics</OrderDescription>
     <OrderAddress>Florentin 23, Tel Aviv</OrderAddress>
     <Latitude>32.0567</Latitude>
     <Longitude>34.765</Longitude>
     <CustomerName>Customer 10</CustomerName>
-    <CustomerPhone>052-6656172</CustomerPhone>
+    <CustomerPhone>052-8180283</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>11</Id>
     <TypeOfOrder>Regular</TypeOfOrder>
-    <OrderDescription>Package 11: Electronics</OrderDescription>
+    <OrderDescription>Package 11: Furniture</OrderDescription>
     <OrderAddress>HaYarkon St 155, Tel Aviv</OrderAddress>
     <Latitude>32.0885</Latitude>
     <Longitude>34.773</Longitude>
     <CustomerName>Customer 11</CustomerName>
-    <CustomerPhone>052-4286453</CustomerPhone>
+    <CustomerPhone>052-5496370</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>12</Id>
     <TypeOfOrder>Regular</TypeOfOrder>
-    <OrderDescription>Package 12: Electronics</OrderDescription>
+    <OrderDescription>Package 12: Toys</OrderDescription>
     <OrderAddress>Ibn Gabirol St 71, Tel Aviv</OrderAddress>
     <Latitude>32.0833</Latitude>
     <Longitude>34.7814</Longitude>
     <CustomerName>Customer 12</CustomerName>
-    <CustomerPhone>052-7463571</CustomerPhone>
+    <CustomerPhone>052-1116071</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>13</Id>
     <TypeOfOrder>Regular</TypeOfOrder>
-    <OrderDescription>Package 13: Food</OrderDescription>
+    <OrderDescription>Package 13: Electronics</OrderDescription>
     <OrderAddress>Sheinkin St 42, Tel Aviv</OrderAddress>
     <Latitude>32.0684</Latitude>
     <Longitude>34.773</Longitude>
     <CustomerName>Customer 13</CustomerName>
-    <CustomerPhone>052-1108301</CustomerPhone>
+    <CustomerPhone>052-6887287</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>14</Id>
-    <TypeOfOrder>Express</TypeOfOrder>
-    <OrderDescription>Package 14: Food</OrderDescription>
+    <TypeOfOrder>Regular</TypeOfOrder>
+    <OrderDescription>Package 14: Cosmetics</OrderDescription>
     <OrderAddress>Dizengoff Center, Tel Aviv</OrderAddress>
     <Latitude>32.078</Latitude>
     <Longitude>34.7749</Longitude>
     <CustomerName>Customer 14</CustomerName>
-    <CustomerPhone>052-5621465</CustomerPhone>
+    <CustomerPhone>052-9360735</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>15</Id>
     <TypeOfOrder>Regular</TypeOfOrder>
-    <OrderDescription>Package 15: Electronics</OrderDescription>
+    <OrderDescription>Package 15: Food</OrderDescription>
     <OrderAddress>Tel Aviv Port, Tel Aviv</OrderAddress>
     <Latitude>32.1095</Latitude>
     <Longitude>34.782</Longitude>
     <CustomerName>Customer 15</CustomerName>
-    <CustomerPhone>052-8459540</CustomerPhone>
+    <CustomerPhone>052-6549454</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>16</Id>
     <TypeOfOrder>Regular</TypeOfOrder>
-    <OrderDescription>Package 16: Electronics</OrderDescription>
+    <OrderDescription>Package 16: Books</OrderDescription>
     <OrderAddress>Sarona Market, Tel Aviv</OrderAddress>
     <Latitude>32.0722</Latitude>
     <Longitude>34.7874</Longitude>
     <CustomerName>Customer 16</CustomerName>
-    <CustomerPhone>052-1573957</CustomerPhone>
+    <CustomerPhone>052-2276920</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>17</Id>
-    <TypeOfOrder>Express</TypeOfOrder>
-    <OrderDescription>Package 17: Electronics</OrderDescription>
+    <TypeOfOrder>Regular</TypeOfOrder>
+    <OrderDescription>Package 17: Toys</OrderDescription>
     <OrderAddress>Levinsky Market 5, Tel Aviv</OrderAddress>
     <Latitude>32.0602</Latitude>
     <Longitude>34.7676</Longitude>
     <CustomerName>Customer 17</CustomerName>
-    <CustomerPhone>052-9221626</CustomerPhone>
+    <CustomerPhone>052-5791289</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>18</Id>
-    <TypeOfOrder>Express</TypeOfOrder>
-    <OrderDescription>Package 18: Food</OrderDescription>
+    <TypeOfOrder>Regular</TypeOfOrder>
+    <OrderDescription>Package 18: Books</OrderDescription>
     <OrderAddress>Basel St 18, Tel Aviv</OrderAddress>
     <Latitude>32.0925</Latitude>
     <Longitude>34.7822</Longitude>
     <CustomerName>Customer 18</CustomerName>
-    <CustomerPhone>052-4377996</CustomerPhone>
+    <CustomerPhone>052-9165324</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>19</Id>
     <TypeOfOrder>Express</TypeOfOrder>
-    <OrderDescription>Package 19: Electronics</OrderDescription>
+    <OrderDescription>Package 19: Documents</OrderDescription>
     <OrderAddress>HaShalom Station, Tel Aviv</OrderAddress>
     <Latitude>32.0682</Latitude>
     <Longitude>34.7953</Longitude>
     <CustomerName>Customer 19</CustomerName>
-    <CustomerPhone>052-4354904</CustomerPhone>
+    <CustomerPhone>052-1174709</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
   <Order>
     <Id>20</Id>
-    <TypeOfOrder>Regular</TypeOfOrder>
-    <OrderDescription>Package 20: Food</OrderDescription>
+    <TypeOfOrder>Express</TypeOfOrder>
+    <OrderDescription>Package 20: Cosmetics</OrderDescription>
     <OrderAddress>Azrieli Center, Tel Aviv</OrderAddress>
     <Latitude>32.0742</Latitude>
     <Longitude>34.7915</Longitude>
     <CustomerName>Customer 20</CustomerName>
-    <CustomerPhone>052-8130575</CustomerPhone>
+    <CustomerPhone>052-3995508</CustomerPhone>
     <CreationTime>0001-01-01T00:00:00</CreationTime>
   </Order>
 </ArrayOfOrder>

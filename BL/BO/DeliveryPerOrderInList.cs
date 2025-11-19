@@ -20,7 +20,7 @@ public class DeliveryPerOrderInList
     /// Can be 0 for dummy cancellation deliveries
     /// Read-only
     /// </summary>
-    public int CourierId { get; set; }
+    public int? CourierId { get; set; }
 
     /// <summary>
     /// Name of the courier who handled this delivery.
@@ -60,7 +60,8 @@ public class DeliveryPerOrderInList
     public DateTime? EndTime { get; set; }
 
     public override string ToString() =>
-        $"Delivery #{DeliveryId} by {CourierName} ({DeliveryType}): " +
-        $"Started {StartTime:g}" +
+        $"Delivery #{DeliveryId}" +
+        $"{(CourierId.HasValue ? $" by Courier #{CourierId.Value}" : " (System)")} " +
+        $"({DeliveryType}): Started {StartTime:g}" +
         $"{(EndTime.HasValue ? $", Ended {EndTime:g} ({FinishType})" : " - In Progress")}";
 }

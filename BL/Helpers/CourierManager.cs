@@ -101,7 +101,7 @@ internal static class CourierManager //stage 4
     {
         try
         {
-            if (!IsValidIsraeliId(courier.CourierId))
+            if (!IsValidIsraeliId(courier.Id))
                 throw new BlInvalidArgumentException("Invalid Israeli ID number");
             if (!IsValidPhone(courier.PhoneNumber))
                 throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
@@ -113,12 +113,12 @@ internal static class CourierManager //stage 4
                 if (config.MaxDeliveryDistance.HasValue && courier.MaxDistance.Value > config.MaxDeliveryDistance.Value)
                     throw new BlInvalidArgumentException($"Courier max distance ({courier.MaxDistance.Value} km) cannot exceed system maximum ({config.MaxDeliveryDistance.Value} km)");
             }
-            var existing = WrapDal(() => s_dal.Courier.Read(courier.CourierId));
+            var existing = WrapDal(() => s_dal.Courier.Read(courier.Id));
             if (existing != null)
-                throw new BlAlreadyExistsException(courier.CourierId, typeof(DO.Courier));
+                throw new BlAlreadyExistsException(courier.Id, typeof(DO.Courier));
             var doCourier = new DO.Courier
             {
-                Id = courier.CourierId,
+                Id = courier.Id,
                 FullName = courier.FullName,
                 PhoneNumber = courier.PhoneNumber,
                 Email = courier.Email,
@@ -173,7 +173,7 @@ internal static class CourierManager //stage 4
 
             return new BO.Courier
             {
-                CourierId = doCourier.Id,
+                Id = doCourier.Id,
                 FullName = doCourier.FullName,
                 PhoneNumber = doCourier.PhoneNumber,
                 Email = doCourier.Email,
@@ -200,8 +200,8 @@ internal static class CourierManager //stage 4
     {
         try
         {
-            var existingCourier = WrapDal(() => s_dal.Courier.Read(courier.CourierId))
-                ?? throw new BlDoesNotExistException(courier.CourierId, typeof(DO.Courier));
+            var existingCourier = WrapDal(() => s_dal.Courier.Read(courier.Id))
+                ?? throw new BlDoesNotExistException(courier.Id, typeof(DO.Courier));
             if (!IsValidPhone(courier.PhoneNumber))
                 throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
             if (!IsValidEmail(courier.Email))
@@ -214,13 +214,13 @@ internal static class CourierManager //stage 4
             }
             if (existingCourier.TypeOfVehicle != (DO.VehicleType)courier.DeliveryType)
             {
-                var hasActiveDelivery = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courier.CourierId && !d.TimeEndOfDelivery.HasValue)).Any();
+                var hasActiveDelivery = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courier.Id && !d.TimeEndOfDelivery.HasValue)).Any();
                 if (hasActiveDelivery)
                     throw new BlCourierBusyException("Cannot change delivery type while courier has an active delivery");
             }
             var updatedCourier = new DO.Courier
             {
-                Id = courier.CourierId,
+                Id = courier.Id,
                 FullName = courier.FullName,
                 PhoneNumber = courier.PhoneNumber,
                 Email = courier.Email,
@@ -286,7 +286,7 @@ internal static class CourierManager //stage 4
                             let activeDelivery = (from d in deliveries where !d.TimeEndOfDelivery.HasValue orderby d.Id descending select d).FirstOrDefault()
                             select new BO.CourierInList
                             {
-                                CourierId = c.Id,
+                                Id = c.Id,
                                 Name = c.FullName,
                                 IsActive = c.Active,
                                 DeliveryType = (BO.DeliveryType)c.TypeOfVehicle,
@@ -301,14 +301,14 @@ internal static class CourierManager //stage 4
             // Sorting (extension methods & query ordering optional)
             IEnumerable<BO.CourierInList> sorted = sortProperty switch
             {
-                BO.CourierSortProperty.Id => list.OrderBy(c => c.CourierId),
+                BO.CourierSortProperty.Id => list.OrderBy(c => c.Id),
                 BO.CourierSortProperty.Name => list.OrderBy(c => c.Name),
                 BO.CourierSortProperty.IsActive => list.OrderByDescending(c => c.IsActive),
                 BO.CourierSortProperty.DeliveryType => list.OrderBy(c => c.DeliveryType),
                 BO.CourierSortProperty.StartDate => list.OrderByDescending(c => c.StartDate),
                 BO.CourierSortProperty.OnTimeDeliveries => list.OrderByDescending(c => c.OnTimeDeliveries),
                 BO.CourierSortProperty.LateDeliveries => list.OrderBy(c => c.LateDeliveries),
-                _ => list.OrderBy(c => c.CourierId)
+                _ => list.OrderBy(c => c.Id)
             };
             return sorted.ToList(); // Extension method chain (Count 2)
         }

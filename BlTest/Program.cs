@@ -236,7 +236,7 @@ internal class Program
         Console.WriteLine("\n=== ADD NEW COURIER ===");
         var newCourier = new Courier
         {
-            CourierId = AskInt("Enter courier ID (9 digits): ", 100000000, 999999999),
+            Id = AskInt("Enter courier ID (9 digits): ", 100000000, 999999999),
             FullName = AskString("Enter full name: "),
             PhoneNumber = AskString("Enter phone (10 digits): "),
             Email = AskString("Enter email: "),
@@ -364,12 +364,15 @@ internal class Program
             Description = AskString("Enter description: "),
             Address = AskString("Enter address: "),
             CustomerName = AskString("Enter customer name: "),
-            CustomerPhone = AskString("Enter customer phone: ")
+            CustomerPhone = AskString("Enter customer phone: "),
+            Volume = AskOptionalDouble("Enter package volume (m³, or press Enter to skip): "),
+            Weight = AskOptionalDouble("Enter package weight (kg, or press Enter to skip): "),
+            IsFragile = AskYesNo("Is package fragile? (y/n): ")
         };
 
         s_bl.Order.AddOrder(s_currentUserId, newOrder);
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine($"✅ Order created successfully! ID: {newOrder.OrderId}");
+        Console.WriteLine($"✅ Order created successfully! ID: {newOrder.Id}");
         Console.ResetColor();
     }
 
@@ -386,6 +389,19 @@ internal class Program
         order.Address = AskOptionalString("Address", order.Address);
         order.CustomerName = AskOptionalString("Customer name", order.CustomerName);
         order.CustomerPhone = AskOptionalString("Customer phone", order.CustomerPhone);
+        
+        var volume = AskOptionalDouble("Volume (m³)", order.Volume);
+        if (volume.HasValue) order.Volume = volume.Value;
+        
+        var weight = AskOptionalDouble("Weight (kg)", order.Weight);
+        if (weight.HasValue) order.Weight = weight.Value;
+        
+        Console.Write($"Is fragile? (current: {order.IsFragile}, y/n or Enter to keep): ");
+        string? fragileInput = Console.ReadLine();
+        if (!string.IsNullOrWhiteSpace(fragileInput))
+        {
+            order.IsFragile = fragileInput.Trim().ToLower() is "y" or "yes";
+        }
         
         s_bl.Order.UpdateOrder(s_currentUserId, order);
         Console.ForegroundColor = ConsoleColor.Green;
@@ -849,6 +865,25 @@ internal class Program
     {
         Console.WriteLine("\nPress Enter to continue...");
         Console.ReadLine();
+    }
+
+    private static bool AskYesNo(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            string? input = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(input))
+                return false;
+            
+            string normalized = input.Trim().ToLowerInvariant();
+            if (normalized is "y" or "yes")
+                return true;
+            if (normalized is "n" or "no")
+                return false;
+            
+            Console.WriteLine("❌ Invalid input. Please enter y or n.");
+        }
     }
 
     #endregion
