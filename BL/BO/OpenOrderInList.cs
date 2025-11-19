@@ -30,6 +30,27 @@ public class OpenOrderInList
     public OrderType OrderType { get; set; }
 
     /// <summary>
+    /// Package volume in cubic meters.
+    /// Source: DO.Order.Volume
+    /// Read-only
+    /// </summary>
+    public double? Volume { get; set; }
+
+    /// <summary>
+    /// Package weight in kilograms.
+    /// Source: DO.Order.Weight
+    /// Read-only
+    /// </summary>
+    public double? Weight { get; set; }
+
+    /// <summary>
+    /// Whether package contains fragile items.
+    /// Source: DO.Order.IsFragile
+    /// Read-only
+    /// </summary>
+    public bool IsFragile { get; set; }
+
+    /// <summary>
     /// Full delivery address.
     /// Source: DO.Order.Address
     /// Read-only
@@ -84,5 +105,6 @@ public class OpenOrderInList
         $"Order #{OrderId} ({OrderType}): {Address}, " +
         $"Air: {AirDistance:F2}km, Actual: {ActualDistance?.ToString("F2") ?? "N/A"}km, " +
         $"Est. Time: {EstimatedTime?.ToString(@"hh\:mm\:ss") ?? "N/A"}, " +
-        $"Status: {ScheduleStatus}, Remaining: {RemainingTime:hh\\:mm\\:ss}";
+        $"Status: {ScheduleStatus}, Remaining: {RemainingTime:hh\\:mm\\:ss}, " +
+        $"Volume: {Volume?.ToString("F2") ?? "N/A"}m³, Weight: {Weight?.ToString("F2") ?? "N/A"}kg, Fragile: {(IsFragile ? "Yes" : "No")}";
 }

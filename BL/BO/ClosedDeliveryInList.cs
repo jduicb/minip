@@ -51,6 +51,13 @@ public class ClosedDeliveryInList
     public double? ActualDistance { get; set; }
 
     /// <summary>
+    /// When the delivery started (courier picked up the order).
+    /// Source: DO.Delivery.StartTime
+    /// Read-only
+    /// </summary>
+    public DateTime StartTime { get; set; }
+
+    /// <summary>
     /// Total delivery duration.
     /// Calculated by BL: EndTime - StartTime
     /// Read-only
@@ -66,7 +73,7 @@ public class ClosedDeliveryInList
     public DeliveryFinishType? FinishType { get; set; }
 
     public override string ToString() =>
-        $"Delivery #{DeliveryId} for Order #{OrderId} ({OrderType}): " +
+        $"Order #{OrderId} ({OrderType}): " +
         $"{Address}, {DeliveryType}, " +
         $"Distance: {ActualDistance?.ToString("F2") ?? "N/A"}km, " +
         $"Duration: {CompletionTime:hh\\:mm\\:ss}, " +
