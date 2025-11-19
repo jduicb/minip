@@ -77,6 +77,10 @@ internal static class AdminManager
             // This will be expanded in future stages for courier inactivity checks, etc.
         }
         
+        // Perform periodic updates after clock change (outside lock to prevent deadlocks)
+        // Stage 4: Courier activity check
+        CourierManager.UpdateCourierActivity();
+        
         // Calling all the observers of clock update (outside lock to prevent deadlocks)
         ClockUpdatedObservers?.Invoke();
     }
