@@ -149,6 +149,9 @@ internal static class AdminManager
     /// </summary>
     internal static void SetConfig(BO.Config configuration)
     {
+        // ✅ FIX: Validate configuration before applying changes
+        ValidateConfiguration(configuration);
+        
         bool configChanged = false;
 
         lock (s_configLock)
@@ -249,6 +252,75 @@ internal static class AdminManager
         // Calling all the observers of configuration update (outside lock to prevent deadlocks)
         if (configChanged)
             ConfigUpdatedObservers?.Invoke();
+    }
+
+    /// <summary>
+    /// Validates configuration values according to business logic constraints.
+    /// </summary>
+    /// <param name="configuration">Configuration to validate</param>
+    /// <exception cref="BlInvalidArgumentException">Thrown when any configuration value is invalid</exception>
+    private static void ValidateConfiguration(BO.Config configuration)
+    {
+        if (configuration == null)
+            throw new BlInvalidArgumentException("Configuration cannot be null.");
+
+        // Validate MaxDeliveryDistance (if set, must be positive)
+        if (configuration.MaxDeliveryDistance is not null && configuration.MaxDeliveryDistance <= 0)
+            throw new BlInvalidArgumentException(
+                $"MaxDeliveryDistance must be positive. Got: {configuration.MaxDeliveryDistance}");
+
+        // Validate vehicle speeds (all must be positive)
+        EnsurePositiveSpeed(configuration.AvgSpeedCar, nameof(configuration.AvgSpeedCar));
+        EnsurePositiveSpeed(configuration.AvgSpeedBike, nameof(configuration.AvgSpeedBike));
+        EnsurePositiveSpeed(configuration.AvgSpeedBicycle, nameof(configuration.AvgSpeedBicycle));
+        EnsurePositiveSpeed(configuration.AvgSpeedOnFoot, nameof(configuration.AvgSpeedOnFoot));
+
+        // Validate time spans (must be non-negative)
+        EnsureNonNegativeTimeSpan(configuration.OrderTakingTime, nameof(configuration.OrderTakingTime));
+        EnsureNonNegativeTimeSpan(configuration.RiskRange, nameof(configuration.RiskRange));
+        EnsureNonNegativeTimeSpan(configuration.Inactivity, nameof(configuration.Inactivity));
+
+        // Validate coordinates (if set, must be in valid ranges)
+        if (configuration.Latitude is not null && 
+            (configuration.Latitude < -90 || configuration.Latitude > 90))
+            throw new BlInvalidArgumentException(
+                $"Latitude must be between -90 and 90. Got: {configuration.Latitude}");
+
+        if (configuration.Longitude is not null && 
+            (configuration.Longitude < -180 || configuration.Longitude > 180))
+            throw new BlInvalidArgumentException(
+                $"Longitude must be between -180 and 180. Got: {configuration.Longitude}");
+
+        // Validate manager password (if manager is set, password cannot be empty)
+        if (configuration.ManagerId != 0 && string.IsNullOrWhiteSpace(configuration.ManagerPassword))
+            throw new BlInvalidArgumentException(
+                "Manager password cannot be empty when a manager is defined.");
+
+        // Validate clock (must be a valid DateTime)
+        if (configuration.Clock < DateTime.MinValue.AddYears(1) || 
+            configuration.Clock > DateTime.MaxValue.AddYears(-1))
+            throw new BlInvalidArgumentException(
+                $"Clock must be a valid DateTime value. Got: {configuration.Clock}");
+    }
+
+    /// <summary>
+    /// Helper method to ensure speed values are positive
+    /// </summary>
+    private static void EnsurePositiveSpeed(double speed, string propertyName)
+    {
+        if (speed <= 0)
+            throw new BlInvalidArgumentException(
+                $"{propertyName} must be positive. Got: {speed}");
+    }
+
+    /// <summary>
+    /// Helper method to ensure TimeSpan values are non-negative
+    /// </summary>
+    private static void EnsureNonNegativeTimeSpan(TimeSpan value, string propertyName)
+    {
+        if (value < TimeSpan.Zero)
+            throw new BlInvalidArgumentException(
+                $"{propertyName} cannot be negative. Got: {value}");
     }
 
     /// <summary>
