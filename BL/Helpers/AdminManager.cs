@@ -64,13 +64,43 @@ internal static class AdminManager
     /// <summary>
     /// Method to update application's clock from any BL class as may be required.
     /// Thread-safe via lock mechanism.
+    /// ✅ FIX: Validates that clock doesn't go backwards and checks for reasonable time ranges
     /// </summary>
     /// <param name="newClock">updated clock value</param>
+    /// <exception cref="BlInvalidArgumentException">Thrown when newClock is invalid (goes backwards or unreasonable)</exception>
     internal static void UpdateClock(DateTime newClock)
     {
         lock (s_configLock)
         {
             var oldClock = s_dal.Config.Clock;
+            
+            // ✅ FIX: Prevent time from going backwards
+            if (newClock < oldClock)
+            {
+                throw new BlInvalidArgumentException(
+                    $"Clock cannot go backwards. Current: {oldClock:yyyy-MM-dd HH:mm:ss}, " +
+                    $"Attempted: {newClock:yyyy-MM-dd HH:mm:ss}");
+            }
+            
+            // ✅ FIX: Validate reasonable time ranges (within 100 years forward)
+            var maxAllowedTime = oldClock.AddYears(100);
+            if (newClock > maxAllowedTime)
+            {
+                throw new BlInvalidArgumentException(
+                    $"Clock cannot advance more than 100 years. Current: {oldClock:yyyy-MM-dd HH:mm:ss}, " +
+                    $"Attempted: {newClock:yyyy-MM-dd HH:mm:ss}");
+            }
+            
+            // ✅ FIX: Warn if clock jumps more than 1 year
+            var oneYearFromNow = oldClock.AddYears(1);
+            if (newClock > oneYearFromNow)
+            {
+                System.Diagnostics.Debug.WriteLine(
+                    $"⚠️ Warning: Clock advanced by more than 1 year. " +
+                    $"From: {oldClock:yyyy-MM-dd HH:mm:ss}, To: {newClock:yyyy-MM-dd HH:mm:ss}");
+                // In production: _logger.LogWarning("Clock advanced by {Delta}", newClock - oldClock);
+            }
+            
             s_dal.Config.Clock = newClock;
 
             // Trigger periodic updates based on clock change

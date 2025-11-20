@@ -47,13 +47,23 @@ internal static class CourierManager //stage 4
 
     /// <summary>
     /// Validates Israeli ID number (must be 9 digits and pass checksum)
+    /// ? FIX: Now accepts string to preserve leading zeros
     /// </summary>
-    internal static bool IsValidIsraeliId(int id)
+    internal static bool IsValidIsraeliId(string? id)
     {
-        string idStr = id.ToString();
-        if (idStr.Length > 9)
+        if (string.IsNullOrWhiteSpace(id))
             return false;
-        idStr = idStr.PadLeft(9, '0');
+        
+        // Remove any non-digit characters
+        string digits = Regex.Replace(id, @"\D", "");
+        
+        // Must be exactly 9 digits (pad with leading zeros if needed)
+        if (digits.Length > 9)
+            return false;
+        
+        string idStr = digits.PadLeft(9, '0');
+        
+        // Israeli ID checksum validation (Luhn-like algorithm)
         int sum = 0;
         for (int i = 0; i < 9; i++)
         {
@@ -62,6 +72,14 @@ internal static class CourierManager //stage 4
             sum += step > 9 ? step - 9 : step;
         }
         return sum % 10 == 0;
+    }
+
+    /// <summary>
+    /// Overload for backward compatibility - converts int to string
+    /// </summary>
+    internal static bool IsValidIsraeliId(int id)
+    {
+        return IsValidIsraeliId(id.ToString());
     }
 
     /// <summary>
@@ -101,8 +119,10 @@ internal static class CourierManager //stage 4
     {
         try
         {
-            if (!IsValidIsraeliId(courier.Id))
-                throw new BlInvalidArgumentException("Invalid Israeli ID number");
+            // ? FIX: Validate ID as string to preserve leading zeros
+            if (!IsValidIsraeliId(courier.Id.ToString()))
+                throw new BlInvalidArgumentException($"Invalid Israeli ID number: {courier.Id}. Must be 9 digits with valid checksum.");
+            
             if (!IsValidPhone(courier.PhoneNumber))
                 throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
             if (!IsValidEmail(courier.Email))

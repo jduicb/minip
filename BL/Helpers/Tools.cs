@@ -36,7 +36,7 @@ static internal class Tools
     /// <returns>Tuple of (Latitude, Longitude) in decimal degrees</returns>
     /// <exception cref="BO.BlInvalidAddressException">Thrown when address cannot be geocoded</exception>
     /// <remarks>
-    /// Current implementation generates deterministic mock coordinates based on address hash.
+    /// Current implementation generates deterministic mock coordinates based on stable address hash.
     /// Coordinates are within Israel's approximate bounding box (lat: 29-33, lon: 34-36).
     /// Replace with actual API call in production:
     /// - Google Maps Geocoding API
@@ -48,13 +48,37 @@ static internal class Tools
         if (string.IsNullOrWhiteSpace(address))
             throw new BO.BlInvalidAddressException("Address cannot be empty");
 
-        // Simplified implementation - in production, call geocoding API
-        // For now, return mock coordinates based on address hash
-        var hash = address.GetHashCode();
-        var lat = 31.0 + (Math.Abs(hash % 300) / 1000.0); // Israel latitude range: ~29-33
-        var lon = 34.0 + (Math.Abs((hash / 300) % 300) / 1000.0); // Israel longitude range: ~34-36
+        // ✅ FIX: Use stable, deterministic hash instead of GetHashCode()
+        // GetHashCode() returns different values across runs/platforms
+        var stableHash = GetStableHashCode(address);
+        var lat = 31.0 + (Math.Abs(stableHash % 300) / 1000.0); // Israel latitude range: ~29-33
+        var lon = 34.0 + (Math.Abs((stableHash / 300) % 300) / 1000.0); // Israel longitude range: ~34-36
 
         return (lat, lon);
+    }
+
+    /// <summary>
+    /// Calculates a stable, deterministic hash code for a string.
+    /// Unlike string.GetHashCode(), this returns the same value across different runs and platforms.
+    /// </summary>
+    /// <param name="str">String to hash</param>
+    /// <returns>Stable 32-bit hash code</returns>
+    private static int GetStableHashCode(string str)
+    {
+        unchecked
+        {
+            int hash1 = 5381;
+            int hash2 = hash1;
+
+            for (int i = 0; i < str.Length; i += 2)
+            {
+                hash1 = ((hash1 << 5) + hash1) ^ str[i];
+                if (i + 1 < str.Length)
+                    hash2 = ((hash2 << 5) + hash2) ^ str[i + 1];
+            }
+
+            return hash1 + (hash2 * 1566083941);
+        }
     }
 
     /// <summary>
@@ -134,8 +158,16 @@ static internal class Tools
 
             return airDistance * multiplier;
         }
-        catch
+        catch (Exception ex)
         {
+            // ✅ FIX: Log the error with context instead of silently returning null
+            System.Diagnostics.Debug.WriteLine(
+                $"⚠️ Distance calculation failed: From='{fromAddress}', To='{toAddress}', " +
+                $"DeliveryType={deliveryType}, Error={ex.GetType().Name}: {ex.Message}");
+            
+            // In production, use proper logging framework:
+            // _logger.LogWarning(ex, "Distance calculation failed for {From} -> {To}", fromAddress, toAddress);
+            
             return null; // Return null if geocoding or calculation fails
         }
     }
