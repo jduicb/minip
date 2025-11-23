@@ -1,3 +1,5 @@
+using Helpers;
+
 namespace BO;
 
 /// <summary>
@@ -64,8 +66,5 @@ public class CourierInList
     /// </summary>
     public int? CurrentOrderId { get; set; }
 
-    public override string ToString() =>
-        $"Courier #{Id}: {Name} ({DeliveryType}), " +
-        $"Active: {IsActive}, Stats: {OnTimeDeliveries}?/{LateDeliveries}?" +
-        $"{(CurrentOrderId.HasValue ? $", Handling Order #{CurrentOrderId}" : "")}";
+    public override string ToString() => this.ToStringProperty();
 }

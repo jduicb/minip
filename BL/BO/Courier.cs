@@ -1,3 +1,5 @@
+using Helpers;
+
 namespace BO;
 
 /// <summary>
@@ -96,8 +98,5 @@ public class Courier
     /// </summary>
     public OrderInProgress? CurrentOrder { get; set; }
 
-    public override string ToString() =>
-        $"Courier #{Id}: {FullName}, {DeliveryType}, " +
-        $"Active: {IsActive}, On-Time: {OnTimeDeliveries}, Late: {LateDeliveries}" +
-        $"{(CurrentOrder != null ? $", Current Order: #{CurrentOrder.OrderId}" : "")}";
+    public override string ToString() => this.ToStringProperty();
 }

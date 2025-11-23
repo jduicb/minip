@@ -1,3 +1,5 @@
+using Helpers;
+
 namespace BO;
 
 /// <summary>
@@ -59,9 +61,5 @@ public class DeliveryPerOrderInList
     /// </summary>
     public DateTime? EndTime { get; set; }
 
-    public override string ToString() =>
-        $"Delivery #{DeliveryId}" +
-        $"{(CourierId.HasValue ? $" by Courier #{CourierId.Value}" : " (System)")} " +
-        $"({DeliveryType}): Started {StartTime:g}" +
-        $"{(EndTime.HasValue ? $", Ended {EndTime:g} ({FinishType})" : " - In Progress")}";
+    public override string ToString() => this.ToStringProperty();
 }

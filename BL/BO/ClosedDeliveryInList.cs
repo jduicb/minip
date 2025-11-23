@@ -1,3 +1,5 @@
+using Helpers;
+
 namespace BO;
 
 /// <summary>
@@ -72,10 +74,5 @@ public class ClosedDeliveryInList
     /// </summary>
     public DeliveryFinishType? FinishType { get; set; }
 
-    public override string ToString() =>
-        $"Order #{OrderId} ({OrderType}): " +
-        $"{Address}, {DeliveryType}, " +
-        $"Distance: {ActualDistance?.ToString("F2") ?? "N/A"}km, " +
-        $"Duration: {CompletionTime:hh\\:mm\\:ss}, " +
-        $"Result: {FinishType}";
+    public override string ToString() => this.ToStringProperty();
 }

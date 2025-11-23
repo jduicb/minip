@@ -1,3 +1,5 @@
+using Helpers;
+
 namespace BO;
 
 /// <summary>
@@ -120,9 +122,5 @@ public class OrderInProgress
     /// </summary>
     public TimeSpan RemainingTime { get; set; }
 
-    public override string ToString() =>
-        $"Delivery #{DeliveryId} for Order #{OrderId} ({OrderType}): " +
-        $"{Address}, Customer: {CustomerName}, " +
-        $"Status: {OrderStatus}/{ScheduleStatus}, " +
-        $"Remaining: {RemainingTime:hh\\:mm\\:ss}";
+    public override string ToString() => this.ToStringProperty();
 }

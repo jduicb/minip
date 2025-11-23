@@ -787,4 +787,85 @@ internal static class OrderManager //stage 4
     }
 
     #endregion
+
+    #region Periodic Updates (Stage 4 requirement)
+
+    /// <summary>
+    /// ? NEW: Performs periodic order-related updates when system clock advances.
+    /// This is called automatically from AdminManager.UpdateClock().
+    /// 
+    /// Purpose: Update any time-dependent statuses or trigger business logic
+    /// that depends on the passage of time.
+    /// 
+    /// Example scenarios:
+    /// - Orders that moved from OnTime to InRisk or Late
+    /// - Automatic cancellation of orders that exceeded max delivery time
+    /// - Notifications for orders at risk
+    /// 
+    /// Stage 4 Requirement: UpdateClock must trigger domain-specific periodic updates
+    /// </summary>
+    /// <param name="oldClock">Previous clock value</param>
+    /// <param name="newClock">New clock value</param>
+    internal static void PeriodicOrdersUpdate(DateTime oldClock, DateTime newClock)
+    {
+        try
+        {
+            // Get configuration for calculations
+            var config = AdminManager.GetConfig();
+            
+            // Get all active orders (Open or InTreatment)
+            var allOrders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
+            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
+            
+            var activeOrders = from o in allOrders
+                              let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
+                              let status = CalculateOrderStatus(deliveries)
+                              where status == BO.OrderStatus.Open || status == BO.OrderStatus.InTreatment
+                              select new { Order = o, Status = status, Deliveries = deliveries };
+            
+            foreach (var item in activeOrders)
+            {
+                var maxDeliveryTime = item.Order.CreationTime + config.OrderTakingTime;
+                var riskTime = maxDeliveryTime - config.RiskRange;
+                
+                // Check if order status changed due to time advancement
+                var oldScheduleStatus = CalculateScheduleStatus(item.Order.CreationTime, null, item.Status, oldClock);
+                var newScheduleStatus = CalculateScheduleStatus(item.Order.CreationTime, null, item.Status, newClock);
+                
+                // Log status changes for debugging
+                if (oldScheduleStatus != newScheduleStatus)
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        $"?? Order #{item.Order.Id} schedule status changed: " +
+                        $"{oldScheduleStatus} ? {newScheduleStatus}");
+                }
+                
+                // TODO: Stage 5/6 - Trigger UI observers for status changes
+                // TODO: Stage 7 - Trigger automatic courier assignment for urgent orders
+                
+                // Example: If order became Late and still Open, could auto-cancel or escalate
+                if (newScheduleStatus == ScheduleStatus.Late && 
+                    item.Status == BO.OrderStatus.Open &&
+                    newClock > maxDeliveryTime.AddHours(24)) // Grace period of 24 hours
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        $"?? Order #{item.Order.Id} is severely overdue (24+ hours late). " +
+                        $"Consider automatic cancellation or escalation.");
+                    
+                    // Could implement automatic actions here:
+                    // - Auto-cancel the order
+                    // - Send notification to admin
+                    // - Escalate priority
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            // Log but don't throw - periodic updates should not crash the system
+            System.Diagnostics.Debug.WriteLine(
+                $"?? Error in PeriodicOrdersUpdate: {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+    #endregion
 }

@@ -66,15 +66,17 @@ internal static class AdminManager
     /// <summary>
     /// Method to update application's clock from any BL class as may be required.
     /// Thread-safe via lock mechanism.
-    /// ✅ FIX: Validates that clock doesn't go backwards and checks for reasonable time ranges
+    /// ✅ FIX: Validates that clock doesn't go backwards and triggers periodic updates
     /// </summary>
     /// <param name="newClock">updated clock value</param>
     /// <exception cref="BlInvalidArgumentException">Thrown when newClock is invalid (goes backwards or unreasonable)</exception>
     internal static void UpdateClock(DateTime newClock)
     {
+        DateTime oldClock;
+        
         lock (s_configLock)
         {
-            var oldClock = s_dal.Config.Clock;
+            oldClock = s_dal.Config.Clock;
             
             // ✅ FIX: Prevent time from going backwards
             if (newClock < oldClock)
@@ -105,8 +107,14 @@ internal static class AdminManager
             s_dal.Config.Clock = newClock;
         }
         
-        // Perform periodic updates after clock change (outside lock to prevent deadlocks)
+        // ✅ FIX: Perform periodic updates after clock change (outside lock to prevent deadlocks)
+        // This is the critical part that was missing!
+        
+        // Update courier activity status (mark inactive couriers)
         CourierManager.UpdateCourierActivity();
+        
+        // ✅ NEW: Trigger periodic updates based on time change
+        OrderManager.PeriodicOrdersUpdate(oldClock, newClock);
         
         // Calling all the observers of clock update
         ClockUpdatedObservers?.Invoke();

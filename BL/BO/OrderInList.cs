@@ -1,3 +1,5 @@
+using Helpers;
+
 namespace BO;
 
 /// <summary>
@@ -72,10 +74,5 @@ public class OrderInList
     /// </summary>
     public int TotalDeliveries { get; set; }
 
-    public override string ToString() =>
-        $"Order #{OrderId} ({OrderType}): " +
-        $"Status: {OrderStatus}/{ScheduleStatus}, " +
-        $"Distance: {AirDistance:F2}km, " +
-        $"Remaining: {RemainingTime:hh\\:mm\\:ss}, " +
-        $"Deliveries: {TotalDeliveries}";
+    public override string ToString() => this.ToStringProperty();
 }

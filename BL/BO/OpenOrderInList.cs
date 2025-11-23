@@ -1,3 +1,5 @@
+using Helpers;
+
 namespace BO;
 
 /// <summary>
@@ -101,10 +103,5 @@ public class OpenOrderInList
     /// </summary>
     public DateTime MaxDeliveryTime { get; set; }
 
-    public override string ToString() =>
-        $"Order #{OrderId} ({OrderType}): {Address}, " +
-        $"Air: {AirDistance:F2}km, Actual: {ActualDistance?.ToString("F2") ?? "N/A"}km, " +
-        $"Est. Time: {EstimatedTime?.ToString(@"hh\:mm\:ss") ?? "N/A"}, " +
-        $"Status: {ScheduleStatus}, Remaining: {RemainingTime:hh\\:mm\\:ss}, " +
-        $"Volume: {Volume?.ToString("F2") ?? "N/A"}m³, Weight: {Weight?.ToString("F2") ?? "N/A"}kg, Fragile: {(IsFragile ? "Yes" : "No")}";
+    public override string ToString() => this.ToStringProperty();
 }
