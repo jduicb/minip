@@ -1,5 +1,7 @@
 ﻿using BO;
 using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Helpers;
 
@@ -98,20 +100,15 @@ internal static class AdminManager
                 System.Diagnostics.Debug.WriteLine(
                     $"⚠️ Warning: Clock advanced by more than 1 year. " +
                     $"From: {oldClock:yyyy-MM-dd HH:mm:ss}, To: {newClock:yyyy-MM-dd HH:mm:ss}");
-                // In production: _logger.LogWarning("Clock advanced by {Delta}", newClock - oldClock);
             }
             
             s_dal.Config.Clock = newClock;
-
-            // Trigger periodic updates based on clock change
-            // This will be expanded in future stages for courier inactivity checks, etc.
         }
         
         // Perform periodic updates after clock change (outside lock to prevent deadlocks)
-        // Stage 4: Courier activity check
         CourierManager.UpdateCourierActivity();
         
-        // Calling all the observers of clock update (outside lock to prevent deadlocks)
+        // Calling all the observers of clock update
         ClockUpdatedObservers?.Invoke();
     }
 
@@ -119,6 +116,7 @@ internal static class AdminManager
     /// Method for providing current configuration variables values for any BL class that may need it.
     /// Thread-safe via lock mechanism.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     internal static BO.Config GetConfig()
     {
         lock (s_configLock)
@@ -147,6 +145,7 @@ internal static class AdminManager
     /// Method for setting current configuration variables values for any BL class that may need it.
     /// Thread-safe via lock mechanism to prevent race conditions during Stage 7 simulator integration.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     internal static void SetConfig(BO.Config configuration)
     {
         // ✅ FIX: Validate configuration before applying changes
@@ -328,9 +327,12 @@ internal static class AdminManager
     /// </summary>
     internal static void ResetDB()
     {
-        s_dal.ResetDB();
-        AdminManager.UpdateClock(AdminManager.Now); // Notify UI of clock update
-        AdminManager.SetConfig(AdminManager.GetConfig()); // Notify UI of config update
+        lock (BlMutex)
+        {
+            s_dal.ResetDB();
+            UpdateClock(Now);
+            SetConfig(GetConfig());
+        }
     }
 
     /// <summary>
@@ -338,8 +340,100 @@ internal static class AdminManager
     /// </summary>
     internal static void InitializeDB()
     {
-        DalTest.Initialization.Do();
-        AdminManager.UpdateClock(AdminManager.Now); // Notify UI of clock update
-        AdminManager.SetConfig(AdminManager.GetConfig()); // Notify UI of config update
+        lock (BlMutex)
+        {
+            DalTest.Initialization.Do();
+            UpdateClock(Now);
+            SetConfig(GetConfig());
+        }
     }
+
+    #region Stage 7 base
+
+    /// <summary>    
+    /// Mutex to use from BL methods to get mutual exclusion while the simulator is running
+    /// </summary>
+    internal static readonly object BlMutex = new();
+
+    /// <summary>
+    /// The thread of the simulator
+    /// </summary>
+    private static volatile Thread? s_thread;
+
+    /// <summary>
+    /// The interval for clock updating in minutes (default value is 1, will be set on Start())    
+    /// </summary>
+    private static int s_interval = 1;
+
+    /// <summary>
+    /// The flag that signs whether simulator is running
+    /// </summary>
+    private static volatile bool s_stop = false;
+
+    /// <summary>
+    /// Optional task holder for any asynchronous simulation logic (Stage 7).
+    /// </summary>
+    private static Task? _simulateTask = null;
+
+    /// <summary>
+    /// Throws a temporary-availability exception if the simulator is running.
+    /// Can be called from BL operations that must not run in parallel with the simulator.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
+    public static void ThrowOnSimulatorIsRunning()
+    {
+        if (s_thread is not null)
+            throw new BO.BlTemporaryNotAvailableException("Cannot perform the operation since Simulator is running");
+    }
+
+    [MethodImpl(MethodImplOptions.Synchronized)]
+    internal static void Start(int interval)
+    {
+        if (s_thread is null)
+        {
+            s_interval = interval;
+            s_stop = false;
+            s_thread = new(clockRunner) { Name = "ClockRunner" };
+            s_thread.Start();
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.Synchronized)]
+    internal static void Stop()
+    {
+        if (s_thread is not null)
+        {
+            s_stop = true;
+            s_thread.Interrupt();
+            s_thread.Name = "ClockRunner stopped";
+            s_thread = null;
+        }
+    }
+
+    /// <summary>
+    /// The simulator worker method, periodically advancing the logical clock
+    /// and running any required simulation logic from Stage 7.
+    /// </summary>
+    private static void clockRunner()
+    {
+        while (!s_stop)
+        {
+            UpdateClock(Now.AddMinutes(s_interval));
+
+            // TODO: Stage 7 - add calls here to any logic simulation that is required
+            // Example: Courier activity simulation
+            // if (_simulateTask is null || _simulateTask.IsCompleted)
+            //     _simulateTask = Task.Run(() => CourierManager.SimulateCourierActivity());
+
+            try
+            {
+                Thread.Sleep(1000);
+            }
+            catch (ThreadInterruptedException)
+            {
+            }
+        }
+    }
+
+    #endregion Stage 7 base
 }

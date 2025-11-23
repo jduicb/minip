@@ -220,36 +220,48 @@ internal static class CourierManager //stage 4
     {
         try
         {
+            // ? Read existing courier first
             var existingCourier = WrapDal(() => s_dal.Courier.Read(courier.Id))
                 ?? throw new BlDoesNotExistException(courier.Id, typeof(DO.Courier));
+            
+            // Validate inputs
             if (!IsValidPhone(courier.PhoneNumber))
                 throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
             if (!IsValidEmail(courier.Email))
                 throw new BlInvalidArgumentException("Invalid email address format");
+            
+            // Validate max distance
             if (courier.MaxDistance.HasValue)
             {
                 var config = AdminManager.GetConfig();
                 if (config.MaxDeliveryDistance.HasValue && courier.MaxDistance.Value > config.MaxDeliveryDistance.Value)
                     throw new BlInvalidArgumentException($"Courier max distance ({courier.MaxDistance.Value} km) cannot exceed system maximum ({config.MaxDeliveryDistance.Value} km)");
             }
+            
+            // Check delivery type change restriction
             if (existingCourier.TypeOfVehicle != (DO.VehicleType)courier.DeliveryType)
             {
                 var hasActiveDelivery = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courier.Id && !d.TimeEndOfDelivery.HasValue)).Any();
                 if (hasActiveDelivery)
                     throw new BlCourierBusyException("Cannot change delivery type while courier has an active delivery");
             }
+            
+            // ? Build update - preserve password if not changed
             var updatedCourier = new DO.Courier
             {
                 Id = courier.Id,
                 FullName = courier.FullName,
                 PhoneNumber = courier.PhoneNumber,
                 Email = courier.Email,
-                Password = courier.Password,
+                Password = string.IsNullOrWhiteSpace(courier.Password)
+                    ? existingCourier.Password  // ? Preserve existing password
+                    : courier.Password,         // ? Update with new password
                 Active = courier.IsActive,
                 MaxDistance = courier.MaxDistance,
                 TypeOfVehicle = (DO.VehicleType)courier.DeliveryType,
-                StartToWork = existingCourier.StartToWork
+                StartToWork = existingCourier.StartToWork // ? Also preserve start date
             };
+            
             WrapDal(() => s_dal.Courier.Update(updatedCourier));
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
@@ -318,16 +330,33 @@ internal static class CourierManager //stage 4
 
             var list = baseQuery.ToList(); // Extension method usage chain (Count 1)
 
-            // Sorting (extension methods & query ordering optional)
+            // ? Sorting with Query Syntax (4th Query Syntax instance)
             IEnumerable<BO.CourierInList> sorted = sortProperty switch
             {
-                BO.CourierSortProperty.Id => list.OrderBy(c => c.Id),
-                BO.CourierSortProperty.Name => list.OrderBy(c => c.Name),
+                BO.CourierSortProperty.Name =>
+                    from c in list
+                    orderby c.Name
+                    select c,
+                
+                BO.CourierSortProperty.OnTimeDeliveries =>
+                    from c in list
+                    orderby c.OnTimeDeliveries descending
+                    select c,
+                
+                BO.CourierSortProperty.LateDeliveries =>
+                    from c in list
+                    orderby c.LateDeliveries ascending
+                    select c,
+                
+                BO.CourierSortProperty.Id =>
+                    from c in list
+                    orderby c.Id
+                    select c,
+                
+                // Method syntax for others (to show both styles)
                 BO.CourierSortProperty.IsActive => list.OrderByDescending(c => c.IsActive),
                 BO.CourierSortProperty.DeliveryType => list.OrderBy(c => c.DeliveryType),
                 BO.CourierSortProperty.StartDate => list.OrderByDescending(c => c.StartDate),
-                BO.CourierSortProperty.OnTimeDeliveries => list.OrderByDescending(c => c.OnTimeDeliveries),
-                BO.CourierSortProperty.LateDeliveries => list.OrderBy(c => c.LateDeliveries),
                 _ => list.OrderBy(c => c.Id)
             };
             return sorted.ToList(); // Extension method chain (Count 2)

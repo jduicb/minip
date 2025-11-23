@@ -20,6 +20,10 @@ internal class OrderImplementation : IOrder
         Longitude = source.Longitude,
         CustomerName = source.CustomerName,
         CustomerPhone = source.CustomerPhone,
+        Volume = source.Volume,
+        Weight = source.Weight,
+        IsFragile = source.IsFragile,
+        CreationTime = source.CreationTime
     };
 
     /// <summary>

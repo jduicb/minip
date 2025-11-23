@@ -160,7 +160,6 @@ static internal class Tools
         }
         catch (Exception ex)
         {
-            // ✅ FIX: Log the error with context instead of silently returning null
             System.Diagnostics.Debug.WriteLine(
                 $"⚠️ Distance calculation failed: From='{fromAddress}', To='{toAddress}', " +
                 $"DeliveryType={deliveryType}, Error={ex.GetType().Name}: {ex.Message}");

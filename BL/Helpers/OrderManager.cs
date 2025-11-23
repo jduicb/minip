@@ -461,14 +461,42 @@ internal static class OrderManager //stage 4
                 ?? throw new BlDoesNotExistException(orderId, typeof(DO.Order));
             var status = CalculateOrderStatus(orderId);
             if (status != BO.OrderStatus.Open) throw new BlOrderNotAvailableException($"Order {orderId} is not available - status is {status}");
+            
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
+            
+            // ? Calculate distance - throws if fails (no longer nullable)
             double? distance = null;
             if (config.CompanyAddress != null)
             {
-                distance = Tools.GetDistance(config.CompanyAddress, order.OrderAddress, (BO.DeliveryType)courier.TypeOfVehicle);
-                if (distance == null) throw new BlDistanceCalculationFailedException($"Failed to calculate distance for order {orderId}");
+                try
+                {
+                    distance = Tools.GetDistance(
+                        config.CompanyAddress, 
+                        order.OrderAddress, 
+                        (BO.DeliveryType)courier.TypeOfVehicle);
+                    
+                    // ? Check distance constraints AFTER successful calculation
+                    if (courier.MaxDistance.HasValue && distance > courier.MaxDistance.Value)
+                        throw new BlOrderNotAvailableException(
+                            $"Order distance ({distance:F2} km) exceeds courier max distance ({courier.MaxDistance:F2} km)");
+                    
+                    if (config.MaxDeliveryDistance.HasValue && distance > config.MaxDeliveryDistance.Value)
+                        throw new BlOrderNotAvailableException(
+                            $"Order distance ({distance:F2} km) exceeds system max distance ({config.MaxDeliveryDistance:F2} km)");
+                }
+                catch (BO.BlInvalidAddressException ex)
+                {
+                    throw new BlOrderNotAvailableException(
+                        $"Order {orderId} has invalid address and cannot be delivered", ex);
+                }
+                catch (BO.BlDistanceCalculationFailedException ex)
+                {
+                    throw new BlOrderNotAvailableException(
+                        $"Failed to calculate distance for order {orderId}", ex);
+                }
             }
+            
             var delivery = new DO.Delivery
             {
                 OrderId = orderId,
@@ -531,6 +559,28 @@ internal static class OrderManager //stage 4
         };
     }
 
+    /// <summary>
+    /// ? Helper method to safely calculate actual distance.
+    /// Returns null if calculation fails (address invalid, etc.)
+    /// Used in queries where we want to continue even if some distances fail.
+    /// </summary>
+    private static double? CalculateActualDistance(string? fromAddress, string? toAddress, BO.DeliveryType deliveryType)
+    {
+        if (string.IsNullOrWhiteSpace(fromAddress) || string.IsNullOrWhiteSpace(toAddress))
+            return null;
+        
+        try
+        {
+            return Tools.GetDistance(fromAddress!, toAddress!, deliveryType);
+        }
+        catch
+        {
+            // Silently return null if distance calculation fails
+            // This allows the order to still appear in lists with null distance
+            return null;
+        }
+    }
+
     internal static BO.OrderInProgress GetOrderInProgress(int deliveryId)
     {
         try
@@ -542,19 +592,23 @@ internal static class OrderManager //stage 4
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
             var courier = WrapDal(() => s_dal.Courier.Read(delivery.CourierId));
+            
             double airDistance = 0;
             if (config.Latitude.HasValue && config.Longitude.HasValue)
                 airDistance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, order.Latitude, order.Longitude);
+            
             DateTime expected = delivery.TimeStartOfDelivery;
             if (delivery.Distance.HasValue && courier != null)
             {
                 var avgSpeed = GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle);
                 expected = delivery.TimeStartOfDelivery.AddHours(delivery.Distance.Value / avgSpeed);
             }
+            
             var maxDeliveryTime = order.CreationTime + config.OrderTakingTime;
             var scheduleStatus = CalculateScheduleStatus(order.CreationTime, null, BO.OrderStatus.InTreatment, clock);
             var remaining = maxDeliveryTime - clock;
             if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
+            
             return new BO.OrderInProgress
             {
                 DeliveryId = delivery.Id,
@@ -612,8 +666,10 @@ internal static class OrderManager //stage 4
                                              BO.DeliveryFinishType.Failed
                             };
             var list = baseQuery.ToList();
+            
             if (orderTypeFilter.HasValue)
                 list = list.Where(d => d.OrderType == orderTypeFilter.Value).ToList();
+            
             IEnumerable<BO.ClosedDeliveryInList> sorted = sortProperty switch
             {
                 BO.ClosedDeliverySortProperty.DeliveryId => list.OrderByDescending(d => d.DeliveryId),
@@ -661,10 +717,8 @@ internal static class OrderManager //stage 4
                                 : 0
                             where (!courier.MaxDistance.HasValue || airDistance <= courier.MaxDistance.Value) &&
                                   (!config.MaxDeliveryDistance.HasValue || airDistance <= config.MaxDeliveryDistance.Value)
-                            let actualDistance = config.CompanyAddress != null
-                                ? Tools.GetDistance(config.CompanyAddress, o.OrderAddress, (BO.DeliveryType)courier.TypeOfVehicle)
-                                : (double?)null
-                            let estimatedTime = (actualDistance.HasValue)
+                            let actualDistance = CalculateActualDistance(config.CompanyAddress, o.OrderAddress, (BO.DeliveryType)courier.TypeOfVehicle)
+                            let estimatedTime = actualDistance.HasValue
                                 ? TimeSpan.FromHours(actualDistance.Value / GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle))
                                 : (TimeSpan?)null
                             let maxDeliveryTime = o.CreationTime + config.OrderTakingTime
@@ -688,8 +742,10 @@ internal static class OrderManager //stage 4
                                 MaxDeliveryTime = maxDeliveryTime
                             };
             var list = projected.ToList();
+            
             if (orderTypeFilter.HasValue)
                 list = list.Where(o => o.OrderType == orderTypeFilter.Value).ToList();
+            
             IEnumerable<BO.OpenOrderInList> sorted = sortProperty switch
             {
                 BO.OpenOrderSortProperty.Id => list.OrderBy(o => o.OrderId),
