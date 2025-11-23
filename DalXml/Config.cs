@@ -140,8 +140,8 @@ namespace Dal
             // general defaults
             Clock = DateTime.Now;
 
-            ManagerId = 0;
-            ManagerPassword = string.Empty;
+            ManagerId = 123456789;  // Default manager ID
+            ManagerPassword = "admin123";  // Default manager password
 
             CompanyAddress = null;
             Latitude = null;
@@ -149,14 +149,15 @@ namespace Dal
 
             MaxDeliveryDistance = null;
 
-            AvgSpeedCar = 0.0;
-            AvgSpeedBike = 0.0;
-            AvgSpeedBicycle = 0.0;
-            AvgSpeedOnFoot = 0.0;
-
-            OrderTakingTime = TimeSpan.Zero;
-            RiskRange = TimeSpan.Zero;
-            Inactivity = TimeSpan.Zero;
+            AvgSpeedCar = 50.0;      // Average car speed in city: 50 km/h
+            AvgSpeedBike = 30.0;     // Average motorcycle speed in city: 30 km/h
+            AvgSpeedBicycle = 15.0;  // Average bicycle speed: 15 km/h
+            AvgSpeedOnFoot = 5.0;    // Average walking speed: 5 km/h
+            
+            // ✅ FIX: Initialize time spans with reasonable defaults instead of Zero
+            OrderTakingTime = TimeSpan.FromHours(24);  // 24 hours to complete delivery
+            RiskRange = TimeSpan.FromHours(6);         // 6 hours risk window
+            Inactivity = TimeSpan.FromDays(7);         // 7 days inactivity period
         }
     }
 }

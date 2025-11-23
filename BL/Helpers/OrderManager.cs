@@ -189,17 +189,24 @@ internal static class OrderManager //stage 4
                 if (courier != null)
                 {
                     var avgSpeed = GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle);
-                    expectedDeliveryTime = activeDelivery.TimeStartOfDelivery.AddHours(activeDelivery.Distance.Value / avgSpeed);
+                    if (avgSpeed > 0 && activeDelivery.Distance.Value >= 0)
+                    {
+                        double hours = activeDelivery.Distance.Value / avgSpeed;
+                        
+                        expectedDeliveryTime = activeDelivery.TimeStartOfDelivery.AddHours(hours);
+                    }
+                    else
+                    {
+                        expectedDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
+                    }
                 }
                 else
                 {
-                    // Default to MaxDeliveryTime if courier not found
                     expectedDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
                 }
             }
             else
             {
-                // No active delivery - default to MaxDeliveryTime
                 expectedDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
             }
             var maxDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
@@ -465,7 +472,6 @@ internal static class OrderManager //stage 4
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
             
-            // ? Calculate distance - throws if fails (no longer nullable)
             double? distance = null;
             if (config.CompanyAddress != null)
             {
@@ -476,25 +482,40 @@ internal static class OrderManager //stage 4
                         order.OrderAddress, 
                         (BO.DeliveryType)courier.TypeOfVehicle);
                     
-                    // ? Check distance constraints AFTER successful calculation
-                    if (courier.MaxDistance.HasValue && distance > courier.MaxDistance.Value)
-                        throw new BlOrderNotAvailableException(
-                            $"Order distance ({distance:F2} km) exceeds courier max distance ({courier.MaxDistance:F2} km)");
+                    if (!distance.HasValue)
+                    {
+                        throw new BlDistanceCalculationFailedException(
+                            $"Could not calculate distance for order {orderId}. " +
+                            $"From: {config.CompanyAddress}, To: {order.OrderAddress}");
+                    }
                     
-                    if (config.MaxDeliveryDistance.HasValue && distance > config.MaxDeliveryDistance.Value)
+                    if (courier.MaxDistance.HasValue && distance.Value > courier.MaxDistance.Value)
                         throw new BlOrderNotAvailableException(
-                            $"Order distance ({distance:F2} km) exceeds system max distance ({config.MaxDeliveryDistance:F2} km)");
+                            $"Order distance ({distance.Value:F2} km) exceeds courier max distance ({courier.MaxDistance.Value:F2} km)");
+                    
+                    if (config.MaxDeliveryDistance.HasValue && distance.Value > config.MaxDeliveryDistance.Value)
+                        throw new BlOrderNotAvailableException(
+                            $"Order distance ({distance.Value:F2} km) exceeds system max distance ({config.MaxDeliveryDistance.Value:F2} km)");
                 }
                 catch (BO.BlInvalidAddressException ex)
                 {
                     throw new BlOrderNotAvailableException(
                         $"Order {orderId} has invalid address and cannot be delivered", ex);
                 }
-                catch (BO.BlDistanceCalculationFailedException ex)
+                catch (BO.BlDistanceCalculationFailedException)
                 {
-                    throw new BlOrderNotAvailableException(
-                        $"Failed to calculate distance for order {orderId}", ex);
+                    throw;
                 }
+                catch (Exception ex)
+                {
+                    throw new BlDistanceCalculationFailedException(
+                        $"Unexpected error calculating distance for order {orderId}", ex);
+                }
+            }
+            else
+            {
+                throw new BlInvalidOperationException(
+                    "Company address is not configured. Cannot calculate delivery distances.");
             }
             
             var delivery = new DO.Delivery

@@ -410,18 +410,25 @@ internal static class CourierManager //stage 4
         try
         {
             var config = AdminManager.GetConfig();
+            
+            // Check if this is the admin FIRST, before trying to read from Courier table
             if (id == config.ManagerId)
             {
                 if (!string.IsNullOrEmpty(password) && password != config.ManagerPassword)
                     throw new BlInvalidCredentialsException("Invalid admin credentials");
                 return (BO.UserRole.Admin, id);
             }
+            
+            // Not admin, try to find as courier
             var courier = WrapDal(() => s_dal.Courier.Read(id))
                 ?? throw new BlInvalidCredentialsException($"User {id} not found");
+            
             if (!courier.Active)
                 throw new BlUserInactiveException($"Courier {id} account is inactive");
+            
             if (!string.IsNullOrEmpty(password) && !string.IsNullOrEmpty(courier.Password) && password != courier.Password)
                 throw new BlInvalidCredentialsException("Invalid courier credentials");
+            
             return (BO.UserRole.Courier, id);
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)

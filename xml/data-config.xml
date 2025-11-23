@@ -1,27 +1,27 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Config>
-  <NextOrderId>21</NextOrderId>
-  <NextDeliveryId>11</NextDeliveryId>
-  <NextCourierId>11</NextCourierId>
+  <NextOrderId>1</NextOrderId>
+  <NextDeliveryId>1</NextDeliveryId>
+  <NextCourierId>1</NextCourierId>
   <!-- Clock can be "now" or a fixed demo time -->
-  <Clock>2025-11-19T23:40:08.2896858+02:00</Clock>
+  <Clock>2025-11-23T20:37:15.0590783+02:00</Clock>
   <!-- Manager -->
   <ManagerId>123456789</ManagerId>
   <ManagerPassword>admin123</ManagerPassword>
   <!-- Company HQ (English) -->
-  <CompanyAddress>Dizengoff St 50, Tel Aviv</CompanyAddress>
-  <Latitude>32.0853</Latitude>
-  <Longitude>34.7818</Longitude>
+  <CompanyAddress></CompanyAddress>
+  <Latitude></Latitude>
+  <Longitude></Longitude>
   <!-- Delivery constraints & defaults -->
-  <MaxDeliveryDistance>50</MaxDeliveryDistance>
+  <MaxDeliveryDistance></MaxDeliveryDistance>
   <!-- empty = no global limit -->
   <!-- Average speeds (km/h) -->
-  <AvgSpeedCar>40</AvgSpeedCar>
+  <AvgSpeedCar>50</AvgSpeedCar>
   <AvgSpeedBike>30</AvgSpeedBike>
-  <AvgSpeedBicycle>18</AvgSpeedBicycle>
+  <AvgSpeedBicycle>15</AvgSpeedBicycle>
   <AvgSpeedOnFoot>5</AvgSpeedOnFoot>
   <!-- Timeouts (hh:mm:ss) -->
-  <OrderTakingTime>00:05:00</OrderTakingTime>
-  <RiskRange>01:00:00</RiskRange>
-  <Inactivity>12:00:00</Inactivity>
+  <OrderTakingTime>1.00:00:00</OrderTakingTime>
+  <RiskRange>06:00:00</RiskRange>
+  <Inactivity>7.00:00:00</Inactivity>
 </Config>

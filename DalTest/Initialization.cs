@@ -190,8 +190,12 @@ public static class Initialization
                     break;
             }
 
+            // Generate unique courier ID (9-digit number starting from 200000000)
+            int uniqueId = 200000000 + i;
+
             var courier = new Courier
             {
+                Id = uniqueId, // Set unique ID to prevent duplicate key errors
                 FullName = $"Courier {i + 1}",
                 PhoneNumber = $"050-{rng.Next(1000000, 9999999):D7}",
                 Email = $"courier{i + 1}@deliveryco.com",
