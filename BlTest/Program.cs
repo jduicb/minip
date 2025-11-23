@@ -69,13 +69,13 @@ internal class Program
                         if (s_currentUserRole == UserRole.Admin)
                             RunAdminMenu();
                         else
-                            Console.WriteLine("❌ Admin login required!");
+                            Console.WriteLine("Admin login required!");
                         break;
                     case MainMenu.CourierMenu:
                         if (s_currentUserRole == UserRole.Courier)
                             RunCourierMenu();
                         else
-                            Console.WriteLine("❌ Courier login required!");
+                            Console.WriteLine("Courier login required!");
                         break;
                     case MainMenu.ViewClock:
                         ViewClock();
@@ -89,7 +89,7 @@ internal class Program
             catch (Exception ex)
             {
                 Console.ForegroundColor = ConsoleColor.DarkRed;
-                Console.WriteLine($"💥 Unexpected Error ({ex.GetType().Name}): {ex.Message}");
+                Console.WriteLine($"Unexpected Error ({ex.GetType().Name}): {ex.Message}");
                 Console.ResetColor();
             }
 
@@ -248,7 +248,7 @@ internal class Program
 
         s_bl.Courier.AddCourier(s_currentUserId, newCourier);
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine("✅ Courier added successfully!");
+        Console.WriteLine("Courier added successfully!");
         Console.ResetColor();
     }
 
@@ -267,7 +267,7 @@ internal class Program
         
         s_bl.Courier.UpdateCourier(s_currentUserId, courier);
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine("✅ Courier updated successfully!");
+        Console.WriteLine("Courier updated successfully!");
         Console.ResetColor();
     }
 
@@ -279,7 +279,7 @@ internal class Program
         {
             s_bl.Courier.DeleteCourier(s_currentUserId, courierId);
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("✅ Courier deleted successfully!");
+            Console.WriteLine("Courier deleted successfully!");
             Console.ResetColor();
         }
     }
@@ -372,7 +372,7 @@ internal class Program
 
         s_bl.Order.AddOrder(s_currentUserId, newOrder);
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine($"✅ Order created successfully! ID: {newOrder.Id}");
+        Console.WriteLine($"Order created successfully! ID: {newOrder.Id}");
         Console.ResetColor();
     }
 
@@ -405,7 +405,7 @@ internal class Program
         
         s_bl.Order.UpdateOrder(s_currentUserId, order);
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine("✅ Order updated successfully!");
+        Console.WriteLine("Order updated successfully!");
         Console.ResetColor();
     }
 
@@ -417,7 +417,7 @@ internal class Program
         {
             s_bl.Order.CancelOrder(s_currentUserId, orderId);
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("✅ Order cancelled successfully!");
+            Console.WriteLine("Order cancelled successfully!");
             Console.ResetColor();
         }
     }
@@ -504,7 +504,7 @@ internal class Program
         
         s_bl.Admin.SetConfig(s_currentUserId, config);
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine("✅ Configuration updated successfully!");
+        Console.WriteLine("Configuration updated successfully!");
         Console.ResetColor();
     }
 
@@ -523,7 +523,7 @@ internal class Program
         
         if (string.IsNullOrWhiteSpace(input))
         {
-            Console.WriteLine("❌ Value cannot be empty");
+            Console.WriteLine("Value cannot be empty");
             return;
         }
         
@@ -540,7 +540,7 @@ internal class Program
                 value = timeValue;
             else
             {
-                Console.WriteLine("❌ Invalid TimeSpan format (use hh:mm:ss)");
+                Console.WriteLine("Invalid TimeSpan format (use hh:mm:ss)");
                 return;
             }
         }
@@ -550,14 +550,14 @@ internal class Program
                 value = doubleValue;
             else
             {
-                Console.WriteLine("❌ Invalid number format");
+                Console.WriteLine("Invalid number format");
                 return;
             }
         }
         
         s_bl.Admin.SetConfigVariable(s_currentUserId, configVar, value);
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine($"✅ {configVar} updated successfully!");
+        Console.WriteLine($"{configVar} updated successfully!");
         Console.ResetColor();
     }
 
@@ -567,7 +567,7 @@ internal class Program
         s_bl.Admin.AdvanceClock(s_currentUserId, timeUnit);
         var newClock = s_bl.Admin.GetClock(s_currentUserId);
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine($"✅ Clock advanced! New time: {newClock}");
+        Console.WriteLine($"Clock advanced! New time: {newClock}");
         Console.ResetColor();
     }
 
@@ -590,7 +590,7 @@ internal class Program
                     {
                         s_bl.Admin.InitializeDB(s_currentUserId);
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("✅ Database initialized successfully!");
+                        Console.WriteLine("Database initialized successfully!");
                         Console.ResetColor();
                     }
                     break;
@@ -600,7 +600,7 @@ internal class Program
                     {
                         s_bl.Admin.ResetDB(s_currentUserId);
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("✅ Database reset successfully!");
+                        Console.WriteLine("Database reset successfully!");
                         Console.ResetColor();
                     }
                     break;
@@ -674,12 +674,12 @@ internal class Program
         
         if (courier.CurrentOrder != null)
         {
-            Console.WriteLine("\n📦 Current Order:");
+            Console.WriteLine("\nCurrent Order:");
             Console.WriteLine(courier.CurrentOrder);
         }
         else
         {
-            Console.WriteLine("\n✅ No active delivery");
+            Console.WriteLine("\nNo active delivery");
         }
     }
 
@@ -698,7 +698,7 @@ internal class Program
         
         s_bl.Courier.UpdateCourier(s_currentUserId, courier);
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine("✅ Details updated successfully!");
+        Console.WriteLine("Details updated successfully!");
         Console.ResetColor();
     }
 
@@ -725,7 +725,7 @@ internal class Program
         int orderId = AskInt("Enter order ID to deliver: ", 1, int.MaxValue);
         s_bl.Order.SelectOrderForDelivery(s_currentUserId, orderId);
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine("✅ Order selected for delivery!");
+        Console.WriteLine("Order selected for delivery!");
         Console.ResetColor();
     }
 
@@ -735,7 +735,7 @@ internal class Program
         
         if (courier.CurrentOrder == null)
         {
-            Console.WriteLine("❌ You don't have an active delivery.");
+            Console.WriteLine("You don't have an active delivery.");
             return;
         }
         
@@ -746,7 +746,7 @@ internal class Program
         s_bl.Order.FinishDelivery(s_currentUserId, courier.CurrentOrder.DeliveryId, finishType);
         
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine("✅ Delivery finished!");
+        Console.WriteLine("Delivery finished!");
         Console.ResetColor();
     }
 
@@ -778,7 +778,7 @@ internal class Program
         {
             var clock = s_bl.Admin.GetClock(s_currentUserId);
             Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine($"\n🕐 System Clock: {clock}");
+            Console.WriteLine($"\nSystem Clock: {clock}");
             Console.ResetColor();
         }
         catch (BlException ex)
@@ -793,7 +793,7 @@ internal class Program
     private static void PrintException(Exception ex)
     {
         Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine($"\n❌ Exception Type: {ex.GetType().Name}");
+        Console.WriteLine($"\nException Type: {ex.GetType().Name}");
         Console.WriteLine($"Message: {ex.Message}");
         
         if (ex.InnerException != null)
@@ -802,6 +802,7 @@ internal class Program
             Console.WriteLine($"Inner Exception Message: {ex.InnerException.Message}");
         }
         
+        Console.WriteLine("=============");
         Console.ResetColor();
     }
 
@@ -813,7 +814,7 @@ internal class Program
             string? input = Console.ReadLine();
             if (int.TryParse(input, out int value) && value >= min && value <= max)
                 return value;
-            Console.WriteLine($"❌ Invalid input. Please enter a number between {min} and {max}.");
+            Console.WriteLine($"Invalid input. Please enter a number between {min} and {max}.");
         }
     }
 
@@ -844,7 +845,7 @@ internal class Program
             if (double.TryParse(input, out double value))
                 return value;
                 
-            Console.WriteLine("❌ Invalid number.");
+            Console.WriteLine("Invalid number.");
         }
     }
 
@@ -882,7 +883,7 @@ internal class Program
             if (normalized is "n" or "no")
                 return false;
             
-            Console.WriteLine("❌ Invalid input. Please enter y or n.");
+            Console.WriteLine("Invalid input. Please enter y or n.");
         }
     }
 
