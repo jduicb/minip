@@ -60,13 +60,13 @@ NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : null),
 
     public int Create(Courier item)
     {
-        int newId = Config.NextCourierId;
-        var entity = item with { Id = newId };
-
         var items = LoadItems().ToList();
-        items.Add(Serialize(entity));
+        if (items.Any(x => (int)x.Element("Id")! == item.Id))
+            throw new DalAlreadyExistsException(item.Id, typeof(Courier));
+
+        items.Add(Serialize(item));
         SaveItems(items);
-        return newId;
+        return item.Id;
     }
 
     public Courier? Read(int id)

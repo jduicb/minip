@@ -1,4 +1,4 @@
-using BO;
+﻿using BO;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Linq; // Added for LINQ query syntax
@@ -117,43 +117,33 @@ internal static class CourierManager //stage 4
     /// </summary>
     internal static void CreateCourier(BO.Courier courier)
     {
-        try
+        if (!IsValidIsraeliId(courier.Id.ToString()))
+            throw new BlInvalidArgumentException($"Invalid Israeli ID number: {courier.Id}. Must be 9 digits with valid checksum.");
+        
+        if (!IsValidPhone(courier.PhoneNumber))
+            throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
+        if (!IsValidEmail(courier.Email))
+            throw new BlInvalidArgumentException("Invalid email address format");
+        if (courier.MaxDistance.HasValue)
         {
-            // ? FIX: Validate ID as string to preserve leading zeros
-            if (!IsValidIsraeliId(courier.Id.ToString()))
-                throw new BlInvalidArgumentException($"Invalid Israeli ID number: {courier.Id}. Must be 9 digits with valid checksum.");
-            
-            if (!IsValidPhone(courier.PhoneNumber))
-                throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
-            if (!IsValidEmail(courier.Email))
-                throw new BlInvalidArgumentException("Invalid email address format");
-            if (courier.MaxDistance.HasValue)
-            {
-                var config = AdminManager.GetConfig();
-                if (config.MaxDeliveryDistance.HasValue && courier.MaxDistance.Value > config.MaxDeliveryDistance.Value)
-                    throw new BlInvalidArgumentException($"Courier max distance ({courier.MaxDistance.Value} km) cannot exceed system maximum ({config.MaxDeliveryDistance.Value} km)");
-            }
-            var existing = WrapDal(() => s_dal.Courier.Read(courier.Id));
-            if (existing != null)
-                throw new BlAlreadyExistsException(courier.Id, typeof(DO.Courier));
-            var doCourier = new DO.Courier
-            {
-                Id = courier.Id,
-                FullName = courier.FullName,
-                PhoneNumber = courier.PhoneNumber,
-                Email = courier.Email,
-                Password = courier.Password,
-                Active = courier.IsActive,
-                MaxDistance = courier.MaxDistance,
-                TypeOfVehicle = (DO.VehicleType)courier.DeliveryType,
-                StartToWork = AdminManager.Now
-            };
-            WrapDal(() => s_dal.Courier.Create(doCourier));
+            var config = AdminManager.GetConfig();
+            if (config.MaxDeliveryDistance.HasValue && courier.MaxDistance.Value > config.MaxDeliveryDistance.Value)
+                throw new BlInvalidArgumentException($"Courier max distance ({courier.MaxDistance.Value} km) cannot exceed system maximum ({config.MaxDeliveryDistance.Value} km)");
         }
-        catch (Exception ex) when (ex is DalDoesNotExistException or DalAlreadyExistsException or DalInvalidArgumentException)
+        
+        var doCourier = new DO.Courier
         {
-            throw MapDalException(ex);
-        }
+            Id = courier.Id,
+            FullName = courier.FullName,
+            PhoneNumber = courier.PhoneNumber,
+            Email = courier.Email,
+            Password = courier.Password,
+            Active = courier.IsActive,
+            MaxDistance = courier.MaxDistance,
+            TypeOfVehicle = (DO.VehicleType)courier.DeliveryType,
+            StartToWork = AdminManager.Now
+        };
+        WrapDal(() => s_dal.Courier.Create(doCourier));
     }
 
     /// <summary>
@@ -300,10 +290,14 @@ internal static class CourierManager //stage 4
             var config = AdminManager.GetConfig();
             var allCouriers = WrapDal(() => s_dal.Courier.ReadAll());
 
+            // ✅ OPTIMIZED: Fetch all deliveries once instead of per-courier (like in OrderManager)
+            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
+
             // Query syntax building courier list with let & select new (3rd instance), includes optional filter and ordering later
             var baseQuery = from c in allCouriers
                             where !isActiveFilter.HasValue || c.Active == isActiveFilter.Value
-                            let deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == c.Id)).ToList()
+                            // ✅ Use in-memory list - efficient and fast
+                            let deliveries = allDeliveries.Where(d => d.CourierId == c.Id).ToList()
                             let deliveredGroups =
                                 from d in deliveries
                                 where d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered
@@ -431,47 +425,49 @@ internal static class CourierManager //stage 4
         {
             try
             {
-                // Get all completed deliveries for this courier
-                var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => 
-                    d.CourierId == courier.Id && 
-                    d.TimeEndOfDelivery.HasValue))
+                // Get all deliveries for this courier (both active and completed)
+                var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courier.Id)).ToList();
+
+                var hasActiveDelivery = deliveries.Any(d => !d.TimeEndOfDelivery.HasValue);
+                if (hasActiveDelivery)
+                {
+                    continue;
+                }
+
+                // נישאר רק עם משלוחים שהסתיימו
+                var completedDeliveries = deliveries
+                    .Where(d => d.TimeEndOfDelivery.HasValue)
                     .OrderByDescending(d => d.TimeEndOfDelivery)
                     .ToList();
 
-                // Check if courier has any deliveries
-                if (!deliveries.Any())
+                if (!completedDeliveries.Any())
                 {
-                    // No deliveries at all - check against courier's start date
+                    // אין משלוחים בכלל – לבדוק לפי תאריך תחילת עבודה
                     if (courier.StartToWork < inactivityThreshold)
                     {
-                        // Mark as inactive
                         var updatedCourier = courier with { Active = false };
                         WrapDal(() => s_dal.Courier.Update(updatedCourier));
-                        
-                        // Stage 5: Invoke specific courier observer here
-                        // CourierObservers[courier.Id]?.Invoke();
+
+                        // Stage 5: CourierObservers[courier.Id]?.Invoke();
                     }
                 }
                 else
                 {
-                    // Has deliveries - check last delivery time
-                    var lastDeliveryTime = deliveries.First().TimeEndOfDelivery!.Value;
-                    
+                    // יש היסטוריית משלוחים – לבדוק את זמן המשלוח האחרון
+                    var lastDeliveryTime = completedDeliveries.First().TimeEndOfDelivery!.Value;
+
                     if (lastDeliveryTime < inactivityThreshold)
                     {
-                        // Mark as inactive
                         var updatedCourier = courier with { Active = false };
                         WrapDal(() => s_dal.Courier.Update(updatedCourier));
-                        
-                        // Stage 5: Invoke specific courier observer here
-                        // CourierObservers[courier.Id]?.Invoke();
+
+                        // Stage 5: CourierObservers[courier.Id]?.Invoke();
                     }
                 }
             }
             catch (Exception ex)
             {
                 // Log error but continue processing other couriers
-                // In production, use proper logging framework
                 System.Diagnostics.Debug.WriteLine($"Error updating courier {courier.Id} activity: {ex.Message}");
             }
         }
@@ -479,6 +475,8 @@ internal static class CourierManager //stage 4
         // Stage 5: Invoke courier list observer here
         // CourierListObserver?.Invoke();
     }
+
+  
 
     /// <summary>
     /// Courier activity simulation method.

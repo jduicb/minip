@@ -33,12 +33,12 @@ internal class CourierImplementation : ICourier
     /// <exception cref="DalInvalidArgumentException">Thrown when the provided courier violates DAL constraints.</exception>
     public int Create(Courier item)
     {
-        int newId = Config.NextCourierId;
-        var entityToAdd = Clone(item);
-        entityToAdd.Id = newId;
+        if (DataSource.Couriers.Any(c => c.Id == item.Id))
+            throw new DalAlreadyExistsException(item.Id, typeof(Courier));
 
+        var entityToAdd = Clone(item);
         DataSource.Couriers.Add(entityToAdd);
-        return newId;
+        return item.Id;
     }
 
     /// <summary>
