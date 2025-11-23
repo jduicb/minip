@@ -53,10 +53,10 @@ internal static class Config
         Clock = DateTime.Now;
         ManagerId = 123456789;
         ManagerPassword = "admin123";
-        CompanyAddress = null;
-        Latitude = null;
-        Longitude = null;
-        MaxDeliveryDistance = null;
+        CompanyAddress = "Dizengoff St 50, Tel Aviv";
+        Latitude = 32.0853;
+        Longitude = 34.7818;
+        MaxDeliveryDistance = 50;
         
         AvgSpeedCar = 50.0;
         AvgSpeedBike = 30.0;

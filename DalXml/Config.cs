@@ -143,11 +143,11 @@ namespace Dal
             ManagerId = 123456789;  // Default manager ID
             ManagerPassword = "admin123";  // Default manager password
 
-            CompanyAddress = null;
-            Latitude = null;
-            Longitude = null;
+            CompanyAddress = "Dizengoff St 50, Tel Aviv";
+            Latitude = 32.0853;
+            Longitude = 34.7818;
 
-            MaxDeliveryDistance = null;
+            MaxDeliveryDistance = 50;
 
             AvgSpeedCar = 50.0;      // Average car speed in city: 50 km/h
             AvgSpeedBike = 30.0;     // Average motorcycle speed in city: 30 km/h

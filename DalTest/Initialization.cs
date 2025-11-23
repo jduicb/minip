@@ -90,9 +90,9 @@ public static class Initialization
 
         // ? FIXED: Initialization values per requirements (?20 couriers, ?50 orders)
         bool resetFirst = true;
-        int numCouriers = 10;
-        int numOrders = 20;
-        int numDeliveries = 15;
+        int numCouriers = 25;  // Changed from 10 to 25 (?20 required)
+        int numOrders = 60;    // Changed from 20 to 60 (?50 required: ?20 open, ?10 in-treatment, ?20 closed)
+        int numDeliveries = 40; // Changed from 15 to 40 (to support the order distribution)
         int seed = 42;
         bool allowMultipleDeliveriesPerOrder = false;
 
@@ -464,5 +464,29 @@ public static class Initialization
         {
             Console.WriteLine($"  {group.Key}: {group.Count()}");
         }
+        
+        // Check 7: Order status distribution (Open/InTreatment/Closed)
+        Console.WriteLine("\nOrder status distribution:");
+        var allOrders = dal.Order.ReadAll().ToList();
+        var allDeliveries = dal.Delivery.ReadAll().ToList();
+        
+        int openOrders = allOrders.Count(o => !allDeliveries.Any(d => d.OrderId == o.Id));
+        int inTreatmentOrders = allDeliveries.Count(d => !d.TimeEndOfDelivery.HasValue);
+        int closedOrders = allDeliveries.Count(d => d.TimeEndOfDelivery.HasValue && 
+            (d.StatusOfTheEndDelivery == DeliveryStatus.Delivered || 
+             d.StatusOfTheEndDelivery == DeliveryStatus.Cancelled ||
+             d.StatusOfTheEndDelivery == DeliveryStatus.Refused));
+        
+        Console.WriteLine($"  Open (no delivery): {openOrders}");
+        Console.WriteLine($"  InTreatment (active delivery): {inTreatmentOrders}");
+        Console.WriteLine($"  Closed (delivered/cancelled/refused): {closedOrders}");
+        
+        // Verify requirements
+        Console.WriteLine("\n--- Requirements Verification ---");
+        Console.WriteLine($"Couriers ? 20: {(courierCount >= 20 ? "?" : "?")} ({courierCount})");
+        Console.WriteLine($"Orders ? 50: {(orderCount >= 50 ? "?" : "?")} ({orderCount})");
+        Console.WriteLine($"  Open ? 20: {(openOrders >= 20 ? "?" : "?")} ({openOrders})");
+        Console.WriteLine($"  InTreatment ? 10: {(inTreatmentOrders >= 10 ? "?" : "?")} ({inTreatmentOrders})");
+        Console.WriteLine($"  Closed ? 20: {(closedOrders >= 20 ? "?" : "?")} ({closedOrders})");
     }
 }
