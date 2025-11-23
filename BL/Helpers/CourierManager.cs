@@ -120,6 +120,11 @@ internal static class CourierManager //stage 4
         if (!IsValidIsraeliId(courier.Id.ToString()))
             throw new BlInvalidArgumentException($"Invalid Israeli ID number: {courier.Id}. Must be 9 digits with valid checksum.");
         
+        // ✅ Explicit check: Ensure courier ID doesn't already exist
+        var existingCourier = WrapDal(() => s_dal.Courier.Read(courier.Id));
+        if (existingCourier != null)
+            throw new BlAlreadyExistsException(courier.Id, typeof(DO.Courier));
+        
         if (!IsValidPhone(courier.PhoneNumber))
             throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
         if (!IsValidEmail(courier.Email))
@@ -143,7 +148,17 @@ internal static class CourierManager //stage 4
             TypeOfVehicle = (DO.VehicleType)courier.DeliveryType,
             StartToWork = AdminManager.Now
         };
-        WrapDal(() => s_dal.Courier.Create(doCourier));
+        
+        // ✅ After Create, verify the returned ID matches what we sent
+        int returnedId = WrapDal(() => s_dal.Courier.Create(doCourier));
+        if (returnedId != courier.Id)
+        {
+            // This should NEVER happen if DAL is implemented correctly
+            // But if it does, we catch it here and alert the developer
+            throw new InvalidOperationException(
+                $"DAL integrity error: Courier.Create returned ID {returnedId} but expected {courier.Id}. " +
+                $"The DAL implementation may be incorrectly auto-generating IDs for couriers.");
+        }
     }
 
     /// <summary>
@@ -158,11 +173,22 @@ internal static class CourierManager //stage 4
             var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courierId)).ToList();
             var config = AdminManager.GetConfig();
 
+            // ✅ OPTIMIZED: Fetch all relevant orders once instead of per-delivery
+            var relevantOrderIds = deliveries
+                .Where(d => d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered)
+                .Select(d => d.OrderId)
+                .Distinct()
+                .ToList();
+            var allOrders = WrapDal(() => s_dal.Order.ReadAll())
+                .Where(o => relevantOrderIds.Contains(o.Id))
+                .ToList();
+
             // Query syntax with let, grouping, select new (1st instance)
             var deliveredGroups =
                 from d in deliveries
                 where d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered
-                let order = WrapDal(() => s_dal.Order.Read(d.OrderId))
+                // ✅ Use in-memory list instead of DAL call
+                let order = allOrders.FirstOrDefault(o => o.Id == d.OrderId)
                 where order != null
                 let maxDeliveryTime = order!.CreationTime + config.OrderTakingTime
                 let isLate = d.TimeEndOfDelivery!.Value > maxDeliveryTime
@@ -292,6 +318,16 @@ internal static class CourierManager //stage 4
 
             // ✅ OPTIMIZED: Fetch all deliveries once instead of per-courier (like in OrderManager)
             var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
+            
+            // ✅ OPTIMIZED: Fetch all orders once (only those referenced by completed deliveries)
+            var relevantOrderIds = allDeliveries
+                .Where(d => d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered)
+                .Select(d => d.OrderId)
+                .Distinct()
+                .ToList();
+            var allOrders = WrapDal(() => s_dal.Order.ReadAll())
+                .Where(o => relevantOrderIds.Contains(o.Id))
+                .ToList();
 
             // Query syntax building courier list with let & select new (3rd instance), includes optional filter and ordering later
             var baseQuery = from c in allCouriers
@@ -301,7 +337,8 @@ internal static class CourierManager //stage 4
                             let deliveredGroups =
                                 from d in deliveries
                                 where d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered
-                                let order = WrapDal(() => s_dal.Order.Read(d.OrderId))
+                                // ✅ Use in-memory list instead of DAL call
+                                let order = allOrders.FirstOrDefault(o => o.Id == d.OrderId)
                                 where order != null
                                 let maxDeliveryTime = order!.CreationTime + config.OrderTakingTime
                                 let isLate = d.TimeEndOfDelivery!.Value > maxDeliveryTime
@@ -421,12 +458,25 @@ internal static class CourierManager //stage 4
         // Get all active couriers
         var activeCouriers = WrapDal(() => s_dal.Courier.ReadAll(c => c.Active)).ToList();
 
+        // ✅ OPTIMIZED: Fetch all deliveries once for all couriers
+        var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
+        
+        // ✅ OPTIMIZED: Fetch all orders once (only those referenced by deliveries)
+        var relevantOrderIds = allDeliveries
+            .Where(d => d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered)
+            .Select(d => d.OrderId)
+            .Distinct()
+            .ToList();
+        var allOrders = WrapDal(() => s_dal.Order.ReadAll())
+            .Where(o => relevantOrderIds.Contains(o.Id))
+            .ToList();
+
         foreach (var courier in activeCouriers)
         {
             try
             {
-                // Get all deliveries for this courier (both active and completed)
-                var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courier.Id)).ToList();
+                // ✅ Use in-memory list - no DAL call
+                var deliveries = allDeliveries.Where(d => d.CourierId == courier.Id).ToList();
 
                 var hasActiveDelivery = deliveries.Any(d => !d.TimeEndOfDelivery.HasValue);
                 if (hasActiveDelivery)
