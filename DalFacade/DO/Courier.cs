@@ -1,9 +1,7 @@
-﻿namespace DO;
-
-using System;
+namespace DO;
 
 /// <summary>
-/// Represents a courier responsible for fulfilling deliveries.
+/// Data transfer record representing a courier stored solely by the DAL for assignment tracking without business logic.
 /// </summary>
 public record Courier
 {

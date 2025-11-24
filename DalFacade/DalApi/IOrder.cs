@@ -1,7 +1,10 @@
-﻿namespace DalApi;
+namespace DalApi;
+
 using DO;
 
 /// <summary>
-/// Exposes CRUD operations specialized for order entities.
+/// Defines DAL-only CRUD access for order records with no business logic or validations.
 /// </summary>
-public interface IOrder : ICrud<Order> { }
+public interface IOrder : ICrud<Order>
+{
+}

@@ -1,7 +1,7 @@
 ﻿namespace DalList
 {
     /// <summary>
-    /// Serves as a placeholder for future data layer components.
+    /// Placeholder DAL component reserved for technical integration with no business logic or validations.
     /// </summary>
     public class Class1
     {
