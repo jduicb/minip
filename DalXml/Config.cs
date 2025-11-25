@@ -12,7 +12,6 @@ namespace Dal
         // (.2b) entity XML files
         internal const string s_couriers_xml = "couriers.xml";
         internal const string s_orders_xml = "orders.xml";
-        // note: the file name on disk is "deliverys.xml" (not "deliveries.xml"), so adjust the constant accordingly
         internal const string s_deliveries_xml = "deliveries.xml";
 
         // counters initial values

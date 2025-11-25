@@ -87,7 +87,9 @@ internal static class OrderManager //stage 4
     internal static ScheduleStatus CalculateScheduleStatus(DateTime creationTime, DateTime? endTime, BO.OrderStatus orderStatus, DateTime currentClock)
     {
         var config = AdminManager.GetConfig();
-        var maxDeliveryTime = creationTime + config.OrderTakingTime;
+        var maxDeliveryTime = (DateTime.MaxValue - creationTime > config.OrderTakingTime)
+            ? creationTime + config.OrderTakingTime
+            : DateTime.MaxValue;
         var riskTime = maxDeliveryTime - config.RiskRange;
         DateTime checkTime = orderStatus switch
         {
@@ -111,7 +113,7 @@ internal static class OrderManager //stage 4
                 throw new BlInvalidArgumentException("Customer name is required");
             if (!CourierManager.IsValidPhone(order.CustomerPhone))
                 throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
-            
+
             double lat, lon;
             try
             {
@@ -192,24 +194,42 @@ internal static class OrderManager //stage 4
                     if (avgSpeed > 0 && activeDelivery.Distance.Value >= 0)
                     {
                         double hours = activeDelivery.Distance.Value / avgSpeed;
-                        
-                        expectedDeliveryTime = activeDelivery.TimeStartOfDelivery.AddHours(hours);
+
+                        // Validate hours is within reasonable range to prevent DateTime overflow
+                        if (hours > 0 && hours < 8760) // Max 1 year (365 * 24)
+                        {
+                            expectedDeliveryTime = activeDelivery.TimeStartOfDelivery.AddHours(hours);
+                        }
+                        else
+                        {
+                            expectedDeliveryTime = (DateTime.MaxValue - doOrder.CreationTime > config.OrderTakingTime)
+                                ? doOrder.CreationTime + config.OrderTakingTime
+                                : DateTime.MaxValue;
+                        }
                     }
                     else
                     {
-                        expectedDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
+                        expectedDeliveryTime = (DateTime.MaxValue - doOrder.CreationTime > config.OrderTakingTime)
+                            ? doOrder.CreationTime + config.OrderTakingTime
+                            : DateTime.MaxValue;
                     }
                 }
                 else
                 {
-                    expectedDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
+                    expectedDeliveryTime = (DateTime.MaxValue - doOrder.CreationTime > config.OrderTakingTime)
+                        ? doOrder.CreationTime + config.OrderTakingTime
+                        : DateTime.MaxValue;
                 }
             }
             else
             {
-                expectedDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
+                expectedDeliveryTime = (DateTime.MaxValue - doOrder.CreationTime > config.OrderTakingTime)
+                    ? doOrder.CreationTime + config.OrderTakingTime
+                    : DateTime.MaxValue;
             }
-            var maxDeliveryTime = doOrder.CreationTime + config.OrderTakingTime;
+            var maxDeliveryTime = (DateTime.MaxValue - doOrder.CreationTime > config.OrderTakingTime)
+                ? doOrder.CreationTime + config.OrderTakingTime
+                : DateTime.MaxValue;
             var latestDelivery = deliveries.LastOrDefault();
             var scheduleStatus = CalculateScheduleStatus(doOrder.CreationTime, latestDelivery?.TimeEndOfDelivery, status, clock);
             var remaining = (status == BO.OrderStatus.Open || status == BO.OrderStatus.InTreatment) ? maxDeliveryTime - clock : TimeSpan.Zero;
@@ -346,7 +366,7 @@ internal static class OrderManager //stage 4
 
             // OPTIMIZED: Fetch all deliveries once instead of per-order
             var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
-            
+
             // Query syntax with grouping, let, select new - instance #2
             var summaryQuery = from o in orders
                                let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
@@ -384,7 +404,9 @@ internal static class OrderManager //stage 4
                             let airDistance = (config.Latitude.HasValue && config.Longitude.HasValue)
                                 ? Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, o.Latitude, o.Longitude)
                                 : 0
-                            let maxDeliveryTime = o.CreationTime + config.OrderTakingTime
+                            let maxDeliveryTime = (DateTime.MaxValue - o.CreationTime > config.OrderTakingTime)
+                                ? o.CreationTime + config.OrderTakingTime
+                                : DateTime.MaxValue
                             let remainingTime = (status == BO.OrderStatus.Open || status == BO.OrderStatus.InTreatment)
                                 ? (maxDeliveryTime - clock < TimeSpan.Zero ? TimeSpan.Zero : maxDeliveryTime - clock)
                                 : TimeSpan.Zero
@@ -412,16 +434,16 @@ internal static class OrderManager //stage 4
                     BO.OrderFilterProperty.OrderStatus => materialized.Where(o => o.OrderStatus.Equals(filterValue)).ToList(),
                     BO.OrderFilterProperty.ScheduleStatus => materialized.Where(o => o.ScheduleStatus.Equals(filterValue)).ToList(),
                     BO.OrderFilterProperty.OrderType => materialized.Where(o => o.OrderType.Equals(filterValue)).ToList(),
-                    BO.OrderFilterProperty.Address => materialized.Where(o => 
+                    BO.OrderFilterProperty.Address => materialized.Where(o =>
                     {
                         var originalOrder = orders.FirstOrDefault(ord => ord.Id == o.OrderId);
-                        return originalOrder != null && 
+                        return originalOrder != null &&
                                originalOrder.OrderAddress.Contains(filterValue.ToString()!, StringComparison.OrdinalIgnoreCase);
                     }).ToList(),
-                    BO.OrderFilterProperty.CustomerName => materialized.Where(o => 
+                    BO.OrderFilterProperty.CustomerName => materialized.Where(o =>
                     {
                         var originalOrder = orders.FirstOrDefault(ord => ord.Id == o.OrderId);
-                        return originalOrder != null && 
+                        return originalOrder != null &&
                                originalOrder.CustomerName.Contains(filterValue.ToString()!, StringComparison.OrdinalIgnoreCase);
                     }).ToList(),
                     _ => materialized
@@ -468,31 +490,31 @@ internal static class OrderManager //stage 4
                 ?? throw new BlDoesNotExistException(orderId, typeof(DO.Order));
             var status = CalculateOrderStatus(orderId);
             if (status != BO.OrderStatus.Open) throw new BlOrderNotAvailableException($"Order {orderId} is not available - status is {status}");
-            
+
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
-            
+
             double? distance = null;
             if (config.CompanyAddress != null)
             {
                 try
                 {
                     distance = Tools.GetDistance(
-                        config.CompanyAddress, 
-                        order.OrderAddress, 
+                        config.CompanyAddress,
+                        order.OrderAddress,
                         (BO.DeliveryType)courier.TypeOfVehicle);
-                    
+
                     if (!distance.HasValue)
                     {
                         throw new BlDistanceCalculationFailedException(
                             $"Could not calculate distance for order {orderId}. " +
                             $"From: {config.CompanyAddress}, To: {order.OrderAddress}");
                     }
-                    
+
                     if (courier.MaxDistance.HasValue && distance.Value > courier.MaxDistance.Value)
                         throw new BlOrderNotAvailableException(
                             $"Order distance ({distance.Value:F2} km) exceeds courier max distance ({courier.MaxDistance.Value:F2} km)");
-                    
+
                     if (config.MaxDeliveryDistance.HasValue && distance.Value > config.MaxDeliveryDistance.Value)
                         throw new BlOrderNotAvailableException(
                             $"Order distance ({distance.Value:F2} km) exceeds system max distance ({config.MaxDeliveryDistance.Value:F2} km)");
@@ -517,7 +539,7 @@ internal static class OrderManager //stage 4
                 throw new BlInvalidOperationException(
                     "Company address is not configured. Cannot calculate delivery distances.");
             }
-            
+
             var delivery = new DO.Delivery
             {
                 OrderId = orderId,
@@ -589,7 +611,7 @@ internal static class OrderManager //stage 4
     {
         if (string.IsNullOrWhiteSpace(fromAddress) || string.IsNullOrWhiteSpace(toAddress))
             return null;
-        
+
         try
         {
             return Tools.GetDistance(fromAddress!, toAddress!, deliveryType);
@@ -613,23 +635,33 @@ internal static class OrderManager //stage 4
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
             var courier = WrapDal(() => s_dal.Courier.Read(delivery.CourierId));
-            
+
             double airDistance = 0;
             if (config.Latitude.HasValue && config.Longitude.HasValue)
                 airDistance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, order.Latitude, order.Longitude);
-            
+
             DateTime expected = delivery.TimeStartOfDelivery;
             if (delivery.Distance.HasValue && courier != null)
             {
                 var avgSpeed = GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle);
-                expected = delivery.TimeStartOfDelivery.AddHours(delivery.Distance.Value / avgSpeed);
+                if (avgSpeed > 0 && delivery.Distance.Value >= 0)
+                {
+                    double hours = delivery.Distance.Value / avgSpeed;
+                    // Validate hours is within reasonable range to prevent DateTime overflow
+                    if (hours > 0 && hours < 8760) // Max 1 year (365 * 24)
+                    {
+                        expected = delivery.TimeStartOfDelivery.AddHours(hours);
+                    }
+                }
             }
-            
-            var maxDeliveryTime = order.CreationTime + config.OrderTakingTime;
+
+            var maxDeliveryTime = (DateTime.MaxValue - order.CreationTime > config.OrderTakingTime)
+                ? order.CreationTime + config.OrderTakingTime
+                : DateTime.MaxValue;
             var scheduleStatus = CalculateScheduleStatus(order.CreationTime, null, BO.OrderStatus.InTreatment, clock);
             var remaining = maxDeliveryTime - clock;
             if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
-            
+
             return new BO.OrderInProgress
             {
                 DeliveryId = delivery.Id,
@@ -661,11 +693,11 @@ internal static class OrderManager //stage 4
         try
         {
             var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courierId && d.TimeEndOfDelivery.HasValue)).ToList();
-            
+
             // OPTIMIZED: Fetch all relevant orders once instead of per-delivery
             var orderIds = deliveries.Select(d => d.OrderId).Distinct().ToList();
             var allOrders = WrapDal(() => s_dal.Order.ReadAll()).Where(o => orderIds.Contains(o.Id)).ToList();
-            
+
             // Query syntax with filtering, ordering - instance #4
             var baseQuery = from d in deliveries
                             let order = allOrders.FirstOrDefault(o => o.Id == d.OrderId)
@@ -687,10 +719,10 @@ internal static class OrderManager //stage 4
                                              BO.DeliveryFinishType.Failed
                             };
             var list = baseQuery.ToList();
-            
+
             if (orderTypeFilter.HasValue)
                 list = list.Where(d => d.OrderType == orderTypeFilter.Value).ToList();
-            
+
             IEnumerable<BO.ClosedDeliveryInList> sorted = sortProperty switch
             {
                 BO.ClosedDeliverySortProperty.DeliveryId => list.OrderByDescending(d => d.DeliveryId),
@@ -719,18 +751,18 @@ internal static class OrderManager //stage 4
                 ?? throw new BlDoesNotExistException(courierId, typeof(DO.Courier));
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
-            
+
             // OPTIMIZED: Fetch all orders and deliveries once
             var allOrders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
             var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
-            
+
             // Filter to open orders using the optimized overload
-            var openOrders = allOrders.Where(o => 
+            var openOrders = allOrders.Where(o =>
             {
                 var orderDeliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList();
                 return CalculateOrderStatus(orderDeliveries) == BO.OrderStatus.Open;
             }).ToList();
-            
+
             // Query syntax for projection - instance #5
             var projected = from o in openOrders
                             let airDistance = (config.Latitude.HasValue && config.Longitude.HasValue)
@@ -742,7 +774,9 @@ internal static class OrderManager //stage 4
                             let estimatedTime = actualDistance.HasValue
                                 ? TimeSpan.FromHours(actualDistance.Value / GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle))
                                 : (TimeSpan?)null
-                            let maxDeliveryTime = o.CreationTime + config.OrderTakingTime
+                            let maxDeliveryTime = (DateTime.MaxValue - o.CreationTime > config.OrderTakingTime)
+                                ? o.CreationTime + config.OrderTakingTime
+                                : DateTime.MaxValue
                             let orderDeliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
                             let scheduleStatus = CalculateScheduleStatus(o.CreationTime, null, BO.OrderStatus.Open, clock)
                             let remaining = maxDeliveryTime - clock < TimeSpan.Zero ? TimeSpan.Zero : maxDeliveryTime - clock
@@ -763,10 +797,10 @@ internal static class OrderManager //stage 4
                                 MaxDeliveryTime = maxDeliveryTime
                             };
             var list = projected.ToList();
-            
+
             if (orderTypeFilter.HasValue)
                 list = list.Where(o => o.OrderType == orderTypeFilter.Value).ToList();
-            
+
             IEnumerable<BO.OpenOrderInList> sorted = sortProperty switch
             {
                 BO.OpenOrderSortProperty.Id => list.OrderBy(o => o.OrderId),
@@ -812,26 +846,26 @@ internal static class OrderManager //stage 4
         {
             // Get configuration for calculations
             var config = AdminManager.GetConfig();
-            
+
             // Get all active orders (Open or InTreatment)
             var allOrders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
             var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
-            
+
             var activeOrders = from o in allOrders
-                              let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
-                              let status = CalculateOrderStatus(deliveries)
-                              where status == BO.OrderStatus.Open || status == BO.OrderStatus.InTreatment
-                              select new { Order = o, Status = status, Deliveries = deliveries };
-            
+                               let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
+                               let status = CalculateOrderStatus(deliveries)
+                               where status == BO.OrderStatus.Open || status == BO.OrderStatus.InTreatment
+                               select new { Order = o, Status = status, Deliveries = deliveries };
+
             foreach (var item in activeOrders)
             {
                 var maxDeliveryTime = item.Order.CreationTime + config.OrderTakingTime;
                 var riskTime = maxDeliveryTime - config.RiskRange;
-                
+
                 // Check if order status changed due to time advancement
                 var oldScheduleStatus = CalculateScheduleStatus(item.Order.CreationTime, null, item.Status, oldClock);
                 var newScheduleStatus = CalculateScheduleStatus(item.Order.CreationTime, null, item.Status, newClock);
-                
+
                 // Log status changes for debugging
                 if (oldScheduleStatus != newScheduleStatus)
                 {
@@ -839,19 +873,19 @@ internal static class OrderManager //stage 4
                         $"?? Order #{item.Order.Id} schedule status changed: " +
                         $"{oldScheduleStatus} ? {newScheduleStatus}");
                 }
-                
+
                 // TODO: Stage 5/6 - Trigger UI observers for status changes
                 // TODO: Stage 7 - Trigger automatic courier assignment for urgent orders
-                
+
                 // Example: If order became Late and still Open, could auto-cancel or escalate
-                if (newScheduleStatus == ScheduleStatus.Late && 
+                if (newScheduleStatus == ScheduleStatus.Late &&
                     item.Status == BO.OrderStatus.Open &&
                     newClock > maxDeliveryTime.AddHours(24)) // Grace period of 24 hours
                 {
                     System.Diagnostics.Debug.WriteLine(
                         $"?? Order #{item.Order.Id} is severely overdue (24+ hours late). " +
                         $"Consider automatic cancellation or escalation.");
-                    
+
                     // Could implement automatic actions here:
                     // - Auto-cancel the order
                     // - Send notification to admin

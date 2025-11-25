@@ -30,13 +30,11 @@ internal static class Config
     internal static double? Longitude { get; set; } = null;
     internal static double? MaxDeliveryDistance { get; set; } = null;
 
-    // ? FIX: Initialize speeds with realistic default values (km/h) instead of 0
     internal static double AvgSpeedCar { get; set; } = 50.0;      // Average car speed in city: 50 km/h
     internal static double AvgSpeedBike { get; set; } = 30.0;     // Average motorcycle speed in city: 30 km/h
     internal static double AvgSpeedBicycle { get; set; } = 15.0;  // Average bicycle speed: 15 km/h
     internal static double AvgSpeedOnFoot { get; set; } = 5.0;    // Average walking speed: 5 km/h
 
-    // ? FIX: Initialize time spans with reasonable defaults instead of Zero
     internal static TimeSpan OrderTakingTime { get; set; } = TimeSpan.FromHours(24);  // 24 hours to complete delivery
     internal static TimeSpan RiskRange { get; set; } = TimeSpan.FromHours(6);         // 6 hours risk window
     internal static TimeSpan Inactivity { get; set; } = TimeSpan.FromDays(7);         // 7 days inactivity period

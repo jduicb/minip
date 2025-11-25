@@ -21,7 +21,7 @@
   <AvgSpeedBicycle>15</AvgSpeedBicycle>
   <AvgSpeedOnFoot>5</AvgSpeedOnFoot>
   <!-- Timeouts (hh:mm:ss) -->
-  <OrderTakingTime>1.00:00:00</OrderTakingTime>
+  <OrderTakingTime>24:00:00</OrderTakingTime>
   <RiskRange>06:00:00</RiskRange>
-  <Inactivity>7.00:00:00</Inactivity>
+  <Inactivity>07:00:00</Inactivity>
 </Config>

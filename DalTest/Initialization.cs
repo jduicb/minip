@@ -79,9 +79,9 @@ public static class Initialization
         dal.Config.AvgSpeedOnFoot = 5;
         
         // Time ranges
-        dal.Config.OrderTakingTime = TimeSpan.FromMinutes(5);
-        dal.Config.RiskRange = TimeSpan.FromHours(1);
-        dal.Config.Inactivity = TimeSpan.FromHours(12);
+        dal.Config.OrderTakingTime = TimeSpan.FromHours(24); 
+        dal.Config.RiskRange = TimeSpan.FromHours(6);
+        dal.Config.Inactivity = TimeSpan.FromDays(7);
         
         // System clock
         dal.Config.Clock = DateTime.Now;
@@ -118,9 +118,9 @@ public static class Initialization
             dal.Config.AvgSpeedBike = 30;
             dal.Config.AvgSpeedBicycle = 18;
             dal.Config.AvgSpeedOnFoot = 5;
-            dal.Config.OrderTakingTime = TimeSpan.FromMinutes(5);
-            dal.Config.RiskRange = TimeSpan.FromHours(1);
-            dal.Config.Inactivity = TimeSpan.FromHours(12);
+            dal.Config.OrderTakingTime = TimeSpan.FromHours(24); // Fixed from 5 minutes to 24 hours
+            dal.Config.RiskRange = TimeSpan.FromHours(6);
+            dal.Config.Inactivity = TimeSpan.FromDays(7);
             dal.Config.Clock = DateTime.Now;
             
             Console.WriteLine("Database reset complete.\n");
@@ -217,10 +217,13 @@ public static class Initialization
     {
         var ids = new List<int>();
         var deliveryTypes = Enum.GetValues<DeliveryType>();
+        DateTime baseTime = dal.Config.Clock;
 
         for (int i = 0; i < count; i++)
         {
             var addr = s_addresses[i % s_addresses.Length];
+
+            DateTime creationTime = baseTime.AddHours(-rng.Next(1, 48));
 
             var order = new Order
             {
@@ -230,7 +233,8 @@ public static class Initialization
                 Latitude = addr.Lat,
                 Longitude = addr.Lng,
                 CustomerName = $"Customer {i + 1}",
-                CustomerPhone = $"052-{rng.Next(1000000, 9999999):D7}"
+                CustomerPhone = $"052-{rng.Next(1000000, 9999999):D7}",
+                CreationTime = creationTime 
             };
 
             int id = dal.Order.Create(order);
@@ -314,30 +318,53 @@ public static class Initialization
             if (!courierExists)
                 throw new DalDoesNotExistException(courierId, typeof(Courier));
 
-            // Randomly determine delivery status (1/3 chance for each of the first 3 statuses)
             DeliveryStatus status;
-            if (allowMultiplePerOrder)
+            double rand = rng.NextDouble();
+            
+            if (rand < 0.50)
             {
-                // If multiple deliveries per order are allowed, use all 4 statuses
-                status = (DeliveryStatus)rng.Next(0, 4);
+                // 50% Delivered (successfully closed)
+                status = DeliveryStatus.Delivered;
+            }
+            else if (rand < 0.60)
+            {
+                // 10% Cancelled (closed by admin/system)
+                status = DeliveryStatus.Cancelled;
+            }
+            else if (rand < 0.65)
+            {
+                // 5% Refused (closed by customer)
+                status = DeliveryStatus.Refused;
+            }
+            else if (rand < 0.80)
+            {
+                // 15% Created (just started, no end time)
+                status = DeliveryStatus.Created;
+            }
+            else if (rand < 0.90)
+            {
+                // 10% Assigned (courier assigned, no end time)
+                status = DeliveryStatus.Assigned;
             }
             else
             {
-                // Pick from first 3 statuses only
-                status = (DeliveryStatus)rng.Next(0, 3);
+                // 10% PickedUp (in transit, no end time)
+                status = DeliveryStatus.PickedUp;
             }
 
             // Calculate realistic times
             DateTime startTime = baseTime.AddHours(-rng.Next(1, 48)); // Started 1-48 hours ago
             DateTime? endTime = null;
 
-            // If finished (Delivered or Canceled), calculate end time
-            if (status == DeliveryStatus.Delivered || status == DeliveryStatus.Canceled)
+            // If finished (Delivered/Cancelled/Refused), calculate end time
+            if (status == DeliveryStatus.Delivered || 
+                status == DeliveryStatus.Cancelled || 
+                status == DeliveryStatus.Refused)
             {
                 int deliveryMinutes = (int)(distance / (dal.Config.AvgSpeedCar / 60.0)) + rng.Next(10, 60);
                 endTime = startTime.AddMinutes(deliveryMinutes);
             }
-            
+
             // ? Check for overlaps with this courier's other deliveries
             if (!courierDeliveryTimes.ContainsKey(courierId))
             {
