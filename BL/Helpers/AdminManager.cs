@@ -107,17 +107,10 @@ internal static class AdminManager
             s_dal.Config.Clock = newClock;
         }
         
-        // ✅ FIX: Perform periodic updates after clock change (outside lock to prevent deadlocks)
-        // This is the critical part that was missing!
+                CourierManager.UpdateCourierActivity();
         
-        // Update courier activity status (mark inactive couriers)
-        CourierManager.UpdateCourierActivity();
-        
-        // ✅ NEW: Trigger periodic updates based on time change
         OrderManager.PeriodicOrdersUpdate(oldClock, newClock);
-        
-        // Calling all the observers of clock update
-        ClockUpdatedObservers?.Invoke();
+                ClockUpdatedObservers?.Invoke();
     }
 
     /// <summary>
@@ -156,7 +149,6 @@ internal static class AdminManager
     [MethodImpl(MethodImplOptions.Synchronized)]
     internal static void SetConfig(BO.Config configuration)
     {
-        // ✅ FIX: Validate configuration before applying changes
         ValidateConfiguration(configuration);
         
         bool configChanged = false;

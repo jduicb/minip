@@ -160,7 +160,6 @@ internal static class OrderManager //stage 4
             var status = CalculateOrderStatus(orderId);
             var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.OrderId == orderId)).OrderBy(d => d.Id).ToList();
 
-            // Query syntax building delivery list (let, select new) - instance #1
             var deliveryList = from d in deliveries
                                let courier = WrapDal(() => s_dal.Courier.Read(d.CourierId))
                                select new BO.DeliveryPerOrderInList
@@ -363,11 +362,7 @@ internal static class OrderManager //stage 4
         {
             var orders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
             var clock = AdminManager.GetConfig().Clock;
-
-            // OPTIMIZED: Fetch all deliveries once instead of per-order
             var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
-
-            // Query syntax with grouping, let, select new - instance #2
             var summaryQuery = from o in orders
                                let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
                                let latest = deliveries.OrderByDescending(d => d.Id).FirstOrDefault()
@@ -392,10 +387,8 @@ internal static class OrderManager //stage 4
             var clock = config.Clock;
             var orders = WrapDal(() => s_dal.Order.ReadAll()).ToList(); // Materialize once
 
-            // OPTIMIZED: Fetch all deliveries once
             var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
 
-            // Projection with query syntax - instance #3
             var baseQuery = from o in orders
                             let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
                             let latest = deliveries.OrderByDescending(d => d.Id).FirstOrDefault()
@@ -425,8 +418,7 @@ internal static class OrderManager //stage 4
                             };
             var materialized = baseQuery.ToList();
 
-            // Filtering with extension methods (chain) - instance #1
-            // OPTIMIZED: Filter on original orders list for Address/CustomerName instead of re-querying DAL
+          
             if (filterProperty.HasValue && filterValue != null)
             {
                 materialized = filterProperty.Value switch
@@ -618,8 +610,7 @@ internal static class OrderManager //stage 4
         }
         catch
         {
-            // Silently return null if distance calculation fails
-            // This allows the order to still appear in lists with null distance
+            
             return null;
         }
     }
@@ -694,11 +685,9 @@ internal static class OrderManager //stage 4
         {
             var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courierId && d.TimeEndOfDelivery.HasValue)).ToList();
 
-            // OPTIMIZED: Fetch all relevant orders once instead of per-delivery
             var orderIds = deliveries.Select(d => d.OrderId).Distinct().ToList();
             var allOrders = WrapDal(() => s_dal.Order.ReadAll()).Where(o => orderIds.Contains(o.Id)).ToList();
 
-            // Query syntax with filtering, ordering - instance #4
             var baseQuery = from d in deliveries
                             let order = allOrders.FirstOrDefault(o => o.Id == d.OrderId)
                             where order != null
@@ -752,7 +741,6 @@ internal static class OrderManager //stage 4
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
 
-            // OPTIMIZED: Fetch all orders and deliveries once
             var allOrders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
             var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
 
@@ -763,7 +751,6 @@ internal static class OrderManager //stage 4
                 return CalculateOrderStatus(orderDeliveries) == BO.OrderStatus.Open;
             }).ToList();
 
-            // Query syntax for projection - instance #5
             var projected = from o in openOrders
                             let airDistance = (config.Latitude.HasValue && config.Longitude.HasValue)
                                 ? Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, o.Latitude, o.Longitude)
