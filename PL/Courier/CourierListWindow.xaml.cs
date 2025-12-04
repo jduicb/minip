@@ -2,8 +2,6 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
-using System.Globalization;
-using System.Windows.Data;
 
 namespace PL.Courier;
 
@@ -140,11 +138,6 @@ public partial class CourierListWindow : Window, INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
-
-    private void ListView_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
-    {
-
-    }
 }
 
 /// <summary>
@@ -172,19 +165,43 @@ public class RelayCommand : ICommand
 }
 
 /// <summary>
-/// Converter for displaying boolean as Yes/No in Hebrew
+/// Generic ICommand implementation for MVVM pattern with parameter
 /// </summary>
-public class BoolToYesNoConverter : IValueConverter
+public class RelayCommand<T> : ICommand
 {
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    private readonly Action<T?> _execute;
+    private readonly Func<T?, bool>? _canExecute;
+
+    public RelayCommand(Action<T?> execute, Func<T?, bool>? canExecute = null)
     {
-        if (value is bool boolValue)
-            return boolValue ? "כן" : "לא";
-        return "לא";
+        _execute = execute;
+        _canExecute = canExecute;
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    public event EventHandler? CanExecuteChanged
     {
-        throw new NotImplementedException();
+        add => CommandManager.RequerySuggested += value;
+        remove => CommandManager.RequerySuggested -= value;
+    }
+
+    public bool CanExecute(object? parameter)
+    {
+        if (_canExecute == null) return true;
+        
+        if (parameter is T typedParameter)
+            return _canExecute(typedParameter);
+        
+        if (parameter == null && typeof(T).IsClass)
+            return _canExecute(default);
+        
+        return false;
+    }
+
+    public void Execute(object? parameter)
+    {
+        if (parameter is T typedParameter)
+            _execute(typedParameter);
+        else if (parameter == null && typeof(T).IsClass)
+            _execute(default);
     }
 }

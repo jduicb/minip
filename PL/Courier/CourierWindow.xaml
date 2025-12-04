@@ -5,9 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PL.Courier"
         mc:Ignorable="d"
-        Title="???? ????" Height="600" Width="500"
-        WindowStartupLocation="CenterScreen"
-        Loaded="Window_Loaded">
+        Title="{Binding WindowTitle}" Height="600" Width="500"
+        WindowStartupLocation="CenterScreen">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -17,8 +16,7 @@
 
         <!-- Header -->
         <Border Grid.Row="0" Background="#2C3E50" Padding="15" Margin="-20,-20,-20,0">
-            <TextBlock x:Name="txtTitle" 
-                       Text="????? ???? ???" 
+            <TextBlock Text="{Binding WindowTitle}" 
                        FontSize="22" 
                        FontWeight="Bold" 
                        Foreground="White"
@@ -30,66 +28,66 @@
             <StackPanel>
                 <!-- ID -->
                 <TextBlock Text="???? (?.?.):" FontWeight="SemiBold" Margin="0,5"/>
-                <TextBox x:Name="txtId" 
+                <TextBox Text="{Binding CourierId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          Height="30" 
                          FontSize="14"
                          MaxLength="9"
+                         IsEnabled="{Binding IsAddMode}"
                          ToolTip="???? ????? ???? ?? 9 ?????"/>
 
                 <!-- Full Name -->
                 <TextBlock Text="?? ???:" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <TextBox x:Name="txtFullName" 
+                <TextBox Text="{Binding FullName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          Height="30" 
                          FontSize="14"/>
 
                 <!-- Phone Number -->
                 <TextBlock Text="?????:" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <TextBox x:Name="txtPhone" 
+                <TextBox Text="{Binding PhoneNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          Height="30" 
                          FontSize="14"
                          ToolTip="???? ???? ????? ???? (05X-XXXXXXX)"/>
 
                 <!-- Email -->
                 <TextBlock Text="??????:" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <TextBox x:Name="txtEmail" 
+                <TextBox Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          Height="30" 
                          FontSize="14"/>
 
                 <!-- Password -->
                 <TextBlock Text="?????:" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <PasswordBox x:Name="txtPassword" 
-                             Height="30" 
-                             FontSize="14"/>
+                <TextBox Text="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         Height="30" 
+                         FontSize="14"
+                         ToolTip="???? ??? ?????? ????? ????? (???? ?????)"/>
 
                 <!-- Delivery Type -->
                 <TextBlock Text="??? ?????:" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <ComboBox x:Name="cmbDeliveryType" 
+                <ComboBox SelectedIndex="{Binding DeliveryTypeIndex, Mode=TwoWay}"
                           Height="30" 
                           FontSize="14">
-                    <ComboBoxItem Content="???" Tag="Car"/>
-                    <ComboBoxItem Content="??????" Tag="Motorcycle"/>
-                    <ComboBoxItem Content="???????" Tag="Bicycle"/>
-                    <ComboBoxItem Content="?????" Tag="Foot"/>
+                    <ComboBoxItem Content="???"/>
+                    <ComboBoxItem Content="??????"/>
+                    <ComboBoxItem Content="???????"/>
+                    <ComboBoxItem Content="?????"/>
                 </ComboBox>
 
                 <!-- Max Distance -->
                 <TextBlock Text="???? ??????? (?&quot;?):" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <TextBox x:Name="txtMaxDistance" 
+                <TextBox Text="{Binding MaxDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          Height="30" 
                          FontSize="14"
                          ToolTip="???? ??? ??? ?????"/>
 
                 <!-- Is Active -->
-                <CheckBox x:Name="chkIsActive" 
+                <CheckBox IsChecked="{Binding CourierIsActive, Mode=TwoWay}"
                           Content="???? ????" 
                           FontSize="14" 
                           FontWeight="SemiBold"
-                          Margin="0,15,0,5"
-                          IsChecked="True"/>
+                          Margin="0,15,0,5"/>
 
                 <!-- Statistics (Read-only, shown only in edit mode) -->
-                <Border x:Name="pnlStatistics" 
-                        Visibility="Collapsed" 
+                <Border Visibility="{Binding StatisticsVisibility}"
                         Background="#ECF0F1" 
                         Padding="10" 
                         Margin="0,15,0,0"
@@ -99,22 +97,22 @@
                         
                         <StackPanel Orientation="Horizontal" Margin="0,3">
                             <TextBlock Text="????? ?????: " FontWeight="SemiBold" Width="120"/>
-                            <TextBlock x:Name="txtStartDate"/>
+                            <TextBlock Text="{Binding StartDate, StringFormat=dd/MM/yyyy}"/>
                         </StackPanel>
                         
                         <StackPanel Orientation="Horizontal" Margin="0,3">
                             <TextBlock Text="??????? ????: " FontWeight="SemiBold" Width="120"/>
-                            <TextBlock x:Name="txtOnTimeDeliveries"/>
+                            <TextBlock Text="{Binding OnTimeDeliveries}"/>
                         </StackPanel>
                         
                         <StackPanel Orientation="Horizontal" Margin="0,3">
                             <TextBlock Text="??????? ??????: " FontWeight="SemiBold" Width="120"/>
-                            <TextBlock x:Name="txtLateDeliveries"/>
+                            <TextBlock Text="{Binding LateDeliveries}"/>
                         </StackPanel>
                         
                         <StackPanel Orientation="Horizontal" Margin="0,3">
                             <TextBlock Text="????? ??????: " FontWeight="SemiBold" Width="120"/>
-                            <TextBlock x:Name="txtCurrentOrder"/>
+                            <TextBlock Text="{Binding CurrentOrderDisplay}"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -126,9 +124,8 @@
                     Orientation="Horizontal" 
                     HorizontalAlignment="Center"
                     Margin="0,20,0,0">
-            <Button x:Name="btnSave"
-                    Content="????"
-                    Click="btnSave_Click"
+            <Button Content="????"
+                    Command="{Binding SaveCommand}"
                     Width="100"
                     Height="40"
                     FontSize="16"
@@ -139,9 +136,8 @@
                     Margin="5"
                     Cursor="Hand"/>
             
-            <Button x:Name="btnCancel"
-                    Content="?????"
-                    Click="btnCancel_Click"
+            <Button Content="?????"
+                    Command="{Binding CancelCommand}"
                     Width="100"
                     Height="40"
                     FontSize="16"
