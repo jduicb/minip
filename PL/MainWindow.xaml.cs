@@ -128,7 +128,8 @@ namespace PL
 
         #region Commands
 
-        public ICommand AdvanceClockCommand { get; }
+        // Note: Clock buttons use Click events instead of Commands (as per course requirements)
+        // public ICommand AdvanceClockCommand { get; }
         public ICommand UpdateConfigCommand { get; }
         public ICommand OpenCourierListCommand { get; }
         public ICommand InitializeDatabaseCommand { get; }
@@ -142,8 +143,8 @@ namespace PL
             // DataContext is now set in XAML using RelativeSource binding
             // No need to set it here: DataContext = this;
 
-            // Initialize commands
-            AdvanceClockCommand = new RelayCommand<string>(AdvanceClock);
+            // Initialize commands (clock uses Click events instead)
+            // AdvanceClockCommand = new RelayCommand<string>(AdvanceClock);
             UpdateConfigCommand = new RelayCommand(UpdateConfiguration);
             OpenCourierListCommand = new RelayCommand(OpenCourierList);
             InitializeDatabaseCommand = new RelayCommand(InitializeDatabase);
@@ -186,24 +187,51 @@ namespace PL
             }
         }
 
+        #region Clock Advancement Click Event Handlers (as per course requirements)
+
+        /// <summary>
+        /// Advances the system clock by one minute
+        /// </summary>
+        private void btnAdvanceMinute_Click(object sender, RoutedEventArgs e)
+        {
+            AdvanceClock(BO.TimeUnit.Minute);
+        }
+
+        /// <summary>
+        /// Advances the system clock by one hour
+        /// </summary>
+        private void btnAdvanceHour_Click(object sender, RoutedEventArgs e)
+        {
+            AdvanceClock(BO.TimeUnit.Hour);
+        }
+
+        /// <summary>
+        /// Advances the system clock by one day
+        /// </summary>
+        private void btnAdvanceDay_Click(object sender, RoutedEventArgs e)
+        {
+            AdvanceClock(BO.TimeUnit.Day);
+        }
+
+        /// <summary>
+        /// Advances the system clock by one week
+        /// </summary>
+        private void btnAdvanceWeek_Click(object sender, RoutedEventArgs e)
+        {
+            AdvanceClock(BO.TimeUnit.Week);
+        }
+
+        #endregion
+
         /// <summary>
         /// Advances the system clock by the specified time unit
         /// </summary>
-        private void AdvanceClock(string? timeUnit)
+        private void AdvanceClock(BO.TimeUnit unit)
         {
             try
             {
                 // Hardcoded admin ID for Stage 5
                 int adminId = 123456789;
-                
-                BO.TimeUnit unit = timeUnit switch
-                {
-                    "Minute" => BO.TimeUnit.Minute,
-                    "Hour" => BO.TimeUnit.Hour,
-                    "Day" => BO.TimeUnit.Day,
-                    "Week" => BO.TimeUnit.Week,
-                    _ => BO.TimeUnit.Hour
-                };
                 
                 s_bl.Admin.AdvanceClock(adminId, unit);
                 
