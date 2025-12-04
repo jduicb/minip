@@ -7,7 +7,8 @@
         xmlns:converters="clr-namespace:PL.Converters"
         mc:Ignorable="d"
         Title="רשימת שליחים" Height="640" Width="1000"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
     <Window.Resources>
         <!-- Bool to Yes/No Converter -->
         <converters:BoolToYesNoConverter x:Key="BoolToYesNoConverter"/>
@@ -31,14 +32,16 @@
             <!--Label in Column 0-->
             <Label Grid.Column="0" 
                    Content="סינון לפי סטטוס:" 
-                   VerticalAlignment="Center"/>
+                   VerticalAlignment="Center"
+                   Margin="5,0"/>
             
-            <!--ComboBox in Column 1-->
+            <!--ComboBox in Column 1 - Using StaticResource for ItemsSource-->
             <ComboBox Grid.Column="1"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch"
-                      SelectedIndex="{Binding FilterIndex, Mode=TwoWay}"
-                      ItemsSource="{Binding FilterOptions}"/>
+                      Margin="5"
+                      ItemsSource="{Binding Source={StaticResource CourierStatusCollectionKey}}"
+                      SelectedIndex="{Binding FilterIndex, Mode=TwoWay}"/>
         </Grid>
 
         <!--Middle Row - ListView for displaying courier list (Grid.Row="1")-->

@@ -4,6 +4,21 @@
              xmlns:local="clr-namespace:PL"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-         
+        <!-- Static resources for enum collections used in ComboBoxes -->
+        
+        <!-- Courier filter options (custom - not from BO) -->
+        <local:CourierStatusCollection x:Key="CourierStatusCollectionKey"/>
+        
+        <!-- BO.DeliveryType enum collection -->
+        <local:DeliveryTypeCollection x:Key="DeliveryTypeCollectionKey"/>
+        
+        <!-- BO.OrderType enum collection -->
+        <local:OrderTypeCollection x:Key="OrderTypeCollectionKey"/>
+        
+        <!-- BO.OrderStatus enum collection -->
+        <local:OrderStatusCollection x:Key="OrderStatusCollectionKey"/>
+        
+        <!-- BO.ScheduleStatus enum collection -->
+        <local:ScheduleStatusCollection x:Key="ScheduleStatusCollectionKey"/>
     </Application.Resources>
 </Application>

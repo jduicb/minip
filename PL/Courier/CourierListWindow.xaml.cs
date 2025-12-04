@@ -1,5 +1,4 @@
-﻿using System.Collections.ObjectModel;
-using System.ComponentModel;
+﻿using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Input;
 
@@ -8,56 +7,64 @@ namespace PL.Courier;
 /// <summary>
 /// Interaction logic for CourierListWindow.xaml
 /// Window for displaying a list of all couriers with filtering capabilities.
-/// Uses Data Binding and INotifyPropertyChanged (Stage 5 requirements).
+/// Uses Data Binding with DependencyProperty (Stage 5 requirements).
 /// </summary>
-public partial class CourierListWindow : Window, INotifyPropertyChanged
+public partial class CourierListWindow : Window
 {
-    private readonly BlApi.IBl bl = BlApi.Factory.Get;
+    private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
 
-    public event PropertyChangedEventHandler? PropertyChanged;
+    #region Dependency Properties
 
-    #region Properties for Data Binding
-
-    private ObservableCollection<BO.CourierInList>? _courierList;
-    public ObservableCollection<BO.CourierInList>? CourierList
+    /// <summary>
+    /// DependencyProperty for CourierList - רשימת השליחים
+    /// </summary>
+    public IEnumerable<BO.CourierInList> CourierList
     {
-        get => _courierList;
-        set
-        {
-            _courierList = value;
-            OnPropertyChanged(nameof(CourierList));
-        }
+        get { return (IEnumerable<BO.CourierInList>)GetValue(CourierListProperty); }
+        set { SetValue(CourierListProperty, value); }
     }
 
-    private BO.CourierInList? _selectedCourier;
+    public static readonly DependencyProperty CourierListProperty =
+        DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), 
+            typeof(CourierListWindow), new PropertyMetadata(null));
+
+    /// <summary>
+    /// DependencyProperty for SelectedCourier - השליח הנבחר
+    /// </summary>
     public BO.CourierInList? SelectedCourier
     {
-        get => _selectedCourier;
-        set
-        {
-            _selectedCourier = value;
-            OnPropertyChanged(nameof(SelectedCourier));
-        }
+        get { return (BO.CourierInList?)GetValue(SelectedCourierProperty); }
+        set { SetValue(SelectedCourierProperty, value); }
     }
 
-    private int _filterIndex;
+    public static readonly DependencyProperty SelectedCourierProperty =
+        DependencyProperty.Register("SelectedCourier", typeof(BO.CourierInList), 
+            typeof(CourierListWindow), new PropertyMetadata(null));
+
+    /// <summary>
+    /// DependencyProperty for FilterIndex - אינדקס הסינון
+    /// </summary>
     public int FilterIndex
     {
-        get => _filterIndex;
-        set
-        {
-            _filterIndex = value;
-            OnPropertyChanged(nameof(FilterIndex));
-            LoadCouriers(); // Reload when filter changes
-        }
+        get { return (int)GetValue(FilterIndexProperty); }
+        set { SetValue(FilterIndexProperty, value); }
     }
 
-    public ObservableCollection<string> FilterOptions { get; } = new()
+    public static readonly DependencyProperty FilterIndexProperty =
+        DependencyProperty.Register("FilterIndex", typeof(int), 
+            typeof(CourierListWindow), 
+            new PropertyMetadata(0, OnFilterIndexChanged));
+
+    /// <summary>
+    /// Callback when FilterIndex changes - reload couriers
+    /// </summary>
+    private static void OnFilterIndexChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        "הכל",
-        "פעילים בלבד",
-        "לא פעילים בלבד"
-    };
+        if (d is CourierListWindow window)
+        {
+            window.LoadCouriers();
+        }
+    }
 
     #endregion
 
@@ -71,7 +78,9 @@ public partial class CourierListWindow : Window, INotifyPropertyChanged
     public CourierListWindow()
     {
         InitializeComponent();
-        DataContext = this;
+        
+        // 7ב.2 - DataContext מוגדר ב-XAML
+        // DataContext = this;
 
         // Initialize commands
         AddCourierCommand = new RelayCommand(AddCourier);
@@ -79,7 +88,78 @@ public partial class CourierListWindow : Window, INotifyPropertyChanged
 
         // Load initial data
         LoadCouriers();
+
+        Loaded += CourierListWindow_Loaded;
+        Closed += CourierListWindow_Closed;
     }
+
+    #region Observer Pattern (Stage 5 - פרק 8)
+
+    /// <summary>
+    /// Observer method for courier list changes
+    /// Called by BL.ObserverManager whenever the courier list is updated
+    /// Stage 5 requirement - פרק 8.ו
+    /// </summary>
+    private void CourierListObserver()
+    {
+        try
+        {
+            // Must use Dispatcher because this might be called from a different thread
+            Dispatcher.Invoke(() =>
+            {
+                LoadCouriers();
+            });
+        }
+        catch (Exception ex)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                MessageBox.Show($"שגיאה בעדכון רשימת השליחים:\n{ex.Message}",
+                              "שגיאה",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
+            });
+        }
+    }
+
+    /// <summary>
+    /// Loaded event handler - register observer
+    /// Stage 5 requirement - פרק 8.ז
+    /// </summary>
+    private void CourierListWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            // Register observer for courier list changes
+            s_bl.Courier.AddObserver(CourierListObserver);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"שגיאה ברישום משקיף:\n{ex.Message}",
+                          "שגיאה",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Error);
+        }
+    }
+
+    /// <summary>
+    /// Closed event handler - unregister observer
+    /// </summary>
+    private void CourierListWindow_Closed(object? sender, EventArgs e)
+    {
+        try
+        {
+            // Remove observer to prevent memory leaks
+            s_bl.Courier.RemoveObserver(CourierListObserver);
+        }
+        catch (Exception ex)
+        {
+            // Log error but don't show MessageBox as window is closing
+            System.Diagnostics.Debug.WriteLine($"Error removing observer: {ex.Message}");
+        }
+    }
+
+    #endregion
 
     /// <summary>
     /// Loads couriers from BL based on current filter
@@ -99,8 +179,8 @@ public partial class CourierListWindow : Window, INotifyPropertyChanged
             // Hardcoded admin ID for Stage 5 (no login yet)
             int adminId = 123456789;
             
-            var couriers = bl.Courier.GetCourierList(adminId, isActiveFilter);
-            CourierList = new ObservableCollection<BO.CourierInList>(couriers);
+            var couriers = s_bl.Courier.GetCourierList(adminId, isActiveFilter);
+            CourierList = couriers;
         }
         catch (Exception ex)
         {
@@ -118,7 +198,8 @@ public partial class CourierListWindow : Window, INotifyPropertyChanged
     {
         var courierWindow = new CourierWindow();
         courierWindow.ShowDialog();
-        LoadCouriers(); // Refresh list after closing
+        // No need to manually reload - observer will handle it automatically!
+        // LoadCouriers(); // Removed - Stage 5 requirement
     }
 
     /// <summary>
@@ -130,78 +211,7 @@ public partial class CourierListWindow : Window, INotifyPropertyChanged
         {
             var courierWindow = new CourierWindow(SelectedCourier.Id);
             courierWindow.ShowDialog();
-            LoadCouriers(); // Refresh list after closing
+           
         }
-    }
-
-    protected void OnPropertyChanged(string propertyName)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
-}
-
-/// <summary>
-/// Simple ICommand implementation for MVVM pattern
-/// </summary>
-public class RelayCommand : ICommand
-{
-    private readonly Action _execute;
-    private readonly Func<bool>? _canExecute;
-
-    public RelayCommand(Action execute, Func<bool>? canExecute = null)
-    {
-        _execute = execute;
-        _canExecute = canExecute;
-    }
-
-    public event EventHandler? CanExecuteChanged
-    {
-        add => CommandManager.RequerySuggested += value;
-        remove => CommandManager.RequerySuggested -= value;
-    }
-
-    public bool CanExecute(object? parameter) => _canExecute?.Invoke() ?? true;
-    public void Execute(object? parameter) => _execute();
-}
-
-/// <summary>
-/// Generic ICommand implementation for MVVM pattern with parameter
-/// </summary>
-public class RelayCommand<T> : ICommand
-{
-    private readonly Action<T?> _execute;
-    private readonly Func<T?, bool>? _canExecute;
-
-    public RelayCommand(Action<T?> execute, Func<T?, bool>? canExecute = null)
-    {
-        _execute = execute;
-        _canExecute = canExecute;
-    }
-
-    public event EventHandler? CanExecuteChanged
-    {
-        add => CommandManager.RequerySuggested += value;
-        remove => CommandManager.RequerySuggested -= value;
-    }
-
-    public bool CanExecute(object? parameter)
-    {
-        if (_canExecute == null) return true;
-        
-        if (parameter is T typedParameter)
-            return _canExecute(typedParameter);
-        
-        if (parameter == null && typeof(T).IsClass)
-            return _canExecute(default);
-        
-        return false;
-    }
-
-    public void Execute(object? parameter)
-    {
-        if (parameter is T typedParameter)
-            _execute(typedParameter);
-        else if (parameter == null && typeof(T).IsClass)
-            _execute(default);
     }
 }
