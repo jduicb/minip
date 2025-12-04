@@ -12,6 +12,7 @@ namespace Helpers;
 internal static class CourierManager //stage 4
 {
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get; //stage 4
+    internal static readonly ObserverManager Observers = new(); //stage 5
 
     #region DAL Exception Mapping Helpers
 
@@ -159,6 +160,8 @@ internal static class CourierManager //stage 4
                 $"DAL integrity error: Courier.Create returned ID {returnedId} but expected {courier.Id}. " +
                 $"The DAL implementation may be incorrectly auto-generating IDs for couriers.");
         }
+        
+        Observers.NotifyListUpdated(); //stage 5
     }
 
     /// <summary>
@@ -279,6 +282,9 @@ internal static class CourierManager //stage 4
             };
             
             WrapDal(() => s_dal.Courier.Update(updatedCourier));
+            
+            Observers.NotifyItemUpdated(courier.Id); //stage 5
+            Observers.NotifyListUpdated(); //stage 5
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
         {
@@ -299,6 +305,9 @@ internal static class CourierManager //stage 4
             if (hasHistory)
                 throw new BlCourierHasHistoryException($"Cannot delete courier {courierId} - has delivery history");
             WrapDal(() => s_dal.Courier.Delete(courierId));
+            
+            Observers.NotifyItemUpdated(courierId); //stage 5
+            Observers.NotifyListUpdated(); //stage 5
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
         {

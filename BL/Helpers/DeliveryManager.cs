@@ -10,6 +10,7 @@ namespace Helpers;
 internal static class DeliveryManager
 {
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get;
+    internal static readonly ObserverManager Observers = new(); //stage 5
 
     /// <summary>
     /// Calculates the average completion time for all delivered orders by a specific courier.

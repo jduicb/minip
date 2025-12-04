@@ -4,7 +4,7 @@ namespace BlApi;
 /// Business logic service interface for Order and Delivery entity operations.
 /// Provides order management, delivery assignment, and courier delivery operations.
 /// </summary>
-public interface IOrder
+public interface IOrder : IObservable //stage 5
 {
     /// <summary>
     /// Retrieves summary statistics of all orders grouped by status and schedule status.

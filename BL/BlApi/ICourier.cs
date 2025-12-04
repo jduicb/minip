@@ -5,7 +5,7 @@ namespace BlApi;
 /// Provides courier management functionality including authentication, 
 /// CRUD operations, and delivery statistics.
 /// </summary>
-public interface ICourier
+public interface ICourier : IObservable
 {
     /// <summary>
     /// Authenticates a user (admin or courier) and returns their role and ID.

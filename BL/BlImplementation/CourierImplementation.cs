@@ -113,4 +113,40 @@ internal class CourierImplementation : ICourier
         AdminManager.VerifyAdmin(requesterId);
         CourierManager.CreateCourier(newCourier);
     }
+
+    #region IObservable Implementation (Stage 5)
+
+    /// <summary>
+    /// Register observer for changes in courier list
+    /// </summary>
+    public void AddObserver(Action listObserver)
+    {
+        CourierManager.Observers.AddListObserver(listObserver);
+    }
+
+    /// <summary>
+    /// Register observer for changes in a specific courier instance
+    /// </summary>
+    public void AddObserver(int id, Action observer)
+    {
+        CourierManager.Observers.AddObserver(id, observer);
+    }
+
+    /// <summary>
+    /// Unregister observer for changes in courier list
+    /// </summary>
+    public void RemoveObserver(Action listObserver)
+    {
+        CourierManager.Observers.RemoveListObserver(listObserver);
+    }
+
+    /// <summary>
+    /// Unregister observer for changes in a specific courier instance
+    /// </summary>
+    public void RemoveObserver(int id, Action observer)
+    {
+        CourierManager.Observers.RemoveObserver(id, observer);
+    }
+
+    #endregion
 }

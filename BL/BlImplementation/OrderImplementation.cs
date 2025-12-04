@@ -211,4 +211,40 @@ internal class OrderImplementation : IOrder
 
         return OrderManager.GetOpenOrders(requesterId, orderTypeFilter, sortProperty);
     }
+
+    #region IObservable Implementation (Stage 5)
+
+    /// <summary>
+    /// Register observer for changes in order list
+    /// </summary>
+    public void AddObserver(Action listObserver)
+    {
+        OrderManager.Observers.AddListObserver(listObserver);
+    }
+
+    /// <summary>
+    /// Register observer for changes in a specific order instance
+    /// </summary>
+    public void AddObserver(int id, Action observer)
+    {
+        OrderManager.Observers.AddObserver(id, observer);
+    }
+
+    /// <summary>
+    /// Unregister observer for changes in order list
+    /// </summary>
+    public void RemoveObserver(Action listObserver)
+    {
+        OrderManager.Observers.RemoveListObserver(listObserver);
+    }
+
+    /// <summary>
+    /// Unregister observer for changes in a specific order instance
+    /// </summary>
+    public void RemoveObserver(int id, Action observer)
+    {
+        OrderManager.Observers.RemoveObserver(id, observer);
+    }
+
+    #endregion
 }

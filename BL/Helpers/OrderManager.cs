@@ -11,6 +11,7 @@ namespace Helpers;
 internal static class OrderManager //stage 4
 {
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get; //stage 4
+    internal static readonly ObserverManager Observers = new(); //stage 5
 
     #region DAL Exception Mapping Helpers
     private static Exception MapDalException(Exception ex) => ex switch
