@@ -70,4 +70,32 @@ public interface IAdmin
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
     /// <exception cref="BO.BlInvalidArgumentException">Thrown when value is invalid for the variable</exception>
     void SetConfigVariable(int requesterId, BO.ConfigVariable configVarName, object value);
+
+    #region Stage 5 - Observer Methods
+    
+    /// <summary>
+    /// Register observer for changes in system configuration
+    /// </summary>
+    /// <param name="configObserver">Observer method to be called when configuration changes</param>
+    void AddConfigObserver(Action configObserver);
+    
+    /// <summary>
+    /// Unregister observer for changes in system configuration
+    /// </summary>
+    /// <param name="configObserver">Observer method to be removed</param>
+    void RemoveConfigObserver(Action configObserver);
+    
+    /// <summary>
+    /// Register observer for changes in system clock
+    /// </summary>
+    /// <param name="clockObserver">Observer method to be called when clock advances</param>
+    void AddClockObserver(Action clockObserver);
+    
+    /// <summary>
+    /// Unregister observer for changes in system clock
+    /// </summary>
+    /// <param name="clockObserver">Observer method to be removed</param>
+    void RemoveClockObserver(Action clockObserver);
+    
+    #endregion Stage 5
 }

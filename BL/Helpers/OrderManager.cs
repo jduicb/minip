@@ -143,6 +143,8 @@ internal static class OrderManager //stage 4
             };
             int id = WrapDal(() => s_dal.Order.Create(doOrder));
             order.Id = id;
+            
+            Observers.NotifyListUpdated(); //stage 5
         }
         catch (Exception ex) when (ex is DalInvalidArgumentException or DalAlreadyExistsException)
         {
@@ -309,6 +311,9 @@ internal static class OrderManager //stage 4
                 IsFragile = order.IsFragile
             };
             WrapDal(() => s_dal.Order.Update(updatedOrder));
+            
+            Observers.NotifyItemUpdated(order.Id); //stage 5
+            Observers.NotifyListUpdated(); //stage 5
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
         {
@@ -346,6 +351,9 @@ internal static class OrderManager //stage 4
                 };
                 WrapDal(() => s_dal.Delivery.Create(cancellationDelivery));
             }
+            
+            Observers.NotifyItemUpdated(orderId); //stage 5
+            Observers.NotifyListUpdated(); //stage 5
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
         {
@@ -544,6 +552,9 @@ internal static class OrderManager //stage 4
                 TimeEndOfDelivery = null
             };
             WrapDal(() => s_dal.Delivery.Create(delivery));
+            
+            Observers.NotifyItemUpdated(orderId); //stage 5
+            Observers.NotifyListUpdated(); //stage 5
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException or DalAlreadyExistsException)
         {
@@ -571,6 +582,9 @@ internal static class OrderManager //stage 4
             var clock = AdminManager.GetConfig().Clock;
             var updated = delivery with { TimeEndOfDelivery = clock, StatusOfTheEndDelivery = status };
             WrapDal(() => s_dal.Delivery.Update(updated));
+            
+            Observers.NotifyItemUpdated(delivery.OrderId); //stage 5
+            Observers.NotifyListUpdated(); //stage 5
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
         {
@@ -835,6 +849,8 @@ internal static class OrderManager //stage 4
             // Get configuration for calculations
             var config = AdminManager.GetConfig();
 
+            bool anyUpdated = false; //stage 5
+
             // Get all active orders (Open or InTreatment)
             var allOrders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
             var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
@@ -860,6 +876,9 @@ internal static class OrderManager //stage 4
                     System.Diagnostics.Debug.WriteLine(
                         $"?? Order #{item.Order.Id} schedule status changed: " +
                         $"{oldScheduleStatus} ? {newScheduleStatus}");
+                    
+                    anyUpdated = true; //stage 5
+                    Observers.NotifyItemUpdated(item.Order.Id); //stage 5
                 }
 
                 // TODO: Stage 5/6 - Trigger UI observers for status changes
@@ -880,6 +899,9 @@ internal static class OrderManager //stage 4
                     // - Escalate priority
                 }
             }
+            
+            if (anyUpdated) //stage 5
+                Observers.NotifyListUpdated(); //stage 5
         }
         catch (Exception ex)
         {

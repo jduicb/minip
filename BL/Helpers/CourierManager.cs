@@ -474,10 +474,8 @@ internal static class CourierManager //stage 4
         // Get all active couriers
         var activeCouriers = WrapDal(() => s_dal.Courier.ReadAll(c => c.Active)).ToList();
 
-        // ✅ OPTIMIZED: Fetch all deliveries once for all couriers
         var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
         
-        // ✅ OPTIMIZED: Fetch all orders once (only those referenced by deliveries)
         var relevantOrderIds = allDeliveries
             .Where(d => d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered)
             .Select(d => d.OrderId)
@@ -487,6 +485,8 @@ internal static class CourierManager //stage 4
             .Where(o => relevantOrderIds.Contains(o.Id))
             .ToList();
 
+        bool anyUpdated = false; //stage 5
+        
         foreach (var courier in activeCouriers)
         {
             try
@@ -508,18 +508,17 @@ internal static class CourierManager //stage 4
 
                 if (!completedDeliveries.Any())
                 {
-                    // אין משלוחים בכלל – לבדוק לפי תאריך תחילת עבודה
                     if (courier.StartToWork < inactivityThreshold)
                     {
                         var updatedCourier = courier with { Active = false };
                         WrapDal(() => s_dal.Courier.Update(updatedCourier));
 
-                        // Stage 5: CourierObservers[courier.Id]?.Invoke();
+                        anyUpdated = true; //stage 5
+                        Observers.NotifyItemUpdated(courier.Id); //stage 5
                     }
                 }
                 else
                 {
-                    // יש היסטוריית משלוחים – לבדוק את זמן המשלוח האחרון
                     var lastDeliveryTime = completedDeliveries.First().TimeEndOfDelivery!.Value;
 
                     if (lastDeliveryTime < inactivityThreshold)
@@ -527,7 +526,8 @@ internal static class CourierManager //stage 4
                         var updatedCourier = courier with { Active = false };
                         WrapDal(() => s_dal.Courier.Update(updatedCourier));
 
-                        // Stage 5: CourierObservers[courier.Id]?.Invoke();
+                        anyUpdated = true; //stage 5
+                        Observers.NotifyItemUpdated(courier.Id); //stage 5
                     }
                 }
             }
@@ -540,9 +540,9 @@ internal static class CourierManager //stage 4
 
         // Stage 5: Invoke courier list observer here
         // CourierListObserver?.Invoke();
+        if (anyUpdated) //stage 5
+            Observers.NotifyListUpdated(); //stage 5
     }
-
-  
 
     /// <summary>
     /// Courier activity simulation method.
@@ -557,7 +557,5 @@ internal static class CourierManager //stage 4
     // internal static void SimulateCourierActivity() { }  // To be implemented in Stage 7
 
     #endregion
-
-    // Additional LINQ extension method usage examples to satisfy appearance count (chains) (3rd & 4th occurrences)
     private static IEnumerable<T> Identity<T>(IEnumerable<T> seq) => seq.Where(_ => true).Select(x => x); // Extension methods chain
 }
