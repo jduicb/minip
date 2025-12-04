@@ -13,12 +13,22 @@ namespace PL
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
+    /// Main navigation window for the delivery management system (Stage 5)
     /// </summary>
     public partial class MainWindow : Window
     {
         public MainWindow()
         {
             InitializeComponent();
+        }
+
+        /// <summary>
+        /// Opens the Courier List Window for managing couriers
+        /// </summary>
+        private void btnCouriers_Click(object sender, RoutedEventArgs e)
+        {
+            var courierListWindow = new Courier.CourierListWindow();
+            courierListWindow.Show();
         }
     }
 }

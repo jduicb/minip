@@ -1,0 +1,99 @@
+﻿<Window x:Class="PL.Courier.CourierListWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PL.Courier"
+        xmlns:converters="clr-namespace:PL.Converters"
+        mc:Ignorable="d"
+        Title="רשימת שליחים" Height="640" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- Bool to Yes/No Converter -->
+        <converters:BoolToYesNoConverter x:Key="BoolToYesNoConverter"/>
+    </Window.Resources>
+    
+    <!--External Grid-->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40*"/>
+            <RowDefinition Height="500*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!--Internal Grid - Top Row with filtering controls-->
+        <Grid Grid.Row="0" Background="#ECF0F1" Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!--Label for filter category name-->
+            <Label Grid.Column="0" 
+                   Content="סינון לפי סטטוס:" 
+                   VerticalAlignment="Center"
+                   FontSize="14"
+                   FontWeight="SemiBold"
+                   Margin="5"/>
+            
+            <!--ComboBox for filtering options-->
+            <ComboBox Grid.Column="1"
+                      Width="200"
+                      Height="30"
+                      FontSize="14"
+                      Margin="5"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Center"
+                      SelectedIndex="{Binding FilterIndex, Mode=TwoWay}"
+                      ItemsSource="{Binding FilterOptions}">
+            </ComboBox>
+        </Grid>
+
+        <!--Middle Row - ListView for displaying courier list-->
+        <ListView Grid.Row="1" 
+                  Margin="10"
+                  ItemsSource="{Binding CourierList}"
+                  SelectedItem="{Binding SelectedCourier, Mode=TwoWay}"
+                  SelectionMode="Single" SelectionChanged="ListView_SelectionChanged">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="מזהה" Width="80" DisplayMemberBinding="{Binding Id}"/>
+                    <GridViewColumn Header="שם" Width="150" DisplayMemberBinding="{Binding Name}"/>
+                    <GridViewColumn Header="סוג משלוח" Width="100" DisplayMemberBinding="{Binding DeliveryType}"/>
+                    <GridViewColumn Header="פעיל" Width="60">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding IsActive, Converter={StaticResource BoolToYesNoConverter}}" 
+                                           HorizontalAlignment="Center"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="תאריך התחלה" Width="120" DisplayMemberBinding="{Binding StartDate, StringFormat=dd/MM/yyyy}"/>
+                    <GridViewColumn Header="משלוחים בזמן" Width="100" DisplayMemberBinding="{Binding OnTimeDeliveries}"/>
+                    <GridViewColumn Header="משלוחים באיחור" Width="120" DisplayMemberBinding="{Binding LateDeliveries}"/>
+                    <GridViewColumn Header="הזמנה נוכחית" Width="100" DisplayMemberBinding="{Binding CurrentOrderId}"/>
+                </GridView>
+            </ListView.View>
+            <ListView.InputBindings>
+                <!--Double-click opens item details window-->
+                <MouseBinding MouseAction="LeftDoubleClick" 
+                              Command="{Binding OpenCourierCommand}"/>
+            </ListView.InputBindings>
+        </ListView>
+
+        <!--Bottom Row - Button to add new item to list-->
+        <Button Grid.Row="2"
+                Content="הוסף שליח חדש"
+                Command="{Binding AddCourierCommand}"
+                Width="150"
+                Height="40"
+                FontSize="16"
+                FontWeight="SemiBold"
+                Background="#27AE60"
+                Foreground="White"
+                BorderThickness="0"
+                Margin="10"
+                HorizontalAlignment="Center"
+                Cursor="Hand"/>
+    </Grid>
+</Window>
