@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Input;
 using PL.Courier;
+using System.Linq; // Add this line
 
 namespace PL
 {
@@ -20,16 +21,16 @@ namespace PL
         #region Dependency Properties
 
         /// <summary>
-        /// DependencyProperty for CurrentClock (System Clock Display)
+        /// DependencyProperty for CurrentTime (System Clock Display)
         /// </summary>
-        public DateTime CurrentClock
+        public DateTime CurrentTime
         {
-            get { return (DateTime)GetValue(CurrentClockProperty); }
-            set { SetValue(CurrentClockProperty, value); }
+            get { return (DateTime)GetValue(CurrentTimeProperty); }
+            set { SetValue(CurrentTimeProperty, value); }
         }
 
-        public static readonly DependencyProperty CurrentClockProperty =
-            DependencyProperty.Register("CurrentClock", typeof(DateTime), typeof(MainWindow),
+        public static readonly DependencyProperty CurrentTimeProperty =
+            DependencyProperty.Register("CurrentTime", typeof(DateTime), typeof(MainWindow),
                 new PropertyMetadata(DateTime.Now));
 
         /// <summary>
@@ -67,6 +68,9 @@ namespace PL
 
             // Register Loaded event handler (as per course requirements)
             Loaded += MainWindow_Loaded;
+            
+            // Register Closed event handler (as per course requirements)
+            Closed += MainWindow_Closed;
         }
 
         #region Window Loaded Event (as per course requirements)
@@ -82,8 +86,8 @@ namespace PL
                 // Hardcoded admin ID for Stage 5
                 int adminId = 123456789;
 
-                // Initialize CurrentClock from BL
-                CurrentClock = s_bl.Admin.GetClock(adminId);
+                // Initialize CurrentTime from BL
+                CurrentTime = s_bl.Admin.GetClock(adminId);
 
                 // Initialize Configuration from BL
                 Configuration = s_bl.Admin.GetConfig(adminId);
@@ -118,11 +122,11 @@ namespace PL
                 // Hardcoded admin ID for Stage 5
                 int adminId = 123456789;
 
-                // Update CurrentClock DependencyProperty - this will automatically update the UI
+                // Update CurrentTime DependencyProperty - this will automatically update the UI
                 // Must use Dispatcher because this might be called from a different thread
                 Dispatcher.Invoke(() =>
                 {
-                    CurrentClock = s_bl.Admin.GetClock(adminId);
+                    CurrentTime = s_bl.Admin.GetClock(adminId);
                 });
             }
             catch (Exception ex)
@@ -169,6 +173,31 @@ namespace PL
 
         #endregion
 
+        #region Window Closed Event (as per course requirements)
+
+        /// <summary>
+        /// Handles the window Closed event
+        /// Unregisters observers to prevent memory leaks
+        /// </summary>
+        private void MainWindow_Closed(object? sender, EventArgs e)
+        {
+            try
+            {
+                // Remove clock observer
+                s_bl.Admin.RemoveClockObserver(ClockObserver);
+
+                // Remove configuration observer
+                s_bl.Admin.RemoveConfigObserver(ConfigObserver);
+            }
+            catch (Exception ex)
+            {
+                // Log error but don't show MessageBox as window is closing
+                System.Diagnostics.Debug.WriteLine($"Error removing observers: {ex.Message}");
+            }
+        }
+
+        #endregion
+
         /// <summary>
         /// Loads current configuration from BL
         /// </summary>
@@ -182,8 +211,8 @@ namespace PL
                 // Load configuration object as DependencyProperty
                 Configuration = s_bl.Admin.GetConfig(adminId);
                 
-                // Update CurrentClock separately
-                CurrentClock = Configuration.Clock;
+                // Update CurrentTime separately
+                CurrentTime = Configuration.Clock;
             }
             catch (Exception ex)
             {
@@ -242,7 +271,7 @@ namespace PL
                 
                 s_bl.Admin.AdvanceClock(adminId, unit);
                 
-                // Note: CurrentClock will be updated automatically via ClockObserver
+                // Note: CurrentTime will be updated automatically via ClockObserver
                 
                 MessageBox.Show($"השעון קודם ב-{GetTimeUnitHebrew(unit)}", 
                               "עדכון שעון", 
@@ -293,8 +322,7 @@ namespace PL
         private void OpenCourierList()
         {
             var courierListWindow = new CourierListWindow();
-            courierListWindow.ShowDialog();
-            // Configuration is automatically updated via ConfigObserver if needed
+            courierListWindow.Show(); // Use Show() instead of ShowDialog() to allow access to main window
         }
 
         /// <summary>
@@ -312,6 +340,12 @@ namespace PL
             {
                 try
                 {
+                    // Change cursor to hourglass during initialization
+                    Mouse.OverrideCursor = Cursors.Wait;
+                    
+                    // Close all windows except main window
+                    CloseAllWindowsExceptMain();
+                    
                     // Hardcoded admin ID for Stage 5
                     int adminId = 123456789;
                     
@@ -331,6 +365,11 @@ namespace PL
                                   MessageBoxButton.OK, 
                                   MessageBoxImage.Error);
                 }
+                finally
+                {
+                    // Restore cursor
+                    Mouse.OverrideCursor = null;
+                }
             }
         }
 
@@ -349,6 +388,12 @@ namespace PL
             {
                 try
                 {
+                    // Change cursor to hourglass during reset
+                    Mouse.OverrideCursor = Cursors.Wait;
+                    
+                    // Close all windows except main window
+                    CloseAllWindowsExceptMain();
+                    
                     // Hardcoded admin ID for Stage 5
                     int adminId = 123456789;
                     
@@ -368,6 +413,29 @@ namespace PL
                                   MessageBoxButton.OK, 
                                   MessageBoxImage.Error);
                 }
+                finally
+                {
+                    // Restore cursor
+                    Mouse.OverrideCursor = null;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Closes all windows except the main window
+        /// </summary>
+        private void CloseAllWindowsExceptMain()
+        {
+            // Get all windows except main window
+            var windowsToClose = Application.Current.Windows
+                .Cast<Window>()
+                .Where(w => w != this)
+                .ToList();
+            
+            // Close each window
+            foreach (var window in windowsToClose)
+            {
+                window.Close();
             }
         }
 
