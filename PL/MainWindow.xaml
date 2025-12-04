@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PL"
+        xmlns:converters="clr-namespace:PL.Converters"
         mc:Ignorable="d"
         Title="מערכת ניהול משלוחים - מסך ניהול ראשי" Height="800" Width="900"
         WindowStartupLocation="CenterScreen"
@@ -84,22 +85,22 @@
                     <StackPanel Grid.Column="0" Margin="5">
                         <!-- Company Address -->
                         <Label Content="כתובת החברה:" FontWeight="SemiBold"/>
-                        <TextBox Text="{Binding CompanyAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Text="{Binding Configuration.CompanyAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
 
                         <!-- Max Delivery Distance -->
                         <Label Content="מרחק מקסימלי למשלוח (ק&quot;מ):" FontWeight="SemiBold"/>
-                        <TextBox Text="{Binding MaxDeliveryDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Text="{Binding Configuration.MaxDeliveryDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
 
                         <!-- Average Speed Car -->
                         <Label Content="מהירות ממוצעת - רכב (קמ&quot;ש):" FontWeight="SemiBold"/>
-                        <TextBox Text="{Binding AvgSpeedCar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Text="{Binding Configuration.AvgSpeedCar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
 
                         <!-- Average Speed Motorcycle -->
                         <Label Content="מהירות ממוצעת - אופנוע (קמ&quot;ש):" FontWeight="SemiBold"/>
-                        <TextBox Text="{Binding AvgSpeedMotorcycle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Text="{Binding Configuration.AvgSpeedBike, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
                     </StackPanel>
 
@@ -107,29 +108,43 @@
                     <StackPanel Grid.Column="1" Margin="5">
                         <!-- Average Speed Bicycle -->
                         <Label Content="מהירות ממוצעת - אופניים (קמ&quot;ש):" FontWeight="SemiBold"/>
-                        <TextBox Text="{Binding AvgSpeedBicycle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Text="{Binding Configuration.AvgSpeedBicycle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
 
                         <!-- Average Speed On Foot -->
                         <Label Content="מהירות ממוצעת - רגלית (קמ&quot;ש):" FontWeight="SemiBold"/>
-                        <TextBox Text="{Binding AvgSpeedFoot, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Text="{Binding Configuration.AvgSpeedOnFoot, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
 
-                        <!-- Order Taking Time -->
+                        <!-- Order Taking Time - Display as hours only for simplicity -->
                         <Label Content="זמן טיפול בהזמנה (שעות):" FontWeight="SemiBold"/>
-                        <TextBox Text="{Binding OrderTakingTimeHours, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 Height="30" Margin="0,0,0,10"/>
+                        <TextBox Height="30" Margin="0,0,0,10">
+                            <TextBox.Text>
+                                <Binding Path="Configuration.OrderTakingTime" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
+                                    <Binding.Converter>
+                                        <converters:TimeSpanToHoursConverter/>
+                                    </Binding.Converter>
+                                </Binding>
+                            </TextBox.Text>
+                        </TextBox>
 
-                        <!-- Risk Range -->
+                        <!-- Risk Range - Display as hours only for simplicity -->
                         <Label Content="טווח סיכון (שעות):" FontWeight="SemiBold"/>
-                        <TextBox Text="{Binding RiskRangeHours, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 Height="30" Margin="0,0,0,10"/>
+                        <TextBox Height="30" Margin="0,0,0,10">
+                            <TextBox.Text>
+                                <Binding Path="Configuration.RiskRange" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
+                                    <Binding.Converter>
+                                        <converters:TimeSpanToHoursConverter/>
+                                    </Binding.Converter>
+                                </Binding>
+                            </TextBox.Text>
+                        </TextBox>
                     </StackPanel>
                 </Grid>
 
                 <!-- Update Configuration Button -->
                 <Button Content="עדכן משתני תצורה"
-                        Command="{Binding UpdateConfigCommand}"
+                        Click="btnUpdateConfig_Click"
                         Width="200" Height="40"
                         Margin="10"
                         Background="#27AE60" Foreground="White"

@@ -8,8 +8,8 @@ namespace PL
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// Main management window for the delivery system (Stage 5)
-    /// Uses Data Binding with DependencyProperty for CurrentClock
-    /// Uses INotifyPropertyChanged for other properties
+    /// Uses Data Binding with DependencyProperty (as per course requirements)
+    /// Implements Observer pattern for Clock and Configuration updates
     /// </summary>
     public partial class MainWindow : Window, INotifyPropertyChanged
     {
@@ -32,105 +32,23 @@ namespace PL
             DependencyProperty.Register("CurrentClock", typeof(DateTime), typeof(MainWindow),
                 new PropertyMetadata(DateTime.Now));
 
-        #endregion
-
-        #region Properties for Data Binding (INotifyPropertyChanged)
-
-        private string _companyAddress = string.Empty;
-        public string CompanyAddress
+        /// <summary>
+        /// DependencyProperty for Configuration (Configuration Object)
+        /// </summary>
+        public BO.Config Configuration
         {
-            get => _companyAddress;
-            set
-            {
-                _companyAddress = value;
-                OnPropertyChanged(nameof(CompanyAddress));
-            }
+            get { return (BO.Config)GetValue(ConfigurationProperty); }
+            set { SetValue(ConfigurationProperty, value); }
         }
 
-        private string _maxDeliveryDistance = string.Empty;
-        public string MaxDeliveryDistance
-        {
-            get => _maxDeliveryDistance;
-            set
-            {
-                _maxDeliveryDistance = value;
-                OnPropertyChanged(nameof(MaxDeliveryDistance));
-            }
-        }
-
-        private string _avgSpeedCar = string.Empty;
-        public string AvgSpeedCar
-        {
-            get => _avgSpeedCar;
-            set
-            {
-                _avgSpeedCar = value;
-                OnPropertyChanged(nameof(AvgSpeedCar));
-            }
-        }
-
-        private string _avgSpeedMotorcycle = string.Empty;
-        public string AvgSpeedMotorcycle
-        {
-            get => _avgSpeedMotorcycle;
-            set
-            {
-                _avgSpeedMotorcycle = value;
-                OnPropertyChanged(nameof(AvgSpeedMotorcycle));
-            }
-        }
-
-        private string _avgSpeedBicycle = string.Empty;
-        public string AvgSpeedBicycle
-        {
-            get => _avgSpeedBicycle;
-            set
-            {
-                _avgSpeedBicycle = value;
-                OnPropertyChanged(nameof(AvgSpeedBicycle));
-            }
-        }
-
-        private string _avgSpeedFoot = string.Empty;
-        public string AvgSpeedFoot
-        {
-            get => _avgSpeedFoot;
-            set
-            {
-                _avgSpeedFoot = value;
-                OnPropertyChanged(nameof(AvgSpeedFoot));
-            }
-        }
-
-        private string _orderTakingTimeHours = string.Empty;
-        public string OrderTakingTimeHours
-        {
-            get => _orderTakingTimeHours;
-            set
-            {
-                _orderTakingTimeHours = value;
-                OnPropertyChanged(nameof(OrderTakingTimeHours));
-            }
-        }
-
-        private string _riskRangeHours = string.Empty;
-        public string RiskRangeHours
-        {
-            get => _riskRangeHours;
-            set
-            {
-                _riskRangeHours = value;
-                OnPropertyChanged(nameof(RiskRangeHours));
-            }
-        }
+        public static readonly DependencyProperty ConfigurationProperty =
+            DependencyProperty.Register("Configuration", typeof(BO.Config), typeof(MainWindow),
+                new PropertyMetadata(null));
 
         #endregion
 
         #region Commands
 
-        // Note: Clock buttons use Click events instead of Commands (as per course requirements)
-        // public ICommand AdvanceClockCommand { get; }
-        public ICommand UpdateConfigCommand { get; }
         public ICommand OpenCourierListCommand { get; }
         public ICommand InitializeDatabaseCommand { get; }
         public ICommand ResetDatabaseCommand { get; }
@@ -141,18 +59,115 @@ namespace PL
         {
             InitializeComponent();
             // DataContext is now set in XAML using RelativeSource binding
-            // No need to set it here: DataContext = this;
 
-            // Initialize commands (clock uses Click events instead)
-            // AdvanceClockCommand = new RelayCommand<string>(AdvanceClock);
-            UpdateConfigCommand = new RelayCommand(UpdateConfiguration);
+            // Initialize commands
             OpenCourierListCommand = new RelayCommand(OpenCourierList);
             InitializeDatabaseCommand = new RelayCommand(InitializeDatabase);
             ResetDatabaseCommand = new RelayCommand(ResetDatabase);
 
-            // Load initial data
-            LoadConfiguration();
+            // Register Loaded event handler (as per course requirements)
+            Loaded += MainWindow_Loaded;
         }
+
+        #region Window Loaded Event (as per course requirements)
+
+        /// <summary>
+        /// Handles the window Loaded event
+        /// Initializes clock and configuration, and registers observers
+        /// </summary>
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                // Hardcoded admin ID for Stage 5
+                int adminId = 123456789;
+
+                // Initialize CurrentClock from BL
+                CurrentClock = s_bl.Admin.GetClock(adminId);
+
+                // Initialize Configuration from BL
+                Configuration = s_bl.Admin.GetConfig(adminId);
+
+                // Register clock observer
+                s_bl.Admin.AddClockObserver(ClockObserver);
+
+                // Register configuration observer
+                s_bl.Admin.AddConfigObserver(ConfigObserver);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"שגיאה בטעינת המסך:\n{ex.Message}",
+                              "שגיאה",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
+            }
+        }
+
+        #endregion
+
+        #region Observers (as per course requirements)
+
+        /// <summary>
+        /// Observer method for clock changes
+        /// Called by BL.ObserverManager whenever the system clock is updated
+        /// </summary>
+        private void ClockObserver()
+        {
+            try
+            {
+                // Hardcoded admin ID for Stage 5
+                int adminId = 123456789;
+
+                // Update CurrentClock DependencyProperty - this will automatically update the UI
+                // Must use Dispatcher because this might be called from a different thread
+                Dispatcher.Invoke(() =>
+                {
+                    CurrentClock = s_bl.Admin.GetClock(adminId);
+                });
+            }
+            catch (Exception ex)
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show($"שגיאה בעדכון השעון:\n{ex.Message}",
+                                  "שגיאה",
+                                  MessageBoxButton.OK,
+                                  MessageBoxImage.Error);
+                });
+            }
+        }
+
+        /// <summary>
+        /// Observer method for configuration changes
+        /// Called by BL.ObserverManager whenever any configuration variable is updated
+        /// </summary>
+        private void ConfigObserver()
+        {
+            try
+            {
+                // Hardcoded admin ID for Stage 5
+                int adminId = 123456789;
+
+                // Update Configuration DependencyProperty - this will automatically update the UI
+                // Must use Dispatcher because this might be called from a different thread
+                Dispatcher.Invoke(() =>
+                {
+                    Configuration = s_bl.Admin.GetConfig(adminId);
+                });
+            }
+            catch (Exception ex)
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show($"שגיאה בעדכון התצורה:\n{ex.Message}",
+                                  "שגיאה",
+                                  MessageBoxButton.OK,
+                                  MessageBoxImage.Error);
+                });
+            }
+        }
+
+        #endregion
 
         /// <summary>
         /// Loads current configuration from BL
@@ -164,19 +179,11 @@ namespace PL
                 // Hardcoded admin ID for Stage 5
                 int adminId = 123456789;
                 
-                var config = s_bl.Admin.GetConfig(adminId);
+                // Load configuration object as DependencyProperty
+                Configuration = s_bl.Admin.GetConfig(adminId);
                 
-                // Update DependencyProperty for CurrentClock
-                CurrentClock = config.Clock;
-                
-                CompanyAddress = config.CompanyAddress ?? string.Empty;
-                MaxDeliveryDistance = config.MaxDeliveryDistance?.ToString() ?? string.Empty;
-                AvgSpeedCar = config.AvgSpeedCar.ToString();
-                AvgSpeedMotorcycle = config.AvgSpeedBike.ToString();
-                AvgSpeedBicycle = config.AvgSpeedBicycle.ToString();
-                AvgSpeedFoot = config.AvgSpeedOnFoot.ToString();
-                OrderTakingTimeHours = config.OrderTakingTime.TotalHours.ToString("F1");
-                RiskRangeHours = config.RiskRange.TotalHours.ToString("F1");
+                // Update CurrentClock separately
+                CurrentClock = Configuration.Clock;
             }
             catch (Exception ex)
             {
@@ -235,8 +242,7 @@ namespace PL
                 
                 s_bl.Admin.AdvanceClock(adminId, unit);
                 
-                // Update DependencyProperty - this will automatically update the UI
-                CurrentClock = s_bl.Admin.GetClock(adminId);
+                // Note: CurrentClock will be updated automatically via ClockObserver
                 
                 MessageBox.Show($"השעון קודם ב-{GetTimeUnitHebrew(unit)}", 
                               "עדכון שעון", 
@@ -253,52 +259,24 @@ namespace PL
         }
 
         /// <summary>
-        /// Updates configuration in BL
+        /// Click event handler for Update Configuration button (as per course requirements)
         /// </summary>
-        private void UpdateConfiguration()
+        private void btnUpdateConfig_Click(object sender, RoutedEventArgs e)
         {
             try
             {
                 // Hardcoded admin ID for Stage 5
                 int adminId = 123456789;
                 
-                var config = s_bl.Admin.GetConfig(adminId);
-                
-                // Update editable fields
-                config.CompanyAddress = CompanyAddress;
-                
-                if (!string.IsNullOrWhiteSpace(MaxDeliveryDistance) && 
-                    double.TryParse(MaxDeliveryDistance, out double maxDist))
-                {
-                    config.MaxDeliveryDistance = maxDist;
-                }
-                
-                if (double.TryParse(AvgSpeedCar, out double speedCar))
-                    config.AvgSpeedCar = speedCar;
-                
-                if (double.TryParse(AvgSpeedMotorcycle, out double speedBike))
-                    config.AvgSpeedBike = speedBike;
-                
-                if (double.TryParse(AvgSpeedBicycle, out double speedBicycle))
-                    config.AvgSpeedBicycle = speedBicycle;
-                
-                if (double.TryParse(AvgSpeedFoot, out double speedFoot))
-                    config.AvgSpeedOnFoot = speedFoot;
-                
-                if (double.TryParse(OrderTakingTimeHours, out double orderHours))
-                    config.OrderTakingTime = TimeSpan.FromHours(orderHours);
-                
-                if (double.TryParse(RiskRangeHours, out double riskHours))
-                    config.RiskRange = TimeSpan.FromHours(riskHours);
-                
-                s_bl.Admin.SetConfig(adminId, config);
+                // Update configuration in BL using the Configuration DependencyProperty
+                s_bl.Admin.SetConfig(adminId, Configuration);
                 
                 MessageBox.Show("משתני התצורה עודכנו בהצלחה!", 
                               "עדכון תצורה", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Information);
                 
-                LoadConfiguration(); // Refresh display
+                // Note: Configuration will be updated automatically via ConfigObserver
             }
             catch (Exception ex)
             {
@@ -316,7 +294,7 @@ namespace PL
         {
             var courierListWindow = new CourierListWindow();
             courierListWindow.ShowDialog();
-            LoadConfiguration(); // Refresh after returning
+            // Configuration is automatically updated via ConfigObserver if needed
         }
 
         /// <summary>
@@ -344,7 +322,7 @@ namespace PL
                                   MessageBoxButton.OK, 
                                   MessageBoxImage.Information);
                     
-                    LoadConfiguration(); // Refresh
+                    // Configuration is automatically updated via ConfigObserver
                 }
                 catch (Exception ex)
                 {
@@ -381,7 +359,7 @@ namespace PL
                                   MessageBoxButton.OK, 
                                   MessageBoxImage.Information);
                     
-                    LoadConfiguration(); // Refresh
+                    // Configuration is automatically updated via ConfigObserver
                 }
                 catch (Exception ex)
                 {
