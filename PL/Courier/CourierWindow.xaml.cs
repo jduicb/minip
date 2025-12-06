@@ -1,4 +1,4 @@
-using System.ComponentModel;
+using System;
 using System.Windows;
 using System.Windows.Input;
 
@@ -8,181 +8,53 @@ namespace PL.Courier;
 /// Interaction logic for CourierWindow.xaml
 /// Window for adding, editing, or viewing a single courier.
 /// Supports two modes: Add (new courier), Edit (modify existing).
-/// Uses Data Binding and INotifyPropertyChanged (Stage 5 requirements).
+/// Uses DependencyProperty (Stage 5 - Section 9b requirements).
 /// </summary>
-public partial class CourierWindow : Window, INotifyPropertyChanged
+public partial class CourierWindow : Window
 {
-    private readonly BlApi.IBl bl = BlApi.Factory.Get;
-    private readonly int? _editingCourierId; // Null for Add mode, has value for Edit mode
+    private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
+    private readonly int _courierId; // 0 for Add mode, actual ID for Edit mode
 
-    public event PropertyChangedEventHandler? PropertyChanged;
+    #region Dependency Properties
 
-    #region Properties for Data Binding
+    /// <summary>
+    /// DependencyProperty for CurrentCourier
+    /// </summary>
+    public BO.Courier? CurrentCourier
+    {
+        get { return (BO.Courier?)GetValue(CurrentCourierProperty); }
+        set { SetValue(CurrentCourierProperty, value); }
+    }
 
-    private string _windowTitle = "????? ???? ???";
+    public static readonly DependencyProperty CurrentCourierProperty =
+        DependencyProperty.Register("CurrentCourier", typeof(BO.Courier), 
+            typeof(CourierWindow), new PropertyMetadata(null));
+
+    /// <summary>
+    /// DependencyProperty for WindowTitle
+    /// </summary>
     public string WindowTitle
     {
-        get => _windowTitle;
-        set
-        {
-            _windowTitle = value;
-            OnPropertyChanged(nameof(WindowTitle));
-        }
+        get { return (string)GetValue(WindowTitleProperty); }
+        set { SetValue(WindowTitleProperty, value); }
     }
 
-    private string _courierId = string.Empty;
-    public string CourierId
+    public static readonly DependencyProperty WindowTitleProperty =
+        DependencyProperty.Register("WindowTitle", typeof(string), 
+            typeof(CourierWindow), new PropertyMetadata("????? ???? ???"));
+
+    /// <summary>
+    /// DependencyProperty for ButtonText
+    /// </summary>
+    public string ButtonText
     {
-        get => _courierId;
-        set
-        {
-            _courierId = value;
-            OnPropertyChanged(nameof(CourierId));
-        }
+        get { return (string)GetValue(ButtonTextProperty); }
+        set { SetValue(ButtonTextProperty, value); }
     }
 
-    private string _fullName = string.Empty;
-    public string FullName
-    {
-        get => _fullName;
-        set
-        {
-            _fullName = value;
-            OnPropertyChanged(nameof(FullName));
-        }
-    }
-
-    private string _phoneNumber = string.Empty;
-    public string PhoneNumber
-    {
-        get => _phoneNumber;
-        set
-        {
-            _phoneNumber = value;
-            OnPropertyChanged(nameof(PhoneNumber));
-        }
-    }
-
-    private string _email = string.Empty;
-    public string Email
-    {
-        get => _email;
-        set
-        {
-            _email = value;
-            OnPropertyChanged(nameof(Email));
-        }
-    }
-
-    private string _password = string.Empty;
-    public string Password
-    {
-        get => _password;
-        set
-        {
-            _password = value;
-            OnPropertyChanged(nameof(Password));
-        }
-    }
-
-    private int _deliveryTypeIndex = 0;
-    public int DeliveryTypeIndex
-    {
-        get => _deliveryTypeIndex;
-        set
-        {
-            _deliveryTypeIndex = value;
-            OnPropertyChanged(nameof(DeliveryTypeIndex));
-        }
-    }
-
-    private string _maxDistance = string.Empty;
-    public string MaxDistance
-    {
-        get => _maxDistance;
-        set
-        {
-            _maxDistance = value;
-            OnPropertyChanged(nameof(MaxDistance));
-        }
-    }
-
-    private bool _courierIsActive = true;
-    public bool CourierIsActive
-    {
-        get => _courierIsActive;
-        set
-        {
-            _courierIsActive = value;
-            OnPropertyChanged(nameof(CourierIsActive));
-        }
-    }
-
-    private bool _isAddMode = true;
-    public bool IsAddMode
-    {
-        get => _isAddMode;
-        set
-        {
-            _isAddMode = value;
-            OnPropertyChanged(nameof(IsAddMode));
-        }
-    }
-
-    private Visibility _statisticsVisibility = Visibility.Collapsed;
-    public Visibility StatisticsVisibility
-    {
-        get => _statisticsVisibility;
-        set
-        {
-            _statisticsVisibility = value;
-            OnPropertyChanged(nameof(StatisticsVisibility));
-        }
-    }
-
-    private DateTime? _startDate;
-    public DateTime? StartDate
-    {
-        get => _startDate;
-        set
-        {
-            _startDate = value;
-            OnPropertyChanged(nameof(StartDate));
-        }
-    }
-
-    private int _onTimeDeliveries;
-    public int OnTimeDeliveries
-    {
-        get => _onTimeDeliveries;
-        set
-        {
-            _onTimeDeliveries = value;
-            OnPropertyChanged(nameof(OnTimeDeliveries));
-        }
-    }
-
-    private int _lateDeliveries;
-    public int LateDeliveries
-    {
-        get => _lateDeliveries;
-        set
-        {
-            _lateDeliveries = value;
-            OnPropertyChanged(nameof(LateDeliveries));
-        }
-    }
-
-    private string _currentOrderDisplay = "???";
-    public string CurrentOrderDisplay
-    {
-        get => _currentOrderDisplay;
-        set
-        {
-            _currentOrderDisplay = value;
-            OnPropertyChanged(nameof(CurrentOrderDisplay));
-        }
-    }
+    public static readonly DependencyProperty ButtonTextProperty =
+        DependencyProperty.Register("ButtonText", typeof(string), 
+            typeof(CourierWindow), new PropertyMetadata("????"));
 
     #endregion
 
@@ -194,123 +66,147 @@ public partial class CourierWindow : Window, INotifyPropertyChanged
     #endregion
 
     /// <summary>
-    /// Constructor for Add mode
+    /// Constructor - supports both Add and Edit modes
     /// </summary>
-    public CourierWindow()
+    /// <param name="id">Courier ID (0 for Add mode, actual ID for Edit mode)</param>
+    public CourierWindow(int id = 0)
     {
+        _courierId = id;
+
+        if (id == 0)
+        {
+            WindowTitle = "????? ???? ???";
+            ButtonText = "????";
+            
+            CurrentCourier = new BO.Courier
+            {
+                Id = 0,
+                FullName = string.Empty,
+                PhoneNumber = string.Empty,
+                Email = string.Empty,
+                Password = string.Empty,
+                IsActive = true,
+                DeliveryType = BO.DeliveryType.Foot,
+                MaxDistance = null,
+                StartDate = s_bl.Admin.GetClock(0),
+                OnTimeDeliveries = 0,
+                LateDeliveries = 0,
+                CurrentOrder = null
+            };
+        }
+        else
+        {
+            WindowTitle = "????? ???? ????";
+            ButtonText = "????";
+            
+            try
+            {
+                int adminId = 123456789;
+                CurrentCourier = s_bl.Courier.GetCourierDetails(adminId, id);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"????? ?????? ???? ????:\n{ex.Message}", 
+                              "?????", 
+                              MessageBoxButton.OK, 
+                              MessageBoxImage.Error);
+                
+                CurrentCourier = new BO.Courier { Id = id };
+            }
+        }
+
         InitializeComponent();
         DataContext = this;
 
-        _editingCourierId = null;
-        IsAddMode = true;
-        WindowTitle = "????? ???? ???";
-        StatisticsVisibility = Visibility.Collapsed;
-
-        // Initialize commands
-        SaveCommand = new RelayCommand(SaveCourier);
+        SaveCommand = new RelayCommand(SaveCourier, () => CurrentCourier != null);
         CancelCommand = new RelayCommand(() => Close());
+
+        if (id > 0)
+        {
+            Loaded += CourierWindow_Loaded;
+            Closed += CourierWindow_Closed;
+        }
     }
 
-    /// <summary>
-    /// Constructor for Edit mode
-    /// </summary>
-    public CourierWindow(int id)
+    private void CourierWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        InitializeComponent();
-        DataContext = this;
-
-        _editingCourierId = id;
-        IsAddMode = false;
-        WindowTitle = "????? ???? ????";
-        StatisticsVisibility = Visibility.Visible;
-
-        // Initialize commands
-        SaveCommand = new RelayCommand(SaveCourier);
-        CancelCommand = new RelayCommand(() => Close());
-
-        // Load courier data
-        LoadCourier(id);
+        if (_courierId > 0)
+        {
+            try
+            {
+                s_bl.Courier.AddObserver(_courierId, CourierObserver);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error registering observer: {ex.Message}");
+            }
+        }
     }
 
-    /// <summary>
-    /// Loads courier data from BL
-    /// </summary>
-    private void LoadCourier(int id)
+    private void CourierWindow_Closed(object? sender, EventArgs e)
+    {
+        if (_courierId > 0)
+        {
+            try
+            {
+                s_bl.Courier.RemoveObserver(_courierId, CourierObserver);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error removing observer: {ex.Message}");
+            }
+        }
+    }
+
+    private void CourierObserver()
     {
         try
         {
-            // Hardcoded admin ID for Stage 5 (no login yet)
-            int adminId = 123456789;
-            var courier = bl.Courier.GetCourierDetails(adminId, id);
-
-            // Populate properties
-            CourierId = courier.Id.ToString();
-            FullName = courier.FullName;
-            PhoneNumber = courier.PhoneNumber;
-            Email = courier.Email;
-            CourierIsActive = courier.IsActive;
-            MaxDistance = courier.MaxDistance?.ToString() ?? string.Empty;
-            DeliveryTypeIndex = (int)courier.DeliveryType;
-
-            // Statistics
-            StartDate = courier.StartDate;
-            OnTimeDeliveries = courier.OnTimeDeliveries;
-            LateDeliveries = courier.LateDeliveries;
-            CurrentOrderDisplay = courier.CurrentOrder?.OrderId.ToString() ?? "???";
+            Dispatcher.Invoke(() =>
+            {
+                int adminId = 123456789;
+                CurrentCourier = s_bl.Courier.GetCourierDetails(adminId, _courierId);
+            });
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"????? ?????? ???? ?????:\n{ex.Message}", 
-                          "?????", 
-                          MessageBoxButton.OK, 
-                          MessageBoxImage.Error);
-            Close();
+            Dispatcher.Invoke(() =>
+            {
+                MessageBox.Show($"????? ?????? ????? ?????:\n{ex.Message}",
+                              "?????",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
+            });
         }
     }
 
     /// <summary>
-    /// Saves courier data
+    /// Saves courier data (Add or Update)
     /// </summary>
     private void SaveCourier()
     {
+        if (CurrentCourier == null)
+            return;
+
         try
         {
-            // Validate inputs
             if (!ValidateInputs())
                 return;
 
-            // Build courier object
-            var courier = new BO.Courier
-            {
-                Id = int.Parse(CourierId),
-                FullName = FullName,
-                PhoneNumber = PhoneNumber,
-                Email = Email,
-                Password = Password,
-                IsActive = CourierIsActive,
-                DeliveryType = (BO.DeliveryType)DeliveryTypeIndex,
-                MaxDistance = string.IsNullOrWhiteSpace(MaxDistance) 
-                    ? null 
-                    : double.Parse(MaxDistance)
-            };
-
-            // Hardcoded admin ID for Stage 5
             int adminId = 123456789;
 
-            if (_editingCourierId.HasValue)
+            if (_courierId == 0)
             {
-                // Update existing courier
-                bl.Courier.UpdateCourier(adminId, courier);
-                MessageBox.Show("???? ????? ?????? ??????!", 
+                s_bl.Courier.AddCourier(adminId, CurrentCourier);
+                MessageBox.Show("????? ???? ??????!", 
                               "?????", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Information);
             }
             else
             {
-                // Add new courier
-                bl.Courier.AddCourier(adminId, courier);
-                MessageBox.Show("????? ???? ??????!", 
+                s_bl.Courier.UpdateCourier(adminId, CurrentCourier);
+                MessageBox.Show("???? ????? ?????? ??????!", 
                               "?????", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Information);
@@ -320,7 +216,7 @@ public partial class CourierWindow : Window, INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"????? ?????? ???? ?????:\n{ex.Message}", 
+            MessageBox.Show($"????? ?????? ????? ?????:\n{ex.Message}", 
                           "?????", 
                           MessageBoxButton.OK, 
                           MessageBoxImage.Error);
@@ -328,52 +224,43 @@ public partial class CourierWindow : Window, INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Validates user inputs
+    /// Validates courier inputs
     /// </summary>
     private bool ValidateInputs()
     {
-        if (string.IsNullOrWhiteSpace(CourierId) || !int.TryParse(CourierId, out _))
+        if (CurrentCourier == null)
+            return false;
+
+        if (CurrentCourier.Id <= 0)
         {
-            MessageBox.Show("?? ????? ???? ???? (???? ???)", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("?? ????? ???? ???? (????? ????)", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
-        if (string.IsNullOrWhiteSpace(FullName))
+        if (string.IsNullOrWhiteSpace(CurrentCourier.FullName))
         {
             MessageBox.Show("?? ????? ?? ???", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
-        if (string.IsNullOrWhiteSpace(PhoneNumber))
+        if (string.IsNullOrWhiteSpace(CurrentCourier.PhoneNumber))
         {
             MessageBox.Show("?? ????? ???? ?????", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
-        if (string.IsNullOrWhiteSpace(Email))
+        if (string.IsNullOrWhiteSpace(CurrentCourier.Email))
         {
             MessageBox.Show("?? ????? ????? ??????", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
-        // Password is required only in Add mode
-        if (IsAddMode && string.IsNullOrWhiteSpace(Password))
+        if (_courierId == 0 && string.IsNullOrWhiteSpace(CurrentCourier.Password))
         {
             MessageBox.Show("?? ????? ?????", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
-        if (!string.IsNullOrWhiteSpace(MaxDistance) && !double.TryParse(MaxDistance, out _))
-        {
-            MessageBox.Show("???? ??????? ???? ????? ????", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
         return true;
-    }
-
-    protected void OnPropertyChanged(string propertyName)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

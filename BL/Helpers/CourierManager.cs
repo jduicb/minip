@@ -1,18 +1,18 @@
 ﻿using BO;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using System.Linq; // Added for LINQ query syntax
-using DO; // For catching DAL exceptions
+using System.Linq;
+using DO;
 
 namespace Helpers;
 
 /// <summary>
 /// Internal BL manager for Courier entity logic
 /// </summary>
-internal static class CourierManager //stage 4
+internal static class CourierManager
 {
-    private static readonly DalApi.IDal s_dal = DalApi.Factory.Get; //stage 4
-    internal static readonly ObserverManager Observers = new(); //stage 5
+    private static readonly DalApi.IDal s_dal = DalApi.Factory.Get;
+    internal static readonly ObserverManager Observers = new();
 
     #region DAL Exception Mapping Helpers
 
@@ -161,7 +161,7 @@ internal static class CourierManager //stage 4
                 $"The DAL implementation may be incorrectly auto-generating IDs for couriers.");
         }
         
-        Observers.NotifyListUpdated(); //stage 5
+        Observers.NotifyListUpdated();
     }
 
     /// <summary>
@@ -283,8 +283,8 @@ internal static class CourierManager //stage 4
             
             WrapDal(() => s_dal.Courier.Update(updatedCourier));
             
-            Observers.NotifyItemUpdated(courier.Id); //stage 5
-            Observers.NotifyListUpdated(); //stage 5
+            Observers.NotifyItemUpdated(courier.Id);
+            Observers.NotifyListUpdated();
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
         {
@@ -306,8 +306,8 @@ internal static class CourierManager //stage 4
                 throw new BlCourierHasHistoryException($"Cannot delete courier {courierId} - has delivery history");
             WrapDal(() => s_dal.Courier.Delete(courierId));
             
-            Observers.NotifyItemUpdated(courierId); //stage 5
-            Observers.NotifyListUpdated(); //stage 5
+            Observers.NotifyItemUpdated(courierId);
+            Observers.NotifyListUpdated();
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
         {
@@ -455,23 +455,12 @@ internal static class CourierManager //stage 4
     /// Called from AdminManager every time the system clock is updated.
     /// Marks couriers as inactive if they haven't delivered within the configured inactivity period.
     /// </summary>
-    /// <remarks>
-    /// Business logic:
-    /// - Iterates through all couriers
-    /// - Checks their last delivery completion time
-    /// - If no deliveries within the inactivity timespan (from Config.Inactivity), marks courier as inactive
-    /// 
-    /// Stage 5 enhancement:
-    /// - For each updated courier, "send message" to observers of that specific courier (invoke event delegate from Dictionary)
-    /// - After processing all couriers, "send message" to observers of courier list updates (invoke event)
-    /// </remarks>
     internal static void UpdateCourierActivity()
     {
         var config = AdminManager.GetConfig();
         var currentTime = config.Clock;
         var inactivityThreshold = currentTime - config.Inactivity;
 
-        // Get all active couriers
         var activeCouriers = WrapDal(() => s_dal.Courier.ReadAll(c => c.Active)).ToList();
 
         var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
@@ -485,13 +474,12 @@ internal static class CourierManager //stage 4
             .Where(o => relevantOrderIds.Contains(o.Id))
             .ToList();
 
-        bool anyUpdated = false; //stage 5
+        bool anyUpdated = false;
         
         foreach (var courier in activeCouriers)
         {
             try
             {
-                // ✅ Use in-memory list - no DAL call
                 var deliveries = allDeliveries.Where(d => d.CourierId == courier.Id).ToList();
 
                 var hasActiveDelivery = deliveries.Any(d => !d.TimeEndOfDelivery.HasValue);
@@ -500,7 +488,6 @@ internal static class CourierManager //stage 4
                     continue;
                 }
 
-                // נישאר רק עם משלוחים שהסתיימו
                 var completedDeliveries = deliveries
                     .Where(d => d.TimeEndOfDelivery.HasValue)
                     .OrderByDescending(d => d.TimeEndOfDelivery)
@@ -513,8 +500,8 @@ internal static class CourierManager //stage 4
                         var updatedCourier = courier with { Active = false };
                         WrapDal(() => s_dal.Courier.Update(updatedCourier));
 
-                        anyUpdated = true; //stage 5
-                        Observers.NotifyItemUpdated(courier.Id); //stage 5
+                        anyUpdated = true;
+                        Observers.NotifyItemUpdated(courier.Id);
                     }
                 }
                 else
@@ -526,36 +513,22 @@ internal static class CourierManager //stage 4
                         var updatedCourier = courier with { Active = false };
                         WrapDal(() => s_dal.Courier.Update(updatedCourier));
 
-                        anyUpdated = true; //stage 5
-                        Observers.NotifyItemUpdated(courier.Id); //stage 5
+                        anyUpdated = true;
+                        Observers.NotifyItemUpdated(courier.Id);
                     }
                 }
             }
             catch (Exception ex)
             {
-                // Log error but continue processing other couriers
                 System.Diagnostics.Debug.WriteLine($"Error updating courier {courier.Id} activity: {ex.Message}");
             }
         }
 
-        // Stage 5: Invoke courier list observer here
-        // CourierListObserver?.Invoke();
-        if (anyUpdated) //stage 5
-            Observers.NotifyListUpdated(); //stage 5
+        if (anyUpdated)
+            Observers.NotifyListUpdated();
     }
 
-    /// <summary>
-    /// Courier activity simulation method.
-    /// To be used by the simulator implemented in Stage 7.
-    /// Will be defined and implemented in Stage 7 - see Stage 7 documentation for details.
-    /// </summary>
-    /// <remarks>
-    /// Purpose: Simulates courier activity for testing and demonstration.
-    /// Implementation details will be provided in Stage 7 requirements.
-    /// This is a placeholder documentation for the method that will be added in Stage 7.
-    /// </remarks>
-    // internal static void SimulateCourierActivity() { }  // To be implemented in Stage 7
-
     #endregion
-    private static IEnumerable<T> Identity<T>(IEnumerable<T> seq) => seq.Where(_ => true).Select(x => x); // Extension methods chain
+    
+    private static IEnumerable<T> Identity<T>(IEnumerable<T> seq) => seq.Where(_ => true).Select(x => x);
 }

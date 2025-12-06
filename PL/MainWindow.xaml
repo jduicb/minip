@@ -4,7 +4,6 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PL"
-        xmlns:converters="clr-namespace:PL.Converters"
         mc:Ignorable="d"
         Title="מערכת ניהול משלוחים - מסך ניהול ראשי" Height="800" Width="900"
         WindowStartupLocation="CenterScreen"
@@ -122,7 +121,7 @@
                             <TextBox.Text>
                                 <Binding Path="Configuration.OrderTakingTime" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
                                     <Binding.Converter>
-                                        <converters:TimeSpanToHoursConverter/>
+                                        <local:TimeSpanToHoursConverter/>
                                     </Binding.Converter>
                                 </Binding>
                             </TextBox.Text>
@@ -134,7 +133,7 @@
                             <TextBox.Text>
                                 <Binding Path="Configuration.RiskRange" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
                                     <Binding.Converter>
-                                        <converters:TimeSpanToHoursConverter/>
+                                        <local:TimeSpanToHoursConverter/>
                                     </Binding.Converter>
                                 </Binding>
                             </TextBox.Text>
@@ -155,9 +154,8 @@
         </GroupBox>
 
         <!-- Navigation Buttons -->
-        <StackPanel Grid.Row="3" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <StackPanel Grid.Row="3" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,20,0,0">
             <!-- Navigation to Courier Management -->
-            <!-- Button to open Courier List Window (Stage 5 requirement) -->
             <Button Content="ניהול שליחים"
                     Command="{Binding OpenCourierListCommand}"
                     Width="300" Height="50"
@@ -167,21 +165,13 @@
                     Cursor="Hand"/>
 
             <!-- Navigation to Order Management (Disabled for Stage 5) -->
-            <!-- Will be enabled in Stage 6 -->
             <Button Content="ניהול הזמנות (יופעל בשלב 6)"
                     IsEnabled="False"
-                    Width="308" Height="1"
+                    Width="300" Height="50"
                     Margin="10"
                     Background="#95A5A6" Foreground="White"
-                    FontSize="16" FontWeight="SemiBold" RenderTransformOrigin="0.5,0.5">
-                <Button.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform ScaleY="-1"/>
-                        <SkewTransform/>
-                        <RotateTransform/>
-                        <TranslateTransform/>
-                    </TransformGroup>
-                </Button.RenderTransform>
+                    FontSize="16" FontWeight="SemiBold"
+                    Cursor="Hand">
                 <Button.Style>
                     <Style TargetType="Button">
                         <Setter Property="Template">
@@ -202,7 +192,7 @@
         </StackPanel>
 
         <!-- Database Management Buttons -->
-        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,10">
             <!-- Initialize Database Button - Creates sample data (Stage 5 requirement) -->
             <Button Content="אתחול בסיס נתונים"
                     Command="{Binding InitializeDatabaseCommand}"

@@ -4,14 +4,14 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PL.Courier"
-        xmlns:converters="clr-namespace:PL.Converters"
+        xmlns:pl="clr-namespace:PL"
         mc:Ignorable="d"
         Title="רשימת שליחים" Height="640" Width="1000"
         WindowStartupLocation="CenterScreen"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
     <Window.Resources>
         <!-- Bool to Yes/No Converter -->
-        <converters:BoolToYesNoConverter x:Key="BoolToYesNoConverter"/>
+        <pl:BoolToYesNoConverter x:Key="BoolToYesNoConverter"/>
     </Window.Resources>
     
     <!--External Grid-->

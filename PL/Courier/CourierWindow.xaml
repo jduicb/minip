@@ -4,9 +4,18 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PL.Courier"
+        xmlns:pl="clr-namespace:PL"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}" Height="600" Width="500"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+    
+    <Window.Resources>
+        <!-- Converters for data binding -->
+        <pl:IsZeroConverter x:Key="IsZeroConverter"/>
+        <pl:IdToVisibilityConverter x:Key="IdToVisibilityConverter"/>
+    </Window.Resources>
+    
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -28,66 +37,61 @@
             <StackPanel>
                 <!-- ID -->
                 <TextBlock Text="???? (?.?.):" FontWeight="SemiBold" Margin="0,5"/>
-                <TextBox Text="{Binding CourierId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox Text="{Binding CurrentCourier.Id, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                          Height="30" 
                          FontSize="14"
-                         MaxLength="9"
-                         IsEnabled="{Binding IsAddMode}"
-                         ToolTip="???? ????? ???? ?? 9 ?????"/>
+                         IsEnabled="{Binding Path=CurrentCourier.Id, Converter={StaticResource IsZeroConverter}}"
+                         ToolTip="???? ????? ???? ????? 9 ?????"/>
 
                 <!-- Full Name -->
                 <TextBlock Text="?? ???:" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <TextBox Text="{Binding FullName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox Text="{Binding CurrentCourier.FullName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                          Height="30" 
                          FontSize="14"/>
 
                 <!-- Phone Number -->
                 <TextBlock Text="?????:" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <TextBox Text="{Binding PhoneNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox Text="{Binding CurrentCourier.PhoneNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                          Height="30" 
                          FontSize="14"
-                         ToolTip="???? ???? ????? ???? (05X-XXXXXXX)"/>
+                         ToolTip="???? ????? ?????? ?????? (05X-XXXXXXX)"/>
 
                 <!-- Email -->
                 <TextBlock Text="??????:" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <TextBox Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox Text="{Binding CurrentCourier.Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                          Height="30" 
                          FontSize="14"/>
 
                 <!-- Password -->
                 <TextBlock Text="?????:" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <TextBox Text="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox Text="{Binding CurrentCourier.Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          Height="30" 
                          FontSize="14"
-                         ToolTip="???? ??? ?????? ????? ????? (???? ?????)"/>
+                         ToolTip="????? ????? ????? ????? 6 ????? (????????? ??????)"/>
 
                 <!-- Delivery Type -->
                 <TextBlock Text="??? ?????:" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <ComboBox SelectedIndex="{Binding DeliveryTypeIndex, Mode=TwoWay}"
+                <ComboBox SelectedValue="{Binding CurrentCourier.DeliveryType, Mode=TwoWay, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
+                          ItemsSource="{Binding Source={StaticResource DeliveryTypeCollectionKey}}"
                           Height="30" 
-                          FontSize="14">
-                    <ComboBoxItem Content="???"/>
-                    <ComboBoxItem Content="??????"/>
-                    <ComboBoxItem Content="???????"/>
-                    <ComboBoxItem Content="?????"/>
-                </ComboBox>
+                          FontSize="14"/>
 
                 <!-- Max Distance -->
                 <TextBlock Text="???? ??????? (?&quot;?):" FontWeight="SemiBold" Margin="0,10,0,5"/>
-                <TextBox Text="{Binding MaxDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox Text="{Binding CurrentCourier.MaxDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          Height="30" 
                          FontSize="14"
-                         ToolTip="???? ??? ??? ?????"/>
+                         ToolTip="???? ??????? ??????"/>
 
                 <!-- Is Active -->
-                <CheckBox IsChecked="{Binding CourierIsActive, Mode=TwoWay}"
+                <CheckBox IsChecked="{Binding CurrentCourier.IsActive, Mode=TwoWay}"
                           Content="???? ????" 
                           FontSize="14" 
                           FontWeight="SemiBold"
                           Margin="0,15,0,5"/>
 
                 <!-- Statistics (Read-only, shown only in edit mode) -->
-                <Border Visibility="{Binding StatisticsVisibility}"
+                <Border Visibility="{Binding Path=CurrentCourier.Id, Converter={StaticResource IdToVisibilityConverter}}"
                         Background="#ECF0F1" 
                         Padding="10" 
                         Margin="0,15,0,0"
@@ -97,22 +101,22 @@
                         
                         <StackPanel Orientation="Horizontal" Margin="0,3">
                             <TextBlock Text="????? ?????: " FontWeight="SemiBold" Width="120"/>
-                            <TextBlock Text="{Binding StartDate, StringFormat=dd/MM/yyyy}"/>
+                            <TextBlock Text="{Binding CurrentCourier.StartDate, StringFormat=dd/MM/yyyy}"/>
                         </StackPanel>
                         
                         <StackPanel Orientation="Horizontal" Margin="0,3">
                             <TextBlock Text="??????? ????: " FontWeight="SemiBold" Width="120"/>
-                            <TextBlock Text="{Binding OnTimeDeliveries}"/>
+                            <TextBlock Text="{Binding CurrentCourier.OnTimeDeliveries}"/>
                         </StackPanel>
                         
                         <StackPanel Orientation="Horizontal" Margin="0,3">
                             <TextBlock Text="??????? ??????: " FontWeight="SemiBold" Width="120"/>
-                            <TextBlock Text="{Binding LateDeliveries}"/>
+                            <TextBlock Text="{Binding CurrentCourier.LateDeliveries}"/>
                         </StackPanel>
                         
                         <StackPanel Orientation="Horizontal" Margin="0,3">
                             <TextBlock Text="????? ??????: " FontWeight="SemiBold" Width="120"/>
-                            <TextBlock Text="{Binding CurrentOrderDisplay}"/>
+                            <TextBlock Text="{Binding CurrentCourier.CurrentOrder.OrderId, TargetNullValue=???}"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -124,7 +128,7 @@
                     Orientation="Horizontal" 
                     HorizontalAlignment="Center"
                     Margin="0,20,0,0">
-            <Button Content="????"
+            <Button Content="{Binding ButtonText}"
                     Command="{Binding SaveCommand}"
                     Width="100"
                     Height="40"

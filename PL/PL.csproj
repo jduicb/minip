@@ -22,6 +22,7 @@
     <Folder Include="Common\Controls\" />
     <Folder Include="Common\Converters\" />
     <Folder Include="Common\Styles\" />
+    <Folder Include="Converters\" />
   </ItemGroup>
 
 </Project>
