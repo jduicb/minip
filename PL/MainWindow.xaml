@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PL"
         mc:Ignorable="d"
-        Title="מערכת ניהול משלוחים - מסך ניהול ראשי" Height="800" Width="900"
+        Title="Delivery Management System - Main Management Screen" Height="800" Width="900"
         WindowStartupLocation="CenterScreen"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
@@ -20,7 +20,7 @@
 
         <!-- Header -->
         <Border Grid.Row="0" Background="#2C3E50" Padding="15" Margin="-20,-20,-20,10">
-            <TextBlock Text="מערכת ניהול משלוחים - מסך ניהול ראשי" 
+            <TextBlock Text="Delivery Management System - Main Management Screen" 
                        FontSize="24" 
                        FontWeight="Bold" 
                        Foreground="White"
@@ -28,10 +28,10 @@
         </Border>
 
         <!-- System Clock Area -->
-        <GroupBox Grid.Row="1" Header="שעון המערכת" FontSize="14" FontWeight="SemiBold" Margin="0,10">
+        <GroupBox Grid.Row="1" Header="System Clock" FontSize="14" FontWeight="SemiBold" Margin="0,10">
             <StackPanel>
                 <!-- Current Clock Display -->
-                <Label Content="{Binding CurrentTime, StringFormat='שעון נוכחי: {0:dd/MM/yyyy HH:mm:ss}'}"
+                <Label Content="{Binding CurrentTime, StringFormat='Current Time: {0:dd/MM/yyyy HH:mm:ss}'}"
                        FontSize="16"
                        FontWeight="Bold"
                        HorizontalAlignment="Center"
@@ -41,28 +41,28 @@
                 <!-- Clock Control Buttons -->
                 <WrapPanel HorizontalAlignment="Center" Margin="0,10">
                     <!-- Advance by Minute -->
-                    <Button Content="+ דקה"
+                    <Button Content="+ Minute"
                             Click="btnAdvanceMinute_Click"
                             Width="100" Height="35" Margin="5"
                             Background="#3498DB" Foreground="White"
                             FontWeight="SemiBold" Cursor="Hand"/>
 
                     <!-- Advance by Hour -->
-                    <Button Content="+ שעה"
+                    <Button Content="+ Hour"
                             Click="btnAdvanceHour_Click"
                             Width="100" Height="35" Margin="5"
                             Background="#3498DB" Foreground="White"
                             FontWeight="SemiBold" Cursor="Hand"/>
 
                     <!-- Advance by Day -->
-                    <Button Content="+ יום"
+                    <Button Content="+ Day"
                             Click="btnAdvanceDay_Click"
                             Width="100" Height="35" Margin="5"
                             Background="#3498DB" Foreground="White"
                             FontWeight="SemiBold" Cursor="Hand"/>
 
                     <!-- Advance by Week -->
-                    <Button Content="+ שבוע"
+                    <Button Content="+ Week"
                             Click="btnAdvanceWeek_Click"
                             Width="100" Height="35" Margin="5"
                             Background="#3498DB" Foreground="White"
@@ -72,7 +72,7 @@
         </GroupBox>
 
         <!-- Configuration Variables Area -->
-        <GroupBox Grid.Row="2" Header="משתני תצורה" FontSize="14" FontWeight="SemiBold" Margin="0,10">
+        <GroupBox Grid.Row="2" Header="Configuration Settings" FontSize="14" FontWeight="SemiBold" Margin="0,10">
             <StackPanel>
                 <Grid Margin="10">
                     <Grid.ColumnDefinitions>
@@ -83,22 +83,22 @@
                     <!-- Left Column -->
                     <StackPanel Grid.Column="0" Margin="5">
                         <!-- Company Address -->
-                        <Label Content="כתובת החברה:" FontWeight="SemiBold"/>
+                        <Label Content="Company Address:" FontWeight="SemiBold"/>
                         <TextBox Text="{Binding Configuration.CompanyAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
 
                         <!-- Max Delivery Distance -->
-                        <Label Content="מרחק מקסימלי למשלוח (ק&quot;מ):" FontWeight="SemiBold"/>
+                        <Label Content="Max Delivery Distance (km):" FontWeight="SemiBold"/>
                         <TextBox Text="{Binding Configuration.MaxDeliveryDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
 
                         <!-- Average Speed Car -->
-                        <Label Content="מהירות ממוצעת - רכב (קמ&quot;ש):" FontWeight="SemiBold"/>
+                        <Label Content="Average Speed - Car (km/h):" FontWeight="SemiBold"/>
                         <TextBox Text="{Binding Configuration.AvgSpeedCar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
 
                         <!-- Average Speed Motorcycle -->
-                        <Label Content="מהירות ממוצעת - אופנוע (קמ&quot;ש):" FontWeight="SemiBold"/>
+                        <Label Content="Average Speed - Motorcycle (km/h):" FontWeight="SemiBold"/>
                         <TextBox Text="{Binding Configuration.AvgSpeedBike, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
                     </StackPanel>
@@ -106,17 +106,17 @@
                     <!-- Right Column -->
                     <StackPanel Grid.Column="1" Margin="5">
                         <!-- Average Speed Bicycle -->
-                        <Label Content="מהירות ממוצעת - אופניים (קמ&quot;ש):" FontWeight="SemiBold"/>
+                        <Label Content="Average Speed - Bicycle (km/h):" FontWeight="SemiBold"/>
                         <TextBox Text="{Binding Configuration.AvgSpeedBicycle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
 
                         <!-- Average Speed On Foot -->
-                        <Label Content="מהירות ממוצעת - רגלית (קמ&quot;ש):" FontWeight="SemiBold"/>
+                        <Label Content="Average Speed - On Foot (km/h):" FontWeight="SemiBold"/>
                         <TextBox Text="{Binding Configuration.AvgSpeedOnFoot, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Height="30" Margin="0,0,0,10"/>
 
                         <!-- Order Taking Time - Display as hours only for simplicity -->
-                        <Label Content="זמן טיפול בהזמנה (שעות):" FontWeight="SemiBold"/>
+                        <Label Content="Order Processing Time (hours):" FontWeight="SemiBold"/>
                         <TextBox Height="30" Margin="0,0,0,10">
                             <TextBox.Text>
                                 <Binding Path="Configuration.OrderTakingTime" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
@@ -128,7 +128,7 @@
                         </TextBox>
 
                         <!-- Risk Range - Display as hours only for simplicity -->
-                        <Label Content="טווח סיכון (שעות):" FontWeight="SemiBold"/>
+                        <Label Content="Risk Range (hours):" FontWeight="SemiBold"/>
                         <TextBox Height="30" Margin="0,0,0,10">
                             <TextBox.Text>
                                 <Binding Path="Configuration.RiskRange" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
@@ -142,9 +142,9 @@
                 </Grid>
 
                 <!-- Update Configuration Button -->
-                <Button Content="עדכן משתני תצורה"
+                <Button Content="Update Configuration Settings"
                         Click="btnUpdateConfig_Click"
-                        Width="200" Height="40"
+                        Width="220" Height="40"
                         Margin="10"
                         Background="#27AE60" Foreground="White"
                         FontSize="14" FontWeight="SemiBold"
@@ -156,7 +156,7 @@
         <!-- Navigation Buttons -->
         <StackPanel Grid.Row="3" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,20,0,0">
             <!-- Navigation to Courier Management -->
-            <Button Content="ניהול שליחים"
+            <Button Content="Courier Management"
                     Command="{Binding OpenCourierListCommand}"
                     Width="300" Height="50"
                     Margin="10"
@@ -165,7 +165,7 @@
                     Cursor="Hand"/>
 
             <!-- Navigation to Order Management (Disabled for Stage 5) -->
-            <Button Content="ניהול הזמנות (יופעל בשלב 6)"
+            <Button Content="Order Management (Coming in Stage 6)"
                     IsEnabled="False"
                     Width="300" Height="50"
                     Margin="10"
@@ -194,7 +194,7 @@
         <!-- Database Management Buttons -->
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,10">
             <!-- Initialize Database Button - Creates sample data (Stage 5 requirement) -->
-            <Button Content="אתחול בסיס נתונים"
+            <Button Content="Initialize Database"
                     Command="{Binding InitializeDatabaseCommand}"
                     Width="180" Height="40"
                     Margin="5"
@@ -203,7 +203,7 @@
                     Cursor="Hand"/>
 
             <!-- Reset Database Button - Clears all data (Stage 5 requirement) -->
-            <Button Content="איפוס בסיס נתונים"
+            <Button Content="Reset Database"
                     Command="{Binding ResetDatabaseCommand}"
                     Width="180" Height="40"
                     Margin="5"

@@ -66,18 +66,16 @@ namespace PL
         {
             try
             {
-                int adminId = 123456789;
-
-                CurrentTime = s_bl.Admin.GetClock(adminId);
-                Configuration = s_bl.Admin.GetConfig(adminId);
+                CurrentTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
+                Configuration = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
 
                 s_bl.Admin.AddClockObserver(ClockObserver);
                 s_bl.Admin.AddConfigObserver(ConfigObserver);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"שגיאה בטעינת המסך:\n{ex.Message}",
-                              "שגיאה",
+                MessageBox.Show($"Error loading main screen:\n{ex.Message}",
+                              "Error",
                               MessageBoxButton.OK,
                               MessageBoxImage.Error);
             }
@@ -104,19 +102,17 @@ namespace PL
         {
             try
             {
-                int adminId = 123456789;
-
                 Dispatcher.Invoke(() =>
                 {
-                    CurrentTime = s_bl.Admin.GetClock(adminId);
+                    CurrentTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
                 });
             }
             catch (Exception ex)
             {
                 Dispatcher.Invoke(() =>
                 {
-                    MessageBox.Show($"שגיאה בעדכון השעון:\n{ex.Message}",
-                                  "שגיאה",
+                    MessageBox.Show($"Error updating clock:\n{ex.Message}",
+                                  "Error",
                                   MessageBoxButton.OK,
                                   MessageBoxImage.Error);
                 });
@@ -127,19 +123,17 @@ namespace PL
         {
             try
             {
-                int adminId = 123456789;
-
                 Dispatcher.Invoke(() =>
                 {
-                    Configuration = s_bl.Admin.GetConfig(adminId);
+                    Configuration = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
                 });
             }
             catch (Exception ex)
             {
                 Dispatcher.Invoke(() =>
                 {
-                    MessageBox.Show($"שגיאה בעדכון התצורה:\n{ex.Message}",
-                                  "שגיאה",
+                    MessageBox.Show($"Error updating configuration:\n{ex.Message}",
+                                  "Error",
                                   MessageBoxButton.OK,
                                   MessageBoxImage.Error);
                 });
@@ -174,19 +168,17 @@ namespace PL
         {
             try
             {
-                int adminId = 123456789;
+                s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, unit);
                 
-                s_bl.Admin.AdvanceClock(adminId, unit);
-                
-                MessageBox.Show($"השעון קודם ב-{GetTimeUnitHebrew(unit)}", 
-                              "עדכון שעון", 
+                MessageBox.Show($"Clock advanced by {GetTimeUnitEnglish(unit)}", 
+                              "Clock Update", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"שגיאה בקידום השעון:\n{ex.Message}", 
-                              "שגיאה", 
+                MessageBox.Show($"Error advancing clock:\n{ex.Message}", 
+                              "Error", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Error);
             }
@@ -200,19 +192,17 @@ namespace PL
         {
             try
             {
-                int adminId = 123456789;
+                s_bl.Admin.SetConfig(AppConstants.TEMP_ADMIN_ID, Configuration);
                 
-                s_bl.Admin.SetConfig(adminId, Configuration);
-                
-                MessageBox.Show("משתני התצורה עודכנו בהצלחה!", 
-                              "עדכון תצורה", 
+                MessageBox.Show("Configuration settings updated successfully!", 
+                              "Update Configuration", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"שגיאה בעדכון התצורה:\n{ex.Message}", 
-                              "שגיאה", 
+                MessageBox.Show($"Error updating configuration:\n{ex.Message}", 
+                              "Error", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Error);
             }
@@ -235,8 +225,8 @@ namespace PL
         private void InitializeDatabase()
         {
             var result = MessageBox.Show(
-                "האם אתה בטוח שברצונך לאתחל את בסיס הנתונים?\nפעולה זו תיצור נתונים התחלתיים.",
-                "אישור אתחול",
+                "Are you sure you want to initialize the database?\nThis will create initial data.",
+                "Confirm Initialization",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             
@@ -248,19 +238,17 @@ namespace PL
                     
                     CloseAllWindowsExceptMain();
                     
-                    int adminId = 123456789;
+                    s_bl.Admin.InitializeDB(AppConstants.TEMP_ADMIN_ID);
                     
-                    s_bl.Admin.InitializeDB(adminId);
-                    
-                    MessageBox.Show("בסיס הנתונים אותחל בהצלחה!", 
-                                  "אתחול בסיס נתונים", 
+                    MessageBox.Show("Database initialized successfully!", 
+                                  "Database Initialization", 
                                   MessageBoxButton.OK, 
                                   MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"שגיאה באתחול בסיס הנתונים:\n{ex.Message}", 
-                                  "שגיאה", 
+                    MessageBox.Show($"Error initializing database:\n{ex.Message}", 
+                                  "Error", 
                                   MessageBoxButton.OK, 
                                   MessageBoxImage.Error);
                 }
@@ -274,8 +262,8 @@ namespace PL
         private void ResetDatabase()
         {
             var result = MessageBox.Show(
-                "⚠️ אזהרה! ⚠️\n\nהאם אתה בטוח שברצונך לאפס את בסיס הנתונים?\nכל הנתונים יימחקו!\n\nפעולה זו בלתי הפיכה!",
-                "אישור איפוס",
+                "⚠️ WARNING! ⚠️\n\nAre you sure you want to reset the database?\nAll data will be deleted!\n\nThis action is irreversible!",
+                "Confirm Reset",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
             
@@ -287,19 +275,17 @@ namespace PL
                     
                     CloseAllWindowsExceptMain();
                     
-                    int adminId = 123456789;
+                    s_bl.Admin.ResetDB(AppConstants.TEMP_ADMIN_ID);
                     
-                    s_bl.Admin.ResetDB(adminId);
-                    
-                    MessageBox.Show("בסיס הנתונים אופס בהצלחה!", 
-                                  "איפוס בסיס נתונים", 
+                    MessageBox.Show("Database reset successfully!", 
+                                  "Database Reset", 
                                   MessageBoxButton.OK, 
                                   MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"שגיאה באיפוס בסיס הנתונים:\n{ex.Message}", 
-                                  "שגיאה", 
+                    MessageBox.Show($"Error resetting database:\n{ex.Message}", 
+                                  "Error", 
                                   MessageBoxButton.OK, 
                                   MessageBoxImage.Error);
                 }
@@ -334,15 +320,15 @@ namespace PL
 
         #region Helpers
 
-        private string GetTimeUnitHebrew(BO.TimeUnit unit)
+        private string GetTimeUnitEnglish(BO.TimeUnit unit)
         {
             return unit switch
             {
-                BO.TimeUnit.Minute => "דקה",
-                BO.TimeUnit.Hour => "שעה",
-                BO.TimeUnit.Day => "יום",
-                BO.TimeUnit.Week => "שבוע",
-                _ => "יחידת זמן"
+                BO.TimeUnit.Minute => "1 minute",
+                BO.TimeUnit.Hour => "1 hour",
+                BO.TimeUnit.Day => "1 day",
+                BO.TimeUnit.Week => "1 week",
+                _ => "time unit"
             };
         }
 
