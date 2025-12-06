@@ -4,8 +4,11 @@
              xmlns:local="clr-namespace:PL"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <!-- Static resources for enum collections used in ComboBoxes -->
-        
+        <local:BoolToYesNoConverter x:Key="BoolToYesNoConverter"/>
+        <local:IdToVisibilityConverter x:Key="IdToVisibilityConverter"/>
+        <local:IsZeroConverter x:Key="IsZeroConverter"/>
+        <local:TimeSpanToHoursConverter x:Key="TimeSpanToHoursConverter"/>
+              
         <!-- Courier filter options (custom - not from BO) -->
         <local:CourierStatusCollection x:Key="CourierStatusCollectionKey"/>
         
