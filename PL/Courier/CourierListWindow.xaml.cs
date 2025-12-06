@@ -121,6 +121,7 @@ public partial class CourierListWindow : Window
                               MessageBoxButton.OK,
                               MessageBoxImage.Error);
             });
+            System.Diagnostics.Debug.WriteLine($"Error in CourierListObserver: {ex}");
         }
     }
 
@@ -141,6 +142,7 @@ public partial class CourierListWindow : Window
                           "Error",
                           MessageBoxButton.OK,
                           MessageBoxImage.Error);
+            System.Diagnostics.Debug.WriteLine($"Error registering observer: {ex}");
         }
     }
 
@@ -154,10 +156,10 @@ public partial class CourierListWindow : Window
             // Remove observer to prevent memory leaks
             s_bl.Courier.RemoveObserver(CourierListObserver);
         }
-        catch (Exception ex)
+        catch
         {
-            // Log error but don't show MessageBox as window is closing
-            System.Diagnostics.Debug.WriteLine($"Error removing observer: {ex.Message}");
+            // Ignore cleanup errors - log only
+            System.Diagnostics.Debug.WriteLine("Error removing observer during window close");
         }
     }
 
@@ -177,12 +179,21 @@ public partial class CourierListWindow : Window
                 2 => false,  // Inactive only
                 _ => null    // All
             };
-
-            // Hardcoded admin ID for Stage 5 (no login yet)
-            int adminId = 123456789;
             
-            var couriers = s_bl.Courier.GetCourierList(adminId, isActiveFilter);
+            var couriers = s_bl.Courier.GetCourierList(AppConstants.TEMP_ADMIN_ID, isActiveFilter);
             CourierList = couriers;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            MessageBox.Show("You don't have permission to view the courier list", "Authorization Error",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            System.Diagnostics.Debug.WriteLine($"Authorization error: {ex}");
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show($"Invalid operation: {ex.Message}", "Error",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            System.Diagnostics.Debug.WriteLine($"Invalid operation: {ex}");
         }
         catch (Exception ex)
         {
@@ -190,6 +201,7 @@ public partial class CourierListWindow : Window
                           "Error", 
                           MessageBoxButton.OK, 
                           MessageBoxImage.Error);
+            System.Diagnostics.Debug.WriteLine($"Unexpected error loading couriers: {ex}");
         }
     }
 
@@ -241,11 +253,8 @@ public partial class CourierListWindow : Window
 
         try
         {
-            // Hardcoded admin ID for Stage 5 (no login yet)
-            int adminId = 123456789;
-
             // 11.1.b - Call BL Delete method
-            s_bl.Courier.DeleteCourier(adminId, courier.Id);
+            s_bl.Courier.DeleteCourier(AppConstants.TEMP_ADMIN_ID, courier.Id);
 
             // 11.1.c - Success message
             MessageBox.Show(
@@ -257,15 +266,35 @@ public partial class CourierListWindow : Window
             // No need to manually reload - observer will handle it automatically!
             // LoadCouriers(); // Removed - Stage 5 requirement
         }
-        catch (Exception ex)
+        catch (UnauthorizedAccessException ex)
         {
-            // 11.1.d - Handle deletion failure
             MessageBox.Show(
-                $"Error deleting courier:\n{ex.Message}\n\n" +
-                $"The courier might be assigned to an active order and cannot be deleted.",
+                "You don't have permission to delete couriers.",
+                "Authorization Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            System.Diagnostics.Debug.WriteLine($"Authorization error: {ex}");
+        }
+        catch (InvalidOperationException ex)
+        {
+            // 11.1.d - Handle deletion failure (courier might be in use)
+            MessageBox.Show(
+                $"Cannot delete courier:\n{ex.Message}\n\n" +
+                $"The courier might be assigned to an active order.",
                 "Deletion Error",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
+            System.Diagnostics.Debug.WriteLine($"Invalid operation: {ex}");
+        }
+        catch (Exception ex)
+        {
+            // 11.1.d - Handle other deletion failures
+            MessageBox.Show(
+                $"Error deleting courier:\n{ex.Message}",
+                "Deletion Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            System.Diagnostics.Debug.WriteLine($"Unexpected error deleting courier: {ex}");
         }
     }
 }

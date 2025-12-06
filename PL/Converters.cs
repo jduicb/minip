@@ -6,22 +6,22 @@ using System.Windows.Data;
 namespace PL;
 
 /// <summary>
-/// Converter for displaying boolean values as Yes/No in Hebrew
+/// Converter for displaying boolean values as Yes/No
 /// </summary>
 public class BoolToYesNoConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is bool boolValue)
-            return boolValue ? "??" : "??";
-        return "??";
+            return boolValue ? "Yes" : "No";
+        return "No";
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is string strValue)
         {
-            return strValue == "??";
+            return strValue.Equals("Yes", StringComparison.OrdinalIgnoreCase);
         }
         throw new NotSupportedException("ConvertBack is not supported for BoolToYesNoConverter");
     }

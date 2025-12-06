@@ -89,7 +89,7 @@ public partial class CourierWindow : Window
                 IsActive = true,
                 DeliveryType = BO.DeliveryType.Foot,
                 MaxDistance = null,
-                StartDate = s_bl.Admin.GetClock(0),
+                StartDate = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID),
                 OnTimeDeliveries = 0,
                 LateDeliveries = 0,
                 CurrentOrder = null
@@ -102,8 +102,7 @@ public partial class CourierWindow : Window
             
             try
             {
-                int adminId = 123456789;
-                CurrentCourier = s_bl.Courier.GetCourierDetails(adminId, id);
+                CurrentCourier = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, id);
             }
             catch (Exception ex)
             {
@@ -123,16 +122,8 @@ public partial class CourierWindow : Window
         CancelCommand = new RelayCommand(() => Close());
         DeleteCommand = new RelayCommand(DeleteCourier, () => _courierId > 0);
 
+        // Register observers immediately for edit mode
         if (id > 0)
-        {
-            Loaded += CourierWindow_Loaded;
-            Closed += CourierWindow_Closed;
-        }
-    }
-
-    private void CourierWindow_Loaded(object sender, RoutedEventArgs e)
-    {
-        if (_courierId > 0)
         {
             try
             {
@@ -140,9 +131,11 @@ public partial class CourierWindow : Window
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Error registering observer: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Warning: Could not register observer: {ex.Message}");
             }
         }
+
+        Closed += CourierWindow_Closed;
     }
 
     private void CourierWindow_Closed(object? sender, EventArgs e)
@@ -153,9 +146,9 @@ public partial class CourierWindow : Window
             {
                 s_bl.Courier.RemoveObserver(_courierId, CourierObserver);
             }
-            catch (Exception ex)
+            catch
             {
-                System.Diagnostics.Debug.WriteLine($"Error removing observer: {ex.Message}");
+                // Ignore errors on cleanup
             }
         }
     }
@@ -166,8 +159,7 @@ public partial class CourierWindow : Window
         {
             Dispatcher.Invoke(() =>
             {
-                int adminId = 123456789;
-                CurrentCourier = s_bl.Courier.GetCourierDetails(adminId, _courierId);
+                CurrentCourier = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, _courierId);
             });
         }
         catch (Exception ex)
@@ -195,11 +187,9 @@ public partial class CourierWindow : Window
             if (!ValidateInputs())
                 return;
 
-            int adminId = 123456789;
-
             if (_courierId == 0)
             {
-                s_bl.Courier.AddCourier(adminId, CurrentCourier);
+                s_bl.Courier.AddCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier);
                 MessageBox.Show("Courier added successfully!", 
                               "Success", 
                               MessageBoxButton.OK, 
@@ -207,7 +197,7 @@ public partial class CourierWindow : Window
             }
             else
             {
-                s_bl.Courier.UpdateCourier(adminId, CurrentCourier);
+                s_bl.Courier.UpdateCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier);
                 MessageBox.Show("Courier details updated successfully!", 
                               "Success", 
                               MessageBoxButton.OK, 
@@ -250,8 +240,7 @@ public partial class CourierWindow : Window
         try
         {
             // 11.2.b - Call BL Delete method
-            int adminId = 123456789;
-            s_bl.Courier.DeleteCourier(adminId, CurrentCourier.Id);
+            s_bl.Courier.DeleteCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier.Id);
 
             // 11.2.c - Success message and close window
             MessageBox.Show("Courier deleted successfully!", 
@@ -281,36 +270,98 @@ public partial class CourierWindow : Window
         if (CurrentCourier == null)
             return false;
 
-        if (CurrentCourier.Id <= 0)
+        // ID - Israeli ID validation
+        if (!IsValidIsraeliId(CurrentCourier.Id))
         {
-            MessageBox.Show("Please enter a valid ID (National ID number)", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Invalid Israeli ID (must be 9 digits)", "Error", 
+                MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
+        // Full Name
         if (string.IsNullOrWhiteSpace(CurrentCourier.FullName))
         {
-            MessageBox.Show("Please enter full name", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Please enter full name", "Error", 
+                MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
-        if (string.IsNullOrWhiteSpace(CurrentCourier.PhoneNumber))
+        // Phone - Israeli format
+        if (!IsValidIsraeliPhone(CurrentCourier.PhoneNumber))
         {
-            MessageBox.Show("Please enter phone number", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Invalid phone number (format: 05X-XXXXXXX)", "Error",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
-        if (string.IsNullOrWhiteSpace(CurrentCourier.Email))
+        // Email
+        if (!IsValidEmail(CurrentCourier.Email))
         {
-            MessageBox.Show("Please enter email address", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Invalid email address", "Error",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
-        if (_courierId == 0 && string.IsNullOrWhiteSpace(CurrentCourier.Password))
+        // Password (new couriers only)
+        if (_courierId == 0 && !IsValidPassword(CurrentCourier.Password))
         {
-            MessageBox.Show("Please enter password", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show($"Password must be at least {AppConstants.MIN_PASSWORD_LENGTH} characters", "Error",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Validates Israeli ID number format
+    /// </summary>
+    private bool IsValidIsraeliId(int id)
+    {
+        string idStr = id.ToString();
+        return idStr.Length == AppConstants.ISRAELI_ID_LENGTH && idStr.All(char.IsDigit);
+    }
+
+    /// <summary>
+    /// Validates Israeli phone number format
+    /// </summary>
+    private bool IsValidIsraeliPhone(string? phone)
+    {
+        if (string.IsNullOrWhiteSpace(phone)) 
+            return false;
+        
+        // Format: 05X-XXXXXXX or 05XXXXXXXX
+        var cleanPhone = phone.Replace("-", "").Replace(" ", "");
+        return cleanPhone.Length == AppConstants.ISRAELI_PHONE_LENGTH && 
+               cleanPhone.StartsWith("05") && 
+               cleanPhone.All(char.IsDigit);
+    }
+
+    /// <summary>
+    /// Validates email address format
+    /// </summary>
+    private bool IsValidEmail(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) 
+            return false;
+        
+        try
+        {
+            var addr = new System.Net.Mail.MailAddress(email);
+            return addr.Address == email;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Validates password strength
+    /// </summary>
+    private bool IsValidPassword(string? password)
+    {
+        return !string.IsNullOrWhiteSpace(password) && 
+               password.Length >= AppConstants.MIN_PASSWORD_LENGTH;
     }
 }
