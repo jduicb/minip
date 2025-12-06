@@ -72,6 +72,7 @@ public partial class CourierListWindow : Window
 
     public ICommand AddCourierCommand { get; }
     public ICommand OpenCourierCommand { get; }
+    public ICommand DeleteCourierCommand { get; }
 
     #endregion
 
@@ -85,6 +86,7 @@ public partial class CourierListWindow : Window
         // Initialize commands
         AddCourierCommand = new RelayCommand(AddCourier);
         OpenCourierCommand = new RelayCommand(OpenCourier, () => SelectedCourier != null);
+        DeleteCourierCommand = new RelayCommand<BO.CourierInList>(DeleteCourier);
 
         // Load initial data
         LoadCouriers();
@@ -114,8 +116,8 @@ public partial class CourierListWindow : Window
         {
             Dispatcher.Invoke(() =>
             {
-                MessageBox.Show($"שגיאה בעדכון רשימת השליחים:\n{ex.Message}",
-                              "שגיאה",
+                MessageBox.Show($"Error updating courier list:\n{ex.Message}",
+                              "Error",
                               MessageBoxButton.OK,
                               MessageBoxImage.Error);
             });
@@ -135,8 +137,8 @@ public partial class CourierListWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"שגיאה ברישום משקיף:\n{ex.Message}",
-                          "שגיאה",
+            MessageBox.Show($"Error registering observer:\n{ex.Message}",
+                          "Error",
                           MessageBoxButton.OK,
                           MessageBoxImage.Error);
         }
@@ -171,9 +173,9 @@ public partial class CourierListWindow : Window
             // Get filter based on FilterIndex
             bool? isActiveFilter = FilterIndex switch
             {
-                1 => true,   // פעילים בלבד
-                2 => false,  // לא פעילים בלבד
-                _ => null    // הכל
+                1 => true,   // Active only
+                2 => false,  // Inactive only
+                _ => null    // All
             };
 
             // Hardcoded admin ID for Stage 5 (no login yet)
@@ -184,8 +186,8 @@ public partial class CourierListWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"שגיאה בטעינת רשימת השליחים:\n{ex.Message}", 
-                          "שגיאה", 
+            MessageBox.Show($"Error loading courier list:\n{ex.Message}", 
+                          "Error", 
                           MessageBoxButton.OK, 
                           MessageBoxImage.Error);
         }
@@ -197,7 +199,7 @@ public partial class CourierListWindow : Window
     private void AddCourier()
     {
         var courierWindow = new CourierWindow();
-        courierWindow.ShowDialog();
+        courierWindow.Show();
         // No need to manually reload - observer will handle it automatically!
         // LoadCouriers(); // Removed - Stage 5 requirement
     }
@@ -210,8 +212,60 @@ public partial class CourierListWindow : Window
         if (SelectedCourier != null)
         {
             var courierWindow = new CourierWindow(SelectedCourier.Id);
-            courierWindow.ShowDialog();
-           
+            courierWindow.Show();
+        }
+    }
+
+    /// <summary>
+    /// Deletes a courier from the list after confirmation
+    /// Stage 5 requirement - Section 11
+    /// </summary>
+    /// <param name="courier">The courier to delete</param>
+    private void DeleteCourier(BO.CourierInList? courier)
+    {
+        if (courier == null)
+            return;
+
+        // 11.1.a - Confirm deletion with user
+        var result = MessageBox.Show(
+            $"Are you sure you want to delete this courier?\n\n" +
+            $"Name: {courier.Name}\n" +
+            $"ID: {courier.Id}\n\n" +
+            $"This action cannot be undone!",
+            "Confirm Deletion",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            // Hardcoded admin ID for Stage 5 (no login yet)
+            int adminId = 123456789;
+
+            // 11.1.b - Call BL Delete method
+            s_bl.Courier.DeleteCourier(adminId, courier.Id);
+
+            // 11.1.c - Success message
+            MessageBox.Show(
+                $"Courier '{courier.Name}' deleted successfully!",
+                "Deletion Successful",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            // No need to manually reload - observer will handle it automatically!
+            // LoadCouriers(); // Removed - Stage 5 requirement
+        }
+        catch (Exception ex)
+        {
+            // 11.1.d - Handle deletion failure
+            MessageBox.Show(
+                $"Error deleting courier:\n{ex.Message}\n\n" +
+                $"The courier might be assigned to an active order and cannot be deleted.",
+                "Deletion Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
     }
 }

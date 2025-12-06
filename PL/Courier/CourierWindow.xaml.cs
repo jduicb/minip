@@ -41,7 +41,7 @@ public partial class CourierWindow : Window
 
     public static readonly DependencyProperty WindowTitleProperty =
         DependencyProperty.Register("WindowTitle", typeof(string), 
-            typeof(CourierWindow), new PropertyMetadata("????? ???? ???"));
+            typeof(CourierWindow), new PropertyMetadata("Add New Courier"));
 
     /// <summary>
     /// DependencyProperty for ButtonText
@@ -54,7 +54,7 @@ public partial class CourierWindow : Window
 
     public static readonly DependencyProperty ButtonTextProperty =
         DependencyProperty.Register("ButtonText", typeof(string), 
-            typeof(CourierWindow), new PropertyMetadata("????"));
+            typeof(CourierWindow), new PropertyMetadata("Add"));
 
     #endregion
 
@@ -62,6 +62,7 @@ public partial class CourierWindow : Window
 
     public ICommand SaveCommand { get; }
     public ICommand CancelCommand { get; }
+    public ICommand DeleteCommand { get; }
 
     #endregion
 
@@ -75,8 +76,8 @@ public partial class CourierWindow : Window
 
         if (id == 0)
         {
-            WindowTitle = "????? ???? ???";
-            ButtonText = "????";
+            WindowTitle = "Add New Courier";
+            ButtonText = "Add";
             
             CurrentCourier = new BO.Courier
             {
@@ -96,8 +97,8 @@ public partial class CourierWindow : Window
         }
         else
         {
-            WindowTitle = "????? ???? ????";
-            ButtonText = "????";
+            WindowTitle = "Edit Existing Courier";
+            ButtonText = "Update";
             
             try
             {
@@ -106,8 +107,8 @@ public partial class CourierWindow : Window
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"????? ?????? ???? ????:\n{ex.Message}", 
-                              "?????", 
+                MessageBox.Show($"Error loading existing courier:\n{ex.Message}", 
+                              "Error", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Error);
                 
@@ -120,6 +121,7 @@ public partial class CourierWindow : Window
 
         SaveCommand = new RelayCommand(SaveCourier, () => CurrentCourier != null);
         CancelCommand = new RelayCommand(() => Close());
+        DeleteCommand = new RelayCommand(DeleteCourier, () => _courierId > 0);
 
         if (id > 0)
         {
@@ -172,8 +174,8 @@ public partial class CourierWindow : Window
         {
             Dispatcher.Invoke(() =>
             {
-                MessageBox.Show($"????? ?????? ????? ?????:\n{ex.Message}",
-                              "?????",
+                MessageBox.Show($"Error updating courier data:\n{ex.Message}",
+                              "Error",
                               MessageBoxButton.OK,
                               MessageBoxImage.Error);
             });
@@ -198,16 +200,16 @@ public partial class CourierWindow : Window
             if (_courierId == 0)
             {
                 s_bl.Courier.AddCourier(adminId, CurrentCourier);
-                MessageBox.Show("????? ???? ??????!", 
-                              "?????", 
+                MessageBox.Show("Courier added successfully!", 
+                              "Success", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Information);
             }
             else
             {
                 s_bl.Courier.UpdateCourier(adminId, CurrentCourier);
-                MessageBox.Show("???? ????? ?????? ??????!", 
-                              "?????", 
+                MessageBox.Show("Courier details updated successfully!", 
+                              "Success", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Information);
             }
@@ -216,10 +218,58 @@ public partial class CourierWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"????? ?????? ????? ?????:\n{ex.Message}", 
-                          "?????", 
+            MessageBox.Show($"Error saving courier data:\n{ex.Message}", 
+                          "Error", 
                           MessageBoxButton.OK, 
                           MessageBoxImage.Error);
+        }
+    }
+
+    /// <summary>
+    /// Deletes the current courier
+    /// Stage 5 requirement - Section 11.2
+    /// </summary>
+    private void DeleteCourier()
+    {
+        if (CurrentCourier == null || _courierId == 0)
+            return;
+
+        // 11.2.a - Confirm deletion with user
+        var result = MessageBox.Show(
+            $"Are you sure you want to delete this courier?\n\n" +
+            $"Name: {CurrentCourier.FullName}\n" +
+            $"ID: {CurrentCourier.Id}\n\n" +
+            $"This action cannot be undone!",
+            "Confirm Deletion",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            // 11.2.b - Call BL Delete method
+            int adminId = 123456789;
+            s_bl.Courier.DeleteCourier(adminId, CurrentCourier.Id);
+
+            // 11.2.c - Success message and close window
+            MessageBox.Show("Courier deleted successfully!", 
+                          "Success", 
+                          MessageBoxButton.OK, 
+                          MessageBoxImage.Information);
+
+            Close();
+        }
+        catch (Exception ex)
+        {
+            // 11.2.d - Handle deletion failure
+            MessageBox.Show(
+                $"Error deleting courier:\n{ex.Message}\n\n" +
+                $"The courier might be assigned to an active order and cannot be deleted.",
+                "Deletion Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
     }
 
@@ -233,31 +283,31 @@ public partial class CourierWindow : Window
 
         if (CurrentCourier.Id <= 0)
         {
-            MessageBox.Show("?? ????? ???? ???? (????? ????)", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Please enter a valid ID (National ID number)", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
         if (string.IsNullOrWhiteSpace(CurrentCourier.FullName))
         {
-            MessageBox.Show("?? ????? ?? ???", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Please enter full name", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
         if (string.IsNullOrWhiteSpace(CurrentCourier.PhoneNumber))
         {
-            MessageBox.Show("?? ????? ???? ?????", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Please enter phone number", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
         if (string.IsNullOrWhiteSpace(CurrentCourier.Email))
         {
-            MessageBox.Show("?? ????? ????? ??????", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Please enter email address", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
         if (_courierId == 0 && string.IsNullOrWhiteSpace(CurrentCourier.Password))
         {
-            MessageBox.Show("?? ????? ?????", "?????", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Please enter password", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 

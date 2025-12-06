@@ -61,9 +61,9 @@ internal class CourierStatusCollection : IEnumerable
 {
     static readonly IEnumerable<string> s_statuses = new List<string>
     {
-        "???",
-        "?????? ????",
-        "?? ?????? ????"
+        "All",
+        "Active Only",
+        "Inactive Only"
     };
 
     public IEnumerator GetEnumerator() => s_statuses.GetEnumerator();
