@@ -101,20 +101,21 @@ public partial class CourierListWindow : Window
     /// Observer method for courier list changes
     /// Called by BL.ObserverManager whenever the courier list is updated
     /// Stage 5 requirement - פרק 8.ו
+    /// Uses async Dispatcher to prevent UI freezing
     /// </summary>
-    private void CourierListObserver()
+    private async void CourierListObserver()
     {
         try
         {
-            // Must use Dispatcher because this might be called from a different thread
-            Dispatcher.Invoke(() =>
+            // Use InvokeAsync with Background priority to prevent UI blocking
+            await Dispatcher.InvokeAsync(() =>
             {
                 LoadCouriers();
-            });
+            }, System.Windows.Threading.DispatcherPriority.Background);
         }
         catch (Exception ex)
         {
-            Dispatcher.Invoke(() =>
+            await Dispatcher.InvokeAsync(() =>
             {
                 MessageBox.Show($"Error updating courier list:\n{ex.Message}",
                               "Error",

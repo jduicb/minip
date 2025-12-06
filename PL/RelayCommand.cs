@@ -54,8 +54,13 @@ public class RelayCommand<T> : ICommand
         if (parameter is T typedParameter)
             return _canExecute(typedParameter);
         
-        if (parameter == null && typeof(T).IsClass)
-            return _canExecute(default);
+        if (parameter == null)
+        {
+            // Handle nullable value types (e.g., Nullable<int>)
+            var nullableType = Nullable.GetUnderlyingType(typeof(T));
+            if (nullableType != null || !typeof(T).IsValueType)
+                return _canExecute(default);
+        }
         
         return false;
     }
@@ -64,7 +69,12 @@ public class RelayCommand<T> : ICommand
     {
         if (parameter is T typedParameter)
             _execute(typedParameter);
-        else if (parameter == null && typeof(T).IsClass)
-            _execute(default);
+        else if (parameter == null)
+        {
+            // Handle nullable value types
+            var nullableType = Nullable.GetUnderlyingType(typeof(T));
+            if (nullableType != null || !typeof(T).IsValueType)
+                _execute(default);
+        }
     }
 }

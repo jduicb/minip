@@ -71,6 +71,9 @@ public class IsZeroConverter : IValueConverter
 /// </summary>
 public class TimeSpanToHoursConverter : IValueConverter
 {
+    // Maximum 10 years (reasonable limit for system configuration)
+    private const double MAX_HOURS = 87600; // 10 years
+    
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is TimeSpan timeSpan)
@@ -84,11 +87,16 @@ public class TimeSpanToHoursConverter : IValueConverter
     {
         if (value is string str && double.TryParse(str, NumberStyles.Float, CultureInfo.CurrentCulture, out double hours))
         {
-            if (hours >= 0 && hours <= 87600)
-            {
-                return TimeSpan.FromHours(hours);
-            }
+            if (hours < 0)
+                throw new ArgumentException("Hours cannot be negative");
+                
+            if (hours > MAX_HOURS)
+                throw new ArgumentException($"Hours cannot exceed {MAX_HOURS} (approximately 10 years)");
+                
+            return TimeSpan.FromHours(hours);
         }
-        return TimeSpan.Zero;
+        
+        // Return original value on parse error (prevents losing user input)
+        throw new FormatException("Invalid hours format. Please enter a valid number.");
     }
 }

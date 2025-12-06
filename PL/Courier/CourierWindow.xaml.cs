@@ -153,18 +153,18 @@ public partial class CourierWindow : Window
         }
     }
 
-    private void CourierObserver()
+    private async void CourierObserver()
     {
         try
         {
-            Dispatcher.Invoke(() =>
+            await Dispatcher.InvokeAsync(() =>
             {
                 CurrentCourier = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, _courierId);
-            });
+            }, System.Windows.Threading.DispatcherPriority.Background);
         }
         catch (Exception ex)
         {
-            Dispatcher.Invoke(() =>
+            await Dispatcher.InvokeAsync(() =>
             {
                 MessageBox.Show($"Error updating courier data:\n{ex.Message}",
                               "Error",

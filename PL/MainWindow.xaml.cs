@@ -98,18 +98,18 @@ namespace PL
 
         #region Observers
 
-        private void ClockObserver()
+        private async void ClockObserver()
         {
             try
             {
-                Dispatcher.Invoke(() =>
+                await Dispatcher.InvokeAsync(() =>
                 {
                     CurrentTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
-                });
+                }, System.Windows.Threading.DispatcherPriority.Background);
             }
             catch (Exception ex)
             {
-                Dispatcher.Invoke(() =>
+                await Dispatcher.InvokeAsync(() =>
                 {
                     MessageBox.Show($"Error updating clock:\n{ex.Message}",
                                   "Error",
@@ -119,18 +119,18 @@ namespace PL
             }
         }
 
-        private void ConfigObserver()
+        private async void ConfigObserver()
         {
             try
             {
-                Dispatcher.Invoke(() =>
+                await Dispatcher.InvokeAsync(() =>
                 {
                     Configuration = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
-                });
+                }, System.Windows.Threading.DispatcherPriority.Background);
             }
             catch (Exception ex)
             {
-                Dispatcher.Invoke(() =>
+                await Dispatcher.InvokeAsync(() =>
                 {
                     MessageBox.Show($"Error updating configuration:\n{ex.Message}",
                                   "Error",
