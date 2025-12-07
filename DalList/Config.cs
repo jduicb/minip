@@ -22,7 +22,7 @@ internal static class Config
 
     internal static DateTime Clock { get; set; } = DateTime.Now;
 
-    internal static int ManagerId { get; set; } = 123456782; // Valid Israeli ID with checksum
+    internal static int ManagerId { get; set; } = 123456789;
     internal static string ManagerPassword { get; set; } = "admin123";
 
     internal static string? CompanyAddress { get; set; } = null;
@@ -49,7 +49,7 @@ internal static class Config
         nextCourierId = startCourierId;
       
         Clock = DateTime.Now;
-        ManagerId = 123456782; // Valid Israeli ID with checksum
+        ManagerId = 123456789;
         ManagerPassword = "admin123";
         CompanyAddress = "Dizengoff St 50, Tel Aviv";
         Latitude = 32.0853;

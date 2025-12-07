@@ -139,8 +139,8 @@ namespace Dal
             // general defaults
             Clock = DateTime.Now;
 
-            ManagerId = 123456782;  // Valid Israeli ID with checksum
-            ManagerPassword = "admin123";  // Default manager password
+            ManagerId = 123456789;
+            ManagerPassword = "admin123";
 
             CompanyAddress = "Dizengoff St 50, Tel Aviv";
             Latitude = 32.0853;
@@ -148,15 +148,14 @@ namespace Dal
 
             MaxDeliveryDistance = 50;
 
-            AvgSpeedCar = 50.0;      // Average car speed in city: 50 km/h
-            AvgSpeedBike = 30.0;     // Average motorcycle speed in city: 30 km/h
-            AvgSpeedBicycle = 15.0;  // Average bicycle speed: 15 km/h
-            AvgSpeedOnFoot = 5.0;    // Average walking speed: 5 km/h
+            AvgSpeedCar = 50.0;
+            AvgSpeedBike = 30.0;
+            AvgSpeedBicycle = 15.0;
+            AvgSpeedOnFoot = 5.0;
             
-            // ✅ FIX: Initialize time spans with reasonable defaults instead of Zero
-            OrderTakingTime = TimeSpan.FromHours(24);  // 24 hours to complete delivery
-            RiskRange = TimeSpan.FromHours(6);         // 6 hours risk window
-            Inactivity = TimeSpan.FromDays(7);         // 7 days inactivity period
+            OrderTakingTime = TimeSpan.FromHours(24);
+            RiskRange = TimeSpan.FromHours(6);
+            Inactivity = TimeSpan.FromDays(7);
         }
     }
 }
