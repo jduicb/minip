@@ -40,21 +40,9 @@ namespace PL
 
         #endregion
 
-        #region Commands
-
-        public ICommand OpenCourierListCommand { get; }
-        public ICommand InitializeDatabaseCommand { get; }
-        public ICommand ResetDatabaseCommand { get; }
-
-        #endregion
-
         public MainWindow()
         {
             InitializeComponent();
-
-            OpenCourierListCommand = new RelayCommand(OpenCourierList);
-            InitializeDatabaseCommand = new RelayCommand(InitializeDatabase);
-            ResetDatabaseCommand = new RelayCommand(ResetDatabase);
 
             Loaded += MainWindow_Loaded;
             Closed += MainWindow_Closed;
@@ -98,18 +86,18 @@ namespace PL
 
         #region Observers
 
-        private async void ClockObserver()
+        private void ClockObserver()
         {
             try
             {
-                await Dispatcher.InvokeAsync(() =>
+                Dispatcher.Invoke(() =>
                 {
                     CurrentTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
-                }, System.Windows.Threading.DispatcherPriority.Background);
+                });
             }
             catch (Exception ex)
             {
-                await Dispatcher.InvokeAsync(() =>
+                Dispatcher.Invoke(() =>
                 {
                     MessageBox.Show($"Error updating clock:\n{ex.Message}",
                                   "Error",
@@ -119,18 +107,18 @@ namespace PL
             }
         }
 
-        private async void ConfigObserver()
+        private void ConfigObserver()
         {
             try
             {
-                await Dispatcher.InvokeAsync(() =>
+                Dispatcher.Invoke(() =>
                 {
                     Configuration = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
-                }, System.Windows.Threading.DispatcherPriority.Background);
+                });
             }
             catch (Exception ex)
             {
-                await Dispatcher.InvokeAsync(() =>
+                Dispatcher.Invoke(() =>
                 {
                     MessageBox.Show($"Error updating configuration:\n{ex.Message}",
                                   "Error",
@@ -212,133 +200,105 @@ namespace PL
 
         #region Navigation
 
-        private void OpenCourierList()
+        private void btnOpenCourierList_Click(object sender, RoutedEventArgs e)
         {
             var courierListWindow = new CourierListWindow();
             courierListWindow.Show();
+        }
+
+        private void btnOpenOrderList_Click(object sender, RoutedEventArgs e)
+        {
+            var orderListWindow = new Order.OrderListWindow();
+            orderListWindow.Show();
         }
 
         #endregion
 
         #region Database Operations
 
-        private void InitializeDatabase()
+        private void InitializeDatabase_Click(object sender, RoutedEventArgs e)
         {
-            System.Diagnostics.Debug.WriteLine("InitializeDatabase called");
-            
             var result = MessageBox.Show(
-                "Are you sure you want to initialize the database?\nThis will create initial data.",
-                "Confirm Initialization",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-            
-            System.Diagnostics.Debug.WriteLine($"User response: {result}");
-            
-            if (result == MessageBoxResult.Yes)
-            {
-                try
-                {
-                    System.Diagnostics.Debug.WriteLine("Starting initialization...");
-                    Mouse.OverrideCursor = Cursors.Wait;
-                    
-                    CloseAllWindowsExceptMain();
-                    
-                    System.Diagnostics.Debug.WriteLine("Calling s_bl.Admin.InitializeDB...");
-                    s_bl.Admin.InitializeDB(AppConstants.TEMP_ADMIN_ID);
-                    System.Diagnostics.Debug.WriteLine("InitializeDB completed successfully");
-                    
-                    MessageBox.Show("Database initialized successfully!", 
-                                  "Database Initialization", 
-                                  MessageBoxButton.OK, 
-                                  MessageBoxImage.Information);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"ERROR in InitializeDatabase: {ex}");
-                    MessageBox.Show($"Error initializing database:\n\n{ex.Message}\n\nStack Trace:\n{ex.StackTrace}", 
-                                  "Error", 
-                                  MessageBoxButton.OK, 
-                                  MessageBoxImage.Error);
-                }
-                finally
-                {
-                    Mouse.OverrideCursor = null;
-                    System.Diagnostics.Debug.WriteLine("InitializeDatabase finished");
-                }
-            }
-            else
-            {
-                System.Diagnostics.Debug.WriteLine("User cancelled initialization");
-            }
-        }
-
-        private void ResetDatabase()
-        {
-            System.Diagnostics.Debug.WriteLine("ResetDatabase called");
-            
-            var result = MessageBox.Show(
-                "⚠️ WARNING! ⚠️\n\nAre you sure you want to reset the database?\nAll data will be deleted!\n\nThis action is irreversible!",
-                "Confirm Reset",
+                "Are you sure you want to initialize the database?\nThis will recreate initial sample data.",
+                "Initialize Database",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
-            
-            System.Diagnostics.Debug.WriteLine($"User response: {result}");
-            
-            if (result == MessageBoxResult.Yes)
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            try
             {
-                try
+                foreach (Window win in Application.Current.Windows.Cast<Window>().ToList())
                 {
-                    System.Diagnostics.Debug.WriteLine("Starting reset...");
-                    Mouse.OverrideCursor = Cursors.Wait;
-                    
-                    CloseAllWindowsExceptMain();
-                    
-                    System.Diagnostics.Debug.WriteLine("Calling s_bl.Admin.ResetDB...");
-                    s_bl.Admin.ResetDB(AppConstants.TEMP_ADMIN_ID);
-                    System.Diagnostics.Debug.WriteLine("ResetDB completed successfully");
-                    
-                    MessageBox.Show("Database reset successfully!", 
-                                  "Database Reset", 
-                                  MessageBoxButton.OK, 
-                                  MessageBoxImage.Information);
+                    if (win != this)
+                        win.Close();
                 }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"ERROR in ResetDatabase: {ex}");
-                    MessageBox.Show($"Error resetting database:\n\n{ex.Message}\n\nStack Trace:\n{ex.StackTrace}", 
-                                  "Error", 
-                                  MessageBoxButton.OK, 
-                                  MessageBoxImage.Error);
-                }
-                finally
-                {
-                    Mouse.OverrideCursor = null;
-                    System.Diagnostics.Debug.WriteLine("ResetDatabase finished");
-                }
+
+                Mouse.OverrideCursor = Cursors.Wait;
+
+                s_bl.Admin.InitializeDB(AppConstants.TEMP_ADMIN_ID);
+
+                MessageBox.Show(
+                    "Database was initialized successfully.",
+                    "Success",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
             }
-            else
+            catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine("User cancelled reset");
+                MessageBox.Show(
+                    ex.Message,
+                    "Error while initializing database",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
             }
         }
 
-        private void CloseAllWindowsExceptMain()
+        private void ResetDatabase_Click(object sender, RoutedEventArgs e)
         {
-            var windowsToClose = Application.Current.Windows
-                .Cast<Window>()
-                .Where(w => w != this)
-                .ToList();
-            
-            foreach (var window in windowsToClose)
+            var result = MessageBox.Show(
+                "Are you sure you want to reset the database?\nAll data will be deleted.",
+                "Reset Database",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            try
             {
-                try
+                foreach (Window win in Application.Current.Windows.Cast<Window>().ToList())
                 {
-                    window.Close();
+                    if (win != this)
+                        win.Close();
                 }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"Error closing window: {ex.Message}");
-                }
+
+                Mouse.OverrideCursor = Cursors.Wait;
+
+                s_bl.Admin.ResetDB(AppConstants.TEMP_ADMIN_ID);
+
+                MessageBox.Show(
+                    "Database was reset successfully.",
+                    "Success",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Error while resetting database",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
             }
         }
 

@@ -1,0 +1,222 @@
+<Window x:Class="PL.Order.OrderListWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PL.Order"
+        xmlns:pl="clr-namespace:PL"
+        mc:Ignorable="d"
+        Title="Order List" Height="640" Width="1200"
+        WindowStartupLocation="CenterScreen"
+        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+    
+    <!--External Grid-->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40*"/>
+            <RowDefinition Height="500*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!--Inner Grid - Top Row (Grid.Row="0") - Filters-->
+        <Grid Grid.Row="0" Background="#ECF0F1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!--Filter by Order Status-->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="5">
+                <Label Content="Filter by Status:" VerticalAlignment="Center" Margin="5,0"/>
+                <ComboBox HorizontalAlignment="Stretch"
+                          VerticalAlignment="Center"
+                          Width="150"
+                          Margin="5"
+                          ItemsSource="{Binding Source={StaticResource OrderStatusCollectionKey}}"
+                          SelectedItem="{Binding SelectedOrderStatus, Mode=TwoWay}"/>
+            </StackPanel>
+
+            <!--Filter by Order Type-->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="5">
+                <Label Content="Filter by Type:" VerticalAlignment="Center" Margin="5,0"/>
+                <ComboBox HorizontalAlignment="Stretch"
+                          VerticalAlignment="Center"
+                          Width="150"
+                          Margin="5"
+                          ItemsSource="{Binding Source={StaticResource OrderTypeCollectionKey}}"
+                          SelectedItem="{Binding SelectedOrderType, Mode=TwoWay}"/>
+            </StackPanel>
+        </Grid>
+
+        <!--Middle Row - DataGrid for displaying order list (Grid.Row="1")-->
+        <DataGrid Grid.Row="1" 
+                  Margin="10"
+                  ItemsSource="{Binding OrderList}"
+                  SelectedItem="{Binding SelectedOrder, Mode=TwoWay}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  CanUserResizeRows="False"
+                  GridLinesVisibility="Horizontal"
+                  AlternatingRowBackground="#F5F5F5"
+                  MouseDoubleClick="DataGrid_MouseDoubleClick">
+            <DataGrid.Columns>
+                <!--Column: Order ID-->
+                <DataGridTextColumn Header="Order ID" Width="80" Binding="{Binding OrderId}">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                
+                <!--Column: Order Type-->
+                <DataGridTextColumn Header="Type" Width="100" Binding="{Binding OrderType}"/>
+                
+                <!--Column: Air Distance-->
+                <DataGridTextColumn Header="Distance (km)" Width="110" Binding="{Binding AirDistance, StringFormat=N2}"/>
+                
+                <!--Column: Order Status-->
+                <DataGridTemplateColumn Header="Status" Width="120">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border CornerRadius="3" Padding="5,2">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding OrderStatus}" Value="Open">
+                                                <Setter Property="Background" Value="#3498DB"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding OrderStatus}" Value="InTreatment">
+                                                <Setter Property="Background" Value="#F39C12"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding OrderStatus}" Value="Supplied">
+                                                <Setter Property="Background" Value="#27AE60"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding OrderStatus}" Value="Cancelled">
+                                                <Setter Property="Background" Value="#95A5A6"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding OrderStatus}" Value="Refused">
+                                                <Setter Property="Background" Value="#E74C3C"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding OrderStatus}" 
+                                           Foreground="White"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                
+                <!--Column: Schedule Status-->
+                <DataGridTemplateColumn Header="Schedule" Width="100">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ScheduleStatus}" Value="OnTime">
+                                                <Setter Property="Foreground" Value="Green"/>
+                                                <Setter Property="Text" Value="? On Time"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ScheduleStatus}" Value="InRisk">
+                                                <Setter Property="Foreground" Value="Orange"/>
+                                                <Setter Property="Text" Value="? At Risk"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ScheduleStatus}" Value="Late">
+                                                <Setter Property="Foreground" Value="Red"/>
+                                                <Setter Property="Text" Value="? Late"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                
+                <!--Column: Remaining Time-->
+                <DataGridTextColumn Header="Time Left" Width="110">
+                    <DataGridTextColumn.Binding>
+                        <Binding Path="RemainingTime" StringFormat="{}{0:hh\:mm\:ss}"/>
+                    </DataGridTextColumn.Binding>
+                </DataGridTextColumn>
+                
+                <!--Column: Completion Time-->
+                <DataGridTextColumn Header="Completion" Width="110">
+                    <DataGridTextColumn.Binding>
+                        <Binding Path="CompletionTime" StringFormat="{}{0:hh\:mm\:ss}"/>
+                    </DataGridTextColumn.Binding>
+                </DataGridTextColumn>
+                
+                <!--Column: Total Deliveries-->
+                <DataGridTextColumn Header="Deliveries" Width="90" Binding="{Binding TotalDeliveries}">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                
+                <!--Column: Actions - Cancel Button-->
+                <DataGridTemplateColumn Header="Actions" Width="100">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="? Cancel"
+                                    Background="#E67E22"
+                                    Foreground="White"
+                                    BorderThickness="0"
+                                    Padding="8,3"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand"
+                                    Click="CancelOrder_Click"
+                                    Tag="{Binding OrderId}"
+                                    ToolTip="Cancel this order">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Style.Triggers>
+                                            <!-- Disable if order is already completed/cancelled -->
+                                            <DataTrigger Binding="{Binding OrderStatus}" Value="Supplied">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                                <Setter Property="Opacity" Value="0.5"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding OrderStatus}" Value="Cancelled">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                                <Setter Property="Opacity" Value="0.5"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding OrderStatus}" Value="Refused">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                                <Setter Property="Opacity" Value="0.5"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!--Bottom Row - Button to add new order-->
+        <Button Grid.Row="2"
+                Content="Add New Order"
+                Click="AddOrderButton_Click"
+                Width="150"
+                Height="40"
+                FontSize="16"
+                FontWeight="SemiBold"
+                Background="#27AE60"
+                Foreground="White"
+                BorderThickness="0"
+                Margin="10"
+                HorizontalAlignment="Center"
+                Cursor="Hand"/>
+    </Grid>
+</Window>

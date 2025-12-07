@@ -66,6 +66,63 @@ public class IsZeroConverter : IValueConverter
 }
 
 /// <summary>
+/// Converter that returns true when in Update mode (ID > 0), false in Add mode
+/// Used for setting IsReadOnly on fields that cannot be edited after creation
+/// Stage 5 requirement - Section 9.8
+/// </summary>
+public class ConvertUpdateToTrue : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        // Returns true if ID > 0 (Update mode), false if ID = 0 (Add mode)
+        return value is int id && id > 0;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotSupportedException("ConvertBack is not supported for ConvertUpdateToTrue");
+    }
+}
+
+/// <summary>
+/// Converter that returns Visible when in Update mode (ID > 0), Collapsed in Add mode
+/// Used for showing elements only in Update mode (e.g., statistics, delete button)
+/// Stage 5 requirement - Section 9.8
+/// </summary>
+public class ConvertUpdateToVisible : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        // Show only in Update mode (ID > 0)
+        return (value is int id && id > 0) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotSupportedException("ConvertBack is not supported for ConvertUpdateToVisible");
+    }
+}
+
+/// <summary>
+/// Converter that returns Visible when in Add mode (ID = 0), Collapsed in Update mode
+/// Used for showing elements only in Add mode
+/// Stage 5 requirement - Section 9.8
+/// </summary>
+public class ConvertAddToVisible : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        // Show only in Add mode (ID = 0)
+        return (value is int id && id == 0) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotSupportedException("ConvertBack is not supported for ConvertAddToVisible");
+    }
+}
+
+/// <summary>
 /// Converter for editing TimeSpan values as hours (double) in TextBox
 /// Converts TimeSpan to hours for display and hours back to TimeSpan for binding
 /// </summary>

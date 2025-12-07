@@ -4,9 +4,13 @@
              xmlns:local="clr-namespace:PL"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
+        <!-- Converters -->
         <local:BoolToYesNoConverter x:Key="BoolToYesNoConverter"/>
         <local:IdToVisibilityConverter x:Key="IdToVisibilityConverter"/>
         <local:IsZeroConverter x:Key="IsZeroConverter"/>
+        <local:ConvertUpdateToTrue x:Key="ConvertUpdateToTrue"/>
+        <local:ConvertUpdateToVisible x:Key="ConvertUpdateToVisible"/>
+        <local:ConvertAddToVisible x:Key="ConvertAddToVisible"/>
         <local:TimeSpanToHoursConverter x:Key="TimeSpanToHoursConverter"/>
               
         <!-- Courier filter options (custom - not from BO) -->

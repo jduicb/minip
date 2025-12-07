@@ -1,6 +1,5 @@
 using System;
 using System.Windows;
-using System.Windows.Input;
 
 namespace PL.Courier;
 
@@ -58,14 +57,6 @@ public partial class CourierWindow : Window
 
     #endregion
 
-    #region Commands
-
-    public ICommand SaveCommand { get; }
-    public ICommand CancelCommand { get; }
-    public ICommand DeleteCommand { get; }
-
-    #endregion
-
     /// <summary>
     /// Constructor - supports both Add and Edit modes
     /// </summary>
@@ -116,11 +107,6 @@ public partial class CourierWindow : Window
         }
 
         InitializeComponent();
-        DataContext = this;
-
-        SaveCommand = new RelayCommand(SaveCourier, () => CurrentCourier != null);
-        CancelCommand = new RelayCommand(() => Close());
-        DeleteCommand = new RelayCommand(DeleteCourier, () => _courierId > 0);
 
         // Register observers immediately for edit mode
         if (id > 0)
@@ -138,6 +124,8 @@ public partial class CourierWindow : Window
         Closed += CourierWindow_Closed;
     }
 
+    #region Observer Pattern (Stage 5 - simplified)
+
     private void CourierWindow_Closed(object? sender, EventArgs e)
     {
         if (_courierId > 0)
@@ -153,18 +141,22 @@ public partial class CourierWindow : Window
         }
     }
 
-    private async void CourierObserver()
+    /// <summary>
+    /// Observer method - called when courier data changes
+    /// Stage 5 requirement - simplified version using Dispatcher.Invoke
+    /// </summary>
+    private void CourierObserver()
     {
         try
         {
-            await Dispatcher.InvokeAsync(() =>
+            Dispatcher.Invoke(() =>
             {
                 CurrentCourier = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, _courierId);
-            }, System.Windows.Threading.DispatcherPriority.Background);
+            });
         }
         catch (Exception ex)
         {
-            await Dispatcher.InvokeAsync(() =>
+            Dispatcher.Invoke(() =>
             {
                 MessageBox.Show($"Error updating courier data:\n{ex.Message}",
                               "Error",
@@ -174,10 +166,14 @@ public partial class CourierWindow : Window
         }
     }
 
+    #endregion
+
+    #region Button Click Events (Stage 5 - using Click instead of Commands)
+
     /// <summary>
-    /// Saves courier data (Add or Update)
+    /// Save button click - saves courier data (Add or Update)
     /// </summary>
-    private void SaveCourier()
+    private void SaveButton_Click(object sender, RoutedEventArgs e)
     {
         if (CurrentCourier == null)
             return;
@@ -216,15 +212,15 @@ public partial class CourierWindow : Window
     }
 
     /// <summary>
-    /// Deletes the current courier
+    /// Delete button click - deletes the current courier
     /// Stage 5 requirement - Section 11.2
     /// </summary>
-    private void DeleteCourier()
+    private void DeleteButton_Click(object sender, RoutedEventArgs e)
     {
         if (CurrentCourier == null || _courierId == 0)
             return;
 
-        // 11.2.a - Confirm deletion with user
+        // Confirm deletion with user
         var result = MessageBox.Show(
             $"Are you sure you want to delete this courier?\n\n" +
             $"Name: {CurrentCourier.FullName}\n" +
@@ -239,10 +235,8 @@ public partial class CourierWindow : Window
 
         try
         {
-            // 11.2.b - Call BL Delete method
             s_bl.Courier.DeleteCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier.Id);
 
-            // 11.2.c - Success message and close window
             MessageBox.Show("Courier deleted successfully!", 
                           "Success", 
                           MessageBoxButton.OK, 
@@ -252,7 +246,6 @@ public partial class CourierWindow : Window
         }
         catch (Exception ex)
         {
-            // 11.2.d - Handle deletion failure
             MessageBox.Show(
                 $"Error deleting courier:\n{ex.Message}\n\n" +
                 $"The courier might be assigned to an active order and cannot be deleted.",
@@ -261,6 +254,18 @@ public partial class CourierWindow : Window
                 MessageBoxImage.Error);
         }
     }
+
+    /// <summary>
+    /// Cancel button click - closes the window
+    /// </summary>
+    private void CancelButton_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    #endregion
+
+    #region Validation
 
     /// <summary>
     /// Validates courier inputs
@@ -364,4 +369,6 @@ public partial class CourierWindow : Window
         return !string.IsNullOrWhiteSpace(password) && 
                password.Length >= AppConstants.MIN_PASSWORD_LENGTH;
     }
+
+    #endregion
 }

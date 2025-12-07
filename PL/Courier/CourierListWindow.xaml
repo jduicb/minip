@@ -49,7 +49,8 @@
                   Margin="10"
                   ItemsSource="{Binding CourierList}"
                   SelectedItem="{Binding SelectedCourier, Mode=TwoWay}"
-                  SelectionMode="Single">
+                  SelectionMode="Single"
+                  MouseDoubleClick="ListView_MouseDoubleClick">
             <ListView.View>
                 <GridView>
                     <!--Column: ID-->
@@ -114,25 +115,20 @@
                                         FontSize="12"
                                         FontWeight="SemiBold"
                                         Cursor="Hand"
-                                        Command="{Binding DataContext.DeleteCourierCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
-                                        CommandParameter="{Binding}"
+                                        Click="DeleteCourier_Click"
+                                        Tag="{Binding}"
                                         ToolTip="Delete this courier"/>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
                 </GridView>
             </ListView.View>
-            <ListView.InputBindings>
-                <!--Double-click opens item details window-->
-                <MouseBinding MouseAction="LeftDoubleClick" 
-                              Command="{Binding OpenCourierCommand}"/>
-            </ListView.InputBindings>
         </ListView>
 
         <!--Bottom Row - Button to add new item to list-->
         <Button Grid.Row="2"
                 Content="Add New Courier"
-                Command="{Binding AddCourierCommand}"
+                Click="AddCourierButton_Click"
                 Width="150"
                 Height="40"
                 FontSize="16"
