@@ -9,8 +9,9 @@ public static class AppConstants
     /// <summary>
     /// Temporary hardcoded admin ID for Stage 5 development
     /// TODO: Replace with actual authentication system in Stage 6
+    /// Note: This is a valid Israeli ID that passes checksum validation
     /// </summary>
-    public const int TEMP_ADMIN_ID = 123456789;
+    public const int TEMP_ADMIN_ID = 123456782;
 
     /// <summary>
     /// Minimum password length requirement

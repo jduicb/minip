@@ -134,9 +134,9 @@ public partial class CourierWindow : Window
             {
                 s_bl.Courier.RemoveObserver(_courierId, CourierObserver);
             }
-            catch
+            catch (Exception ex)
             {
-                // Ignore errors on cleanup
+                System.Diagnostics.Debug.WriteLine($"Error removing courier observer: {ex.Message}");
             }
         }
     }
@@ -163,6 +163,7 @@ public partial class CourierWindow : Window
                               MessageBoxButton.OK,
                               MessageBoxImage.Error);
             });
+            System.Diagnostics.Debug.WriteLine($"Error in CourierObserver: {ex}");
         }
     }
 
@@ -275,10 +276,10 @@ public partial class CourierWindow : Window
         if (CurrentCourier == null)
             return false;
 
-        // ID - Israeli ID validation
+        // ID - Israeli ID validation with checksum
         if (!IsValidIsraeliId(CurrentCourier.Id))
         {
-            MessageBox.Show("Invalid Israeli ID (must be 9 digits)", "Error", 
+            MessageBox.Show("Invalid Israeli ID (must be 9 digits with valid checksum)", "Validation Error", 
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
@@ -286,7 +287,7 @@ public partial class CourierWindow : Window
         // Full Name
         if (string.IsNullOrWhiteSpace(CurrentCourier.FullName))
         {
-            MessageBox.Show("Please enter full name", "Error", 
+            MessageBox.Show("Please enter full name", "Validation Error", 
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
@@ -294,7 +295,7 @@ public partial class CourierWindow : Window
         // Phone - Israeli format
         if (!IsValidIsraeliPhone(CurrentCourier.PhoneNumber))
         {
-            MessageBox.Show("Invalid phone number (format: 05X-XXXXXXX)", "Error",
+            MessageBox.Show("Invalid phone number (format: 05X-XXXXXXX)", "Validation Error",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
@@ -302,7 +303,7 @@ public partial class CourierWindow : Window
         // Email
         if (!IsValidEmail(CurrentCourier.Email))
         {
-            MessageBox.Show("Invalid email address", "Error",
+            MessageBox.Show("Invalid email address", "Validation Error",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
@@ -310,7 +311,7 @@ public partial class CourierWindow : Window
         // Password (new couriers only)
         if (_courierId == 0 && !IsValidPassword(CurrentCourier.Password))
         {
-            MessageBox.Show($"Password must be at least {AppConstants.MIN_PASSWORD_LENGTH} characters", "Error",
+            MessageBox.Show($"Password must be at least {AppConstants.MIN_PASSWORD_LENGTH} characters", "Validation Error",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
@@ -319,12 +320,25 @@ public partial class CourierWindow : Window
     }
 
     /// <summary>
-    /// Validates Israeli ID number format
+    /// Validates Israeli ID number using checksum algorithm (Luhn-like)
     /// </summary>
     private bool IsValidIsraeliId(int id)
     {
-        string idStr = id.ToString();
-        return idStr.Length == AppConstants.ISRAELI_ID_LENGTH && idStr.All(char.IsDigit);
+        string idStr = id.ToString().PadLeft(AppConstants.ISRAELI_ID_LENGTH, '0');
+        
+        // Must be exactly 9 digits
+        if (idStr.Length != AppConstants.ISRAELI_ID_LENGTH || !idStr.All(char.IsDigit))
+            return false;
+        
+        // Israeli ID checksum validation (Luhn-like algorithm)
+        int sum = 0;
+        for (int i = 0; i < 9; i++)
+        {
+            int digit = int.Parse(idStr[i].ToString());
+            int step = digit * ((i % 2) + 1);
+            sum += step > 9 ? step - 9 : step;
+        }
+        return sum % 10 == 0;
     }
 
     /// <summary>

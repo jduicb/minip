@@ -69,13 +69,20 @@ public class IsZeroConverter : IValueConverter
 /// Converter that returns true when in Update mode (ID > 0), false in Add mode
 /// Used for setting IsReadOnly on fields that cannot be edited after creation
 /// Stage 5 requirement - Section 9.8
+/// Supports 'inverse' parameter to invert the result
 /// </summary>
 public class ConvertUpdateToTrue : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         // Returns true if ID > 0 (Update mode), false if ID = 0 (Add mode)
-        return value is int id && id > 0;
+        bool result = value is int id && id > 0;
+        
+        // Support "inverse" parameter to flip the result
+        if (parameter is string param && param.Equals("inverse", StringComparison.OrdinalIgnoreCase))
+            result = !result;
+        
+        return result;
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

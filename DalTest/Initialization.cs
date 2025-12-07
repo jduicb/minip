@@ -60,8 +60,8 @@ public static class Initialization
         
         dal.Config.Reset(); // Clear previous values
         
-        // Manager settings
-        dal.Config.ManagerId = 123456789;
+        // Manager settings - use valid Israeli ID (123456782 passes checksum)
+        dal.Config.ManagerId = 123456782;
         dal.Config.ManagerPassword = "admin123";
         
         // Company location
@@ -107,8 +107,8 @@ public static class Initialization
             Console.WriteLine("Resetting database (clearing all data + config)...");
             dal.ResetDB(); // Stage 2: Use unified ResetDB method
             
-            // Re-initialize config after reset
-            dal.Config.ManagerId = 123456789;
+            // Re-initialize config after reset - use valid Israeli ID
+            dal.Config.ManagerId = 123456782;
             dal.Config.ManagerPassword = "admin123";
             dal.Config.CompanyAddress = "Dizengoff St 50, Tel Aviv";
             dal.Config.Latitude = 32.0853;
@@ -161,6 +161,9 @@ public static class Initialization
         DateTime baseTime = dal.Config.Clock;
         double companyMaxDistance = dal.Config.MaxDeliveryDistance ?? 50;
 
+        // Generate valid Israeli IDs with checksum
+        var validIds = GenerateValidIsraeliIds(count);
+
         for (int i = 0; i < count; i++)
         {
             // ? Random vehicle type (not round-robin)
@@ -182,7 +185,7 @@ public static class Initialization
                 case VehicleType.Bicycle:
                     maxDistance = rng.NextDouble() * (companyMaxDistance * 0.4) + companyMaxDistance * 0.1; // 10%-50%
                     break;
-                case VehicleType.Foot: // ? Fixed from OnFoot to Foot
+                case VehicleType.Foot:
                     maxDistance = rng.NextDouble() * (companyMaxDistance * 0.2) + 1; // 1-10 km
                     break;
                 default:
@@ -190,19 +193,16 @@ public static class Initialization
                     break;
             }
 
-            // Generate unique courier ID (9-digit number starting from 200000000)
-            int uniqueId = 200000000 + i;
-
             var courier = new Courier
             {
-                Id = uniqueId, // Set unique ID to prevent duplicate key errors
+                Id = validIds[i], // Use valid Israeli ID with checksum
                 FullName = $"Courier {i + 1}",
                 PhoneNumber = $"050-{rng.Next(1000000, 9999999):D7}",
                 Email = $"courier{i + 1}@deliveryco.com",
                 Password = $"pass{i + 1}",
-                Active = isActive, // ? Fixed
-                MaxDistance = Math.Round(maxDistance, 1), // ? Fixed
-                TypeOfVehicle = vehicleType, // ? Fixed
+                Active = isActive,
+                MaxDistance = Math.Round(maxDistance, 1),
+                TypeOfVehicle = vehicleType,
                 StartToWork = baseTime.AddDays(-rng.Next(1, 365))
             };
 
@@ -211,6 +211,62 @@ public static class Initialization
         }
 
         return ids;
+    }
+
+    /// <summary>
+    /// Generates a list of valid Israeli ID numbers with proper checksum.
+    /// Uses the Luhn-like algorithm for Israeli IDs.
+    /// Starts from a base and generates unique valid IDs.
+    /// </summary>
+    private static List<int> GenerateValidIsraeliIds(int count)
+    {
+        var ids = new HashSet<int>(); // Use HashSet to avoid duplicates
+        int baseId = 200000000;
+        int attempt = 0;
+
+        while (ids.Count < count && attempt < count * 10)
+        {
+            int candidateBase = baseId + attempt;
+            int validId = MakeValidIsraeliId(candidateBase);
+            
+            if (ids.Add(validId)) // Add returns true if it was added (not duplicate)
+            {
+                // Successfully added unique ID
+            }
+            
+            attempt++;
+        }
+
+        if (ids.Count < count)
+        {
+            throw new InvalidOperationException(
+                $"Could not generate {count} unique valid Israeli IDs. Only generated {ids.Count}.");
+        }
+
+        return ids.ToList();
+    }
+
+    /// <summary>
+    /// Takes a 9-digit base number and calculates the correct checksum digit to make it a valid Israeli ID.
+    /// Uses Israeli ID checksum algorithm (Luhn-like).
+    /// </summary>
+    private static int MakeValidIsraeliId(int nineDigitBase)
+    {
+        // Take only the first 8 digits (remove last digit which will be recalculated)
+        string baseStr = nineDigitBase.ToString().PadLeft(9, '0');
+        string first8Digits = baseStr.Substring(0, 8);
+        
+        // Calculate checksum for these 8 digits
+        int sum = 0;
+        for (int i = 0; i < 8; i++)
+        {
+            int digit = int.Parse(first8Digits[i].ToString());
+            int step = digit * ((i % 2) + 1);
+            sum += step > 9 ? step - 9 : step;
+        }
+        
+        int checkDigit = (10 - (sum % 10)) % 10;
+        return int.Parse(first8Digits + checkDigit);
     }
 
     private static List<int> SeedOrders(IDal dal, int count, Random rng)

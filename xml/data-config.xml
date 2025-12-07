@@ -5,8 +5,8 @@
   <NextCourierId>1</NextCourierId>
   <!-- Clock can be "now" or a fixed demo time -->
   <Clock>2025-11-23T20:37:15.0590783+02:00</Clock>
-  <!-- Manager -->
-  <ManagerId>123456789</ManagerId>
+  <!-- Manager - Valid Israeli ID with checksum -->
+  <ManagerId>123456782</ManagerId>
   <ManagerPassword>admin123</ManagerPassword>
   <!-- Company HQ (English) -->
   <CompanyAddress></CompanyAddress>
