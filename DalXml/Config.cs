@@ -50,7 +50,17 @@ namespace Dal
         // Manager credentials
         internal static int ManagerId
         {
-            get => XMLTools.GetConfigIntVal(DataConfigFile, "ManagerId");
+            get
+            {
+                int id = XMLTools.GetConfigIntVal(DataConfigFile, "ManagerId");
+                // If ManagerId is 0 or invalid, reset to default
+                if (id == 0)
+                {
+                    id = 123456789;
+                    XMLTools.SetConfigIntVal(DataConfigFile, "ManagerId", id);
+                }
+                return id;
+            }
             set => XMLTools.SetConfigIntVal(DataConfigFile, "ManagerId", value);
         }
 

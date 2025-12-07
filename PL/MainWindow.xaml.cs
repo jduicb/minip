@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using PL.Courier;
@@ -57,9 +57,9 @@ namespace PL
                 s_bl.Admin.AddClockObserver(ClockObserver);
                 s_bl.Admin.AddConfigObserver(ConfigObserver);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                MessageBox.Show("Error loading main screen.",
+                MessageBox.Show($"Error loading main screen:\n{ex.Message}",
                               "Error",
                               MessageBoxButton.OK,
                               MessageBoxImage.Error);

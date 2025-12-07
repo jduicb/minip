@@ -46,6 +46,9 @@ public static class Initialization
     /// </summary>
     public static void Do() // Stage 4 - no parameters
     {
+        // ? FIX: Use consistent Admin ID throughout initialization
+        const int ADMIN_ID = 123456789; // Match PL.AppConstants.TEMP_ADMIN_ID
+    
         // Stage 4: Get DAL instance from Factory
         s_dal = Factory.Get;
         if (s_dal is null)
@@ -60,8 +63,8 @@ public static class Initialization
         
         dal.Config.Reset(); // Clear previous values
         
-        // Manager settings - use valid Israeli ID (123456782 passes checksum)
-        dal.Config.ManagerId = 123456782;
+        // Manager settings
+        dal.Config.ManagerId = ADMIN_ID;
         dal.Config.ManagerPassword = "admin123";
         
         // Company location
@@ -107,8 +110,8 @@ public static class Initialization
             Console.WriteLine("Resetting database (clearing all data + config)...");
             dal.ResetDB(); // Stage 2: Use unified ResetDB method
             
-            // Re-initialize config after reset - use valid Israeli ID
-            dal.Config.ManagerId = 123456782;
+            // Re-initialize config after reset
+            dal.Config.ManagerId = ADMIN_ID;
             dal.Config.ManagerPassword = "admin123";
             dal.Config.CompanyAddress = "Dizengoff St 50, Tel Aviv";
             dal.Config.Latitude = 32.0853;
@@ -476,7 +479,6 @@ public static class Initialization
         return items[rng.Next(items.Length)];
     }
 
-    // ? FIXED: Use Config instead of hardcoded coordinates
     private static double CalculateDistance(IDal dal, double lat, double lng, Random rng)
     {
         double companyLat = dal.Config.Latitude ?? 32.0853;
@@ -497,7 +499,6 @@ public static class Initialization
     {
         Console.WriteLine("=== INITIALIZATION SUMMARY ===\n");
 
-        // Entity counts (using LINQ - Stage 2 compliant)
         int courierCount = dal.Courier.ReadAll().Count();
         int orderCount = dal.Order.ReadAll().Count();
         int deliveryCount = dal.Delivery.ReadAll().Count();
@@ -506,7 +507,6 @@ public static class Initialization
         Console.WriteLine($"Orders:     {orderCount}");
         Console.WriteLine($"Deliveries: {deliveryCount}");
 
-        // Integrity checks (LINQ-only validation - Stage 2 compliant)
         Console.WriteLine("\n--- Integrity Checks ---");
 
         // Check 1: All deliveries have valid order references
