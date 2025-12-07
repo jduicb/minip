@@ -139,7 +139,7 @@ namespace Dal
             // general defaults
             Clock = DateTime.Now;
 
-            ManagerId = 123456789;  // Default manager ID
+            ManagerId = 123456782;  // Valid Israeli ID with checksum
             ManagerPassword = "admin123";  // Default manager password
 
             CompanyAddress = "Dizengoff St 50, Tel Aviv";

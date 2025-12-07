@@ -137,9 +137,9 @@ public partial class OrderWindow : Window
             {
                 s_bl.Order.RemoveObserver(_orderId, OrderObserver);
             }
-            catch
+            catch (Exception ex)
             {
-                // Ignore errors on cleanup
+                System.Diagnostics.Debug.WriteLine($"Error removing order observer: {ex.Message}");
             }
         }
     }
@@ -165,6 +165,7 @@ public partial class OrderWindow : Window
                               MessageBoxButton.OK,
                               MessageBoxImage.Error);
             });
+            System.Diagnostics.Debug.WriteLine($"Error in OrderObserver: {ex}");
         }
     }
 

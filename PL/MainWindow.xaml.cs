@@ -180,6 +180,15 @@ namespace PL
         {
             try
             {
+                if (Configuration == null)
+                {
+                    MessageBox.Show("Configuration is not loaded. Please restart the application.",
+                                  "Error",
+                                  MessageBoxButton.OK,
+                                  MessageBoxImage.Error);
+                    return;
+                }
+
                 s_bl.Admin.SetConfig(AppConstants.TEMP_ADMIN_ID, Configuration);
                 
                 MessageBox.Show("Configuration settings updated successfully!", 
@@ -218,6 +227,21 @@ namespace PL
 
         private void InitializeDatabase_Click(object sender, RoutedEventArgs e)
         {
+            // Check if there are open windows
+            var openWindows = Application.Current.Windows.Cast<Window>().Where(w => w != this).ToList();
+            if (openWindows.Any())
+            {
+                var windowWarning = MessageBox.Show(
+                    $"There are {openWindows.Count} open window(s). They will be closed.\n\n" +
+                    "Do you want to continue?",
+                    "Warning - Open Windows",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+
+                if (windowWarning != MessageBoxResult.Yes)
+                    return;
+            }
+
             var result = MessageBox.Show(
                 "Are you sure you want to initialize the database?\nThis will recreate initial sample data.",
                 "Initialize Database",
@@ -229,10 +253,9 @@ namespace PL
 
             try
             {
-                foreach (Window win in Application.Current.Windows.Cast<Window>().ToList())
+                foreach (Window win in openWindows)
                 {
-                    if (win != this)
-                        win.Close();
+                    win.Close();
                 }
 
                 Mouse.OverrideCursor = Cursors.Wait;
@@ -261,6 +284,21 @@ namespace PL
 
         private void ResetDatabase_Click(object sender, RoutedEventArgs e)
         {
+            // Check if there are open windows
+            var openWindows = Application.Current.Windows.Cast<Window>().Where(w => w != this).ToList();
+            if (openWindows.Any())
+            {
+                var windowWarning = MessageBox.Show(
+                    $"There are {openWindows.Count} open window(s). They will be closed.\n\n" +
+                    "Do you want to continue?",
+                    "Warning - Open Windows",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+
+                if (windowWarning != MessageBoxResult.Yes)
+                    return;
+            }
+
             var result = MessageBox.Show(
                 "Are you sure you want to reset the database?\nAll data will be deleted.",
                 "Reset Database",
@@ -272,10 +310,9 @@ namespace PL
 
             try
             {
-                foreach (Window win in Application.Current.Windows.Cast<Window>().ToList())
+                foreach (Window win in openWindows)
                 {
-                    if (win != this)
-                        win.Close();
+                    win.Close();
                 }
 
                 Mouse.OverrideCursor = Cursors.Wait;

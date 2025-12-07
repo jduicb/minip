@@ -8,7 +8,7 @@ public static class AppConstants
     /// <summary>
     /// Temporary hardcoded admin ID for development
     /// </summary>
-    public const int TEMP_ADMIN_ID = 123456789;
+    public const int TEMP_ADMIN_ID = 123456782;
 
     /// <summary>
     /// Minimum password length requirement
