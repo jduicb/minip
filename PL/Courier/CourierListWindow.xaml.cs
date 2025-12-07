@@ -176,9 +176,9 @@ public partial class CourierListWindow : Window
     }
 
     /// <summary>
-    /// ListView double-click - opens courier details
+    /// Double-click event handler - opens courier details
     /// </summary>
-    private void ListView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    private void DataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (SelectedCourier != null)
         {

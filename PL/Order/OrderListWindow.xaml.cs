@@ -8,8 +8,7 @@ namespace PL.Order;
 
 /// <summary>
 /// Interaction logic for OrderListWindow.xaml
-/// Window for displaying a list of all orders with filtering capabilities.
-/// Uses Data Binding with DependencyProperty (Stage 5 requirements).
+/// Window for displaying a list of all orders with filtering and sorting capabilities.
 /// </summary>
 public partial class OrderListWindow : Window
 {
@@ -55,7 +54,7 @@ public partial class OrderListWindow : Window
     public static readonly DependencyProperty SelectedOrderStatusProperty =
         DependencyProperty.Register("SelectedOrderStatus", typeof(BO.OrderStatus?), 
             typeof(OrderListWindow), 
-            new PropertyMetadata(null, OnFilterChanged));
+            new PropertyMetadata(null, OnFilterOrSortChanged));
 
     /// <summary>
     /// Property for selected order type filter
@@ -69,12 +68,26 @@ public partial class OrderListWindow : Window
     public static readonly DependencyProperty SelectedOrderTypeProperty =
         DependencyProperty.Register("SelectedOrderType", typeof(BO.OrderType?), 
             typeof(OrderListWindow), 
-            new PropertyMetadata(null, OnFilterChanged));
+            new PropertyMetadata(null, OnFilterOrSortChanged));
 
     /// <summary>
-    /// Callback when filter changes - reload orders
+    /// Property for selected sorting option
     /// </summary>
-    private static void OnFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    public BO.OrderSortProperty? SelectedSortProperty
+    {
+        get { return (BO.OrderSortProperty?)GetValue(SelectedSortPropertyProperty); }
+        set { SetValue(SelectedSortPropertyProperty, value); }
+    }
+
+    public static readonly DependencyProperty SelectedSortPropertyProperty =
+        DependencyProperty.Register("SelectedSortProperty", typeof(BO.OrderSortProperty?), 
+            typeof(OrderListWindow), 
+            new PropertyMetadata(null, OnFilterOrSortChanged));
+
+    /// <summary>
+    /// Callback when filter or sort changes - reload orders
+    /// </summary>
+    private static void OnFilterOrSortChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is OrderListWindow window)
         {
@@ -95,11 +108,10 @@ public partial class OrderListWindow : Window
         Closed += OrderListWindow_Closed;
     }
 
-    #region Observer Pattern (Stage 5 - simplified)
+    #region Observer Pattern
 
     /// <summary>
     /// Observer method for order list changes
-    /// Stage 5 requirement - simplified without async
     /// </summary>
     private void OrderListObserver()
     {
@@ -155,30 +167,44 @@ public partial class OrderListWindow : Window
     #endregion
 
     /// <summary>
-    /// Loads orders from BL based on current filters
+    /// Loads orders from BL based on current filters and sort order
+    /// </summary>
+    /// <summary>
+    /// Loads orders from BL based on current filters and sort order
     /// </summary>
     private void LoadOrders()
     {
         try
         {
-            BO.OrderFilterProperty? filterProperty = null;
-            object? filterValue = null;
+            // Stage 1: Get orders from BL (filtering by Status if selected, as it's likely more restrictive)
+            BO.OrderFilterProperty? blFilterProperty = null;
+            object? blFilterValue = null;
 
             if (SelectedOrderStatus.HasValue)
             {
-                filterProperty = BO.OrderFilterProperty.OrderStatus;
-                filterValue = SelectedOrderStatus.Value;
+                blFilterProperty = BO.OrderFilterProperty.OrderStatus;
+                blFilterValue = SelectedOrderStatus.Value;
             }
+            // If only Type is selected, we can filter by it in BL
             else if (SelectedOrderType.HasValue)
             {
-                filterProperty = BO.OrderFilterProperty.OrderType;
-                filterValue = SelectedOrderType.Value;
+                blFilterProperty = BO.OrderFilterProperty.OrderType;
+                blFilterValue = SelectedOrderType.Value;
             }
 
             var orders = s_bl.Order.GetOrderList(
                 AppConstants.TEMP_ADMIN_ID, 
-                filterProperty, 
-                filterValue);
+                blFilterProperty, 
+                blFilterValue,
+                SelectedSortProperty);
+
+            // Stage 2: Apply client-side filtering for the second criteria if needed
+            // This fixes the logical error where selecting both filters ignored one of them
+            if (SelectedOrderStatus.HasValue && SelectedOrderType.HasValue)
+            {
+                // We already filtered by Status in BL, now filter by Type in memory
+                orders = orders.Where(o => o.OrderType == SelectedOrderType.Value);
+            }
             
             OrderList = orders;
         }
@@ -191,7 +217,7 @@ public partial class OrderListWindow : Window
         }
     }
 
-    #region Button Click Events (Stage 5 - using Click instead of Commands)
+    #region Button Click Events
 
     /// <summary>
     /// Add order button click

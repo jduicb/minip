@@ -106,60 +106,12 @@ public partial class CourierWindow : Window
         }
 
         InitializeComponent();
-
-        if (id > 0)
-        {
-            try
-            {
-                s_bl.Courier.AddObserver(_courierId, CourierObserver);
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Warning: Could not register observer: {ex.Message}");
-            }
-        }
-
-        Closed += CourierWindow_Closed;
     }
 
-    #region Observer Pattern
+    #region Observer Pattern (Disabled for Edit Mode)
 
-    private void CourierWindow_Closed(object? sender, EventArgs e)
-    {
-        if (_courierId > 0)
-        {
-            try
-            {
-                s_bl.Courier.RemoveObserver(_courierId, CourierObserver);
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Error removing courier observer: {ex.Message}");
-            }
-        }
-    }
-
-    private void CourierObserver()
-    {
-        try
-        {
-            Dispatcher.Invoke(() =>
-            {
-                CurrentCourier = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, _courierId);
-            });
-        }
-        catch (Exception ex)
-        {
-            Dispatcher.Invoke(() =>
-            {
-                MessageBox.Show($"Error updating courier data:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
-            });
-            System.Diagnostics.Debug.WriteLine($"Error in CourierObserver: {ex}");
-        }
-    }
+    // private void CourierWindow_Closed(object? sender, EventArgs e) { ... }
+    // private void CourierObserver() { ... }
 
     #endregion
 

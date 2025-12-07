@@ -4,7 +4,7 @@ namespace BlApi;
 /// Business logic service interface for Order and Delivery entity operations.
 /// Provides order management, delivery assignment, and courier delivery operations.
 /// </summary>
-public interface IOrder : IObservable //stage 5
+public interface IOrder : IObservable
 {
     /// <summary>
     /// Retrieves summary statistics of all orders grouped by status and schedule status.
@@ -111,7 +111,7 @@ public interface IOrder : IObservable //stage 5
     /// <param name="sortProperty">Optional property to sort by</param>
     /// <returns>Enumerable collection of closed delivery records</returns>
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester lacks permission</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found</exception>
+    /// <exception cref="BO.Bl.DoesNotExistException">Thrown when courier is not found</exception>
     IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesForCourier(
         int requesterId,
         int courierId,
@@ -126,7 +126,7 @@ public interface IOrder : IObservable //stage 5
     /// <param name="sortProperty">Optional property to sort by</param>
     /// <returns>Enumerable collection of open orders with calculated distances and estimated times</returns>
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not a courier</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found</exception>
+    /// <exception cref="BO.Bl.DoesNotExistException">Thrown when courier is not found</exception>
     IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourier(
         int requesterId,
         BO.OrderType? orderTypeFilter = null,

@@ -110,64 +110,12 @@ public partial class OrderWindow : Window
         }
 
         InitializeComponent();
-
-        // Register observers for edit mode
-        if (id > 0)
-        {
-            try
-            {
-                s_bl.Order.AddObserver(_orderId, OrderObserver);
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Warning: Could not register observer: {ex.Message}");
-            }
-        }
-
-        Closed += OrderWindow_Closed;
     }
 
-    #region Observer Pattern
+    #region Observer Pattern (Disabled for Edit Mode)
 
-    private void OrderWindow_Closed(object? sender, EventArgs e)
-    {
-        if (_orderId > 0)
-        {
-            try
-            {
-                s_bl.Order.RemoveObserver(_orderId, OrderObserver);
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Error removing order observer: {ex.Message}");
-            }
-        }
-    }
-
-    /// <summary>
-    /// Observer method - simplified version using Dispatcher.Invoke
-    /// </summary>
-    private void OrderObserver()
-    {
-        try
-        {
-            Dispatcher.Invoke(() =>
-            {
-                CurrentOrder = s_bl.Order.GetOrderDetails(AppConstants.TEMP_ADMIN_ID, _orderId);
-            });
-        }
-        catch (Exception ex)
-        {
-            Dispatcher.Invoke(() =>
-            {
-                MessageBox.Show($"Error updating order data:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
-            });
-            System.Diagnostics.Debug.WriteLine($"Error in OrderObserver: {ex}");
-        }
-    }
+    // private void OrderWindow_Closed(object? sender, EventArgs e) { ... }
+    // private void OrderObserver() { ... }
 
     #endregion
 

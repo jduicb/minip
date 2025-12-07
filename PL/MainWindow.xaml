@@ -85,22 +85,22 @@
                         <StackPanel Grid.Column="0" Margin="5">
                             <!-- Company Address -->
                             <Label Content="Company Address:" FontWeight="SemiBold"/>
-                            <TextBox Text="{Binding Configuration.CompanyAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Text="{Binding Configuration.CompanyAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                                      Height="30" Margin="0,0,0,10"/>
 
                             <!-- Max Delivery Distance -->
                             <Label Content="Max Delivery Distance (km):" FontWeight="SemiBold"/>
-                            <TextBox Text="{Binding Configuration.MaxDeliveryDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Text="{Binding Configuration.MaxDeliveryDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                                      Height="30" Margin="0,0,0,10"/>
 
                             <!-- Average Speed Car -->
                             <Label Content="Average Speed - Car (km/h):" FontWeight="SemiBold"/>
-                            <TextBox Text="{Binding Configuration.AvgSpeedCar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Text="{Binding Configuration.AvgSpeedCar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                                      Height="30" Margin="0,0,0,10"/>
 
                             <!-- Average Speed Motorcycle -->
                             <Label Content="Average Speed - Motorcycle (km/h):" FontWeight="SemiBold"/>
-                            <TextBox Text="{Binding Configuration.AvgSpeedBike, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Text="{Binding Configuration.AvgSpeedBike, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                                      Height="30" Margin="0,0,0,10"/>
                         </StackPanel>
 
@@ -108,19 +108,19 @@
                         <StackPanel Grid.Column="1" Margin="5">
                             <!-- Average Speed Bicycle -->
                             <Label Content="Average Speed - Bicycle (km/h):" FontWeight="SemiBold"/>
-                            <TextBox Text="{Binding Configuration.AvgSpeedBicycle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Text="{Binding Configuration.AvgSpeedBicycle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                                      Height="30" Margin="0,0,0,10"/>
 
                             <!-- Average Speed On Foot -->
                             <Label Content="Average Speed - On Foot (km/h):" FontWeight="SemiBold"/>
-                            <TextBox Text="{Binding Configuration.AvgSpeedOnFoot, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Text="{Binding Configuration.AvgSpeedOnFoot, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                                      Height="30" Margin="0,0,0,10"/>
 
                             <!-- Order Taking Time - Display as hours only for simplicity -->
                             <Label Content="Order Processing Time (hours):" FontWeight="SemiBold"/>
                             <TextBox Height="30" Margin="0,0,0,10">
                                 <TextBox.Text>
-                                    <Binding Path="Configuration.OrderTakingTime" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
+                                    <Binding Path="Configuration.OrderTakingTime" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged" NotifyOnValidationError="True" ValidatesOnExceptions="True">
                                         <Binding.Converter>
                                             <local:TimeSpanToHoursConverter/>
                                         </Binding.Converter>
@@ -132,7 +132,7 @@
                             <Label Content="Risk Range (hours):" FontWeight="SemiBold"/>
                             <TextBox Height="30" Margin="0,0,0,10">
                                 <TextBox.Text>
-                                    <Binding Path="Configuration.RiskRange" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
+                                    <Binding Path="Configuration.RiskRange" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged" NotifyOnValidationError="True" ValidatesOnExceptions="True">
                                         <Binding.Converter>
                                             <local:TimeSpanToHoursConverter/>
                                         </Binding.Converter>
