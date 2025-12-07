@@ -698,7 +698,7 @@ internal class Program
         
         s_bl.Courier.UpdateCourier(s_currentUserId, courier);
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine("Details updated successfully!");
+        Console.WriteLine("Details updated.");
         Console.ResetColor();
     }
 
@@ -788,7 +788,7 @@ internal class Program
     }
 
     /// <summary>
-    /// Prints exception information including exception type name, message, and inner exception details
+    /// Prints exception details.
     /// </summary>
     private static void PrintException(Exception ex)
     {
@@ -802,7 +802,6 @@ internal class Program
             Console.WriteLine($"Inner Exception Message: {ex.InnerException.Message}");
         }
         
-        Console.WriteLine("=============");
         Console.ResetColor();
     }
 
@@ -814,7 +813,7 @@ internal class Program
             string? input = Console.ReadLine();
             if (int.TryParse(input, out int value) && value >= min && value <= max)
                 return value;
-            Console.WriteLine($"Invalid input. Please enter a number between {min} and {max}.");
+            Console.WriteLine($"Invalid input. Enter a number between {min}-{max}.");
         }
     }
 

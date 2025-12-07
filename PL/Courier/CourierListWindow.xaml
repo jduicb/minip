@@ -35,6 +35,7 @@
                    VerticalAlignment="Center"
                    Margin="5,0"/>
             
+            <!-- Filter ComboBox - allows filtering couriers by active status -->
             <!--ComboBox in Column 1 - Using StaticResource for ItemsSource-->
             <ComboBox Grid.Column="1"
                       HorizontalAlignment="Stretch"

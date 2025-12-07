@@ -1,200 +1,199 @@
 using System;
 using System.Windows;
 
-namespace PL.Courier;
-
-/// <summary>
-/// Interaction logic for CourierWindow.xaml
-/// Window for adding, editing, or viewing a single courier.
-/// Supports two modes: Add (new courier), Edit (modify existing).
-/// </summary>
-public partial class CourierWindow : Window
+namespace PL.Courier
 {
-    private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
-    private readonly int _courierId;
-
-    #region Dependency Properties
-
     /// <summary>
-    /// DependencyProperty for CurrentCourier
+    /// Interaction logic for CourierWindow.xaml
     /// </summary>
-    public BO.Courier? CurrentCourier
+    public partial class CourierWindow : Window
     {
-        get { return (BO.Courier?)GetValue(CurrentCourierProperty); }
-        set { SetValue(CurrentCourierProperty, value); }
-    }
+        private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
+        private readonly int _courierId;
 
-    public static readonly DependencyProperty CurrentCourierProperty =
-        DependencyProperty.Register("CurrentCourier", typeof(BO.Courier), 
-            typeof(CourierWindow), new PropertyMetadata(null));
+        #region Dependency Properties
 
-    /// <summary>
-    /// DependencyProperty for WindowTitle
-    /// </summary>
-    public string WindowTitle
-    {
-        get { return (string)GetValue(WindowTitleProperty); }
-        set { SetValue(WindowTitleProperty, value); }
-    }
-
-    public static readonly DependencyProperty WindowTitleProperty =
-        DependencyProperty.Register("WindowTitle", typeof(string), 
-            typeof(CourierWindow), new PropertyMetadata("Add New Courier"));
-
-    /// <summary>
-    /// DependencyProperty for ButtonText
-    /// </summary>
-    public string ButtonText
-    {
-        get { return (string)GetValue(ButtonTextProperty); }
-        set { SetValue(ButtonTextProperty, value); }
-    }
-
-    public static readonly DependencyProperty ButtonTextProperty =
-        DependencyProperty.Register("ButtonText", typeof(string), 
-            typeof(CourierWindow), new PropertyMetadata("Add"));
-
-    #endregion
-
-    /// <summary>
-    /// Constructor - supports both Add and Edit modes
-    /// </summary>
-    /// <param name="id">Courier ID (0 for Add mode, actual ID for Edit mode)</param>
-    public CourierWindow(int id = 0)
-    {
-        _courierId = id;
-
-        if (id == 0)
+        public BO.Courier? CurrentCourier
         {
-            WindowTitle = "Add New Courier";
-            ButtonText = "Add";
-            
-            CurrentCourier = new BO.Courier
-            {
-                Id = 0,
-                FullName = string.Empty,
-                PhoneNumber = string.Empty,
-                Email = string.Empty,
-                Password = string.Empty,
-                IsActive = true,
-                DeliveryType = BO.DeliveryType.Foot,
-                MaxDistance = null,
-                StartDate = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID),
-                OnTimeDeliveries = 0,
-                LateDeliveries = 0,
-                CurrentOrder = null
-            };
-        }
-        else
-        {
-            WindowTitle = "Edit Existing Courier";
-            ButtonText = "Update";
-            
-            try
-            {
-                CurrentCourier = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, id);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error loading existing courier:\n{ex.Message}", 
-                              "Error", 
-                              MessageBoxButton.OK, 
-                              MessageBoxImage.Error);
-                
-                CurrentCourier = new BO.Courier { Id = id };
-            }
+            get => (BO.Courier?)GetValue(CurrentCourierProperty);
+            set => SetValue(CurrentCourierProperty, value);
         }
 
-        InitializeComponent();
-    }
+        public static readonly DependencyProperty CurrentCourierProperty =
+            DependencyProperty.Register("CurrentCourier", typeof(BO.Courier), typeof(CourierWindow), new PropertyMetadata(null));
 
-    #region Observer Pattern (Disabled for Edit Mode)
-
-    // private void CourierWindow_Closed(object? sender, EventArgs e) { ... }
-    // private void CourierObserver() { ... }
-
-    #endregion
-
-    #region Button Click Events
-
-    private void SaveButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (CurrentCourier == null)
-            return;
-
-        try
+        public string WindowTitle
         {
-            if (_courierId == 0)
+            get => (string)GetValue(WindowTitleProperty);
+            set => SetValue(WindowTitleProperty, value);
+        }
+
+        public static readonly DependencyProperty WindowTitleProperty =
+            DependencyProperty.Register("WindowTitle", typeof(string), typeof(CourierWindow), new PropertyMetadata("Add New Courier"));
+
+        public string ButtonText
+        {
+            get => (string)GetValue(ButtonTextProperty);
+            set => SetValue(ButtonTextProperty, value);
+        }
+
+        public static readonly DependencyProperty ButtonTextProperty =
+            DependencyProperty.Register("ButtonText", typeof(string), typeof(CourierWindow), new PropertyMetadata("Add"));
+
+        #endregion
+
+        /// <summary>
+        /// Constructor for Add/Edit modes.
+        /// </summary>
+        /// <param name="id">0 for Add mode, courier ID for Edit mode.</param>
+        public CourierWindow(int id = 0)
+        {
+            _courierId = id;
+
+            if (id == 0)
             {
-                s_bl.Courier.AddCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier);
-                MessageBox.Show("Courier added successfully!", 
-                              "Success", 
-                              MessageBoxButton.OK, 
-                              MessageBoxImage.Information);
+                WindowTitle = "Add New Courier";
+                ButtonText = "Add";
+
+                CurrentCourier = new BO.Courier
+                {
+                    Id = 0,
+                    FullName = string.Empty,
+                    PhoneNumber = string.Empty,
+                    Email = string.Empty,
+                    Password = string.Empty,
+                    IsActive = true,
+                    DeliveryType = BO.DeliveryType.Foot,
+                    MaxDistance = null,
+                    StartDate = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID),
+                    OnTimeDeliveries = 0,
+                    LateDeliveries = 0,
+                    CurrentOrder = null
+                };
             }
             else
             {
-                s_bl.Courier.UpdateCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier);
-                MessageBox.Show("Courier details updated successfully!", 
-                              "Success", 
-                              MessageBoxButton.OK, 
-                              MessageBoxImage.Information);
+                WindowTitle = "Edit Existing Courier";
+                ButtonText = "Update";
+
+                try
+                {
+                    CurrentCourier = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, id);
+                }
+                catch (Exception)
+                {
+                    MessageBox.Show("Error loading courier.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    CurrentCourier = new BO.Courier { Id = id };
+                }
             }
 
+            InitializeComponent();
+
+            Loaded += CourierWindow_Loaded;
+            Closed += CourierWindow_Closed;
+        }
+
+        #region Observer Events
+
+        private void CourierWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (CurrentCourier is not null && CurrentCourier.Id != 0)
+            {
+                try
+                {
+                    s_bl.Courier.AddObserver(CurrentCourier.Id, CourierObserver);
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        private void CourierWindow_Closed(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (CurrentCourier is not null && CurrentCourier.Id != 0)
+                    s_bl.Courier.RemoveObserver(CurrentCourier.Id, CourierObserver);
+            }
+            catch
+            {
+            }
+        }
+
+        private void CourierObserver()
+        {
+            try
+            {
+                if (CurrentCourier is null) return;
+                var updated = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, CurrentCourier.Id);
+                CurrentCourier = updated;
+            }
+            catch
+            {
+            }
+        }
+
+        #endregion
+
+        #region Actions
+
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (CurrentCourier == null)
+                return;
+
+            try
+            {
+                if (_courierId == 0)
+                {
+                    s_bl.Courier.AddCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier);
+                    MessageBox.Show("Courier added successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
+                {
+                    s_bl.Courier.UpdateCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier);
+                    MessageBox.Show("Courier updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+
+                Close();
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Failed to save courier.", "Save Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void DeleteButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (CurrentCourier == null || _courierId == 0)
+                return;
+
+            var result = MessageBox.Show($"Are you sure you want to delete courier {CurrentCourier.Id}?",
+                                         "Confirm Deletion",
+                                         MessageBoxButton.YesNo,
+                                         MessageBoxImage.Warning);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                s_bl.Courier.DeleteCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier.Id);
+                MessageBox.Show("Courier deleted.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                Close();
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Failed to delete courier.", "Deletion Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void CancelButton_Click(object sender, RoutedEventArgs e)
+        {
             Close();
         }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Error saving courier data:\n{ex.Message}", 
-                          "Error", 
-                          MessageBoxButton.OK, 
-                          MessageBoxImage.Error);
-        }
+
+        #endregion
     }
-
-    private void DeleteButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (CurrentCourier == null || _courierId == 0)
-            return;
-
-        var result = MessageBox.Show(
-            $"Are you sure you want to delete this courier?\n\n" +
-            $"Name: {CurrentCourier.FullName}\n" +
-            $"ID: {CurrentCourier.Id}\n\n" +
-            $"This action cannot be undone!",
-            "Confirm Deletion",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning);
-
-        if (result != MessageBoxResult.Yes)
-            return;
-
-        try
-        {
-            s_bl.Courier.DeleteCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier.Id);
-
-            MessageBox.Show("Courier deleted successfully!", 
-                          "Success", 
-                          MessageBoxButton.OK, 
-                          MessageBoxImage.Information);
-
-            Close();
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(
-                $"Error deleting courier:\n{ex.Message}\n\n" +
-                $"The courier might be assigned to an active order and cannot be deleted.",
-                "Deletion Error",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
-        }
-    }
-
-    private void CancelButton_Click(object sender, RoutedEventArgs e)
-    {
-        Close();
-    }
-
-    #endregion
 }

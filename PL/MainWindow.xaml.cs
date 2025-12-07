@@ -8,9 +8,6 @@ namespace PL
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
-    /// Main management window for the delivery system
-    /// Uses Data Binding with DependencyProperty
-    /// Implements Observer pattern for Clock and Configuration updates
     /// </summary>
     public partial class MainWindow : Window
     {
@@ -60,9 +57,9 @@ namespace PL
                 s_bl.Admin.AddClockObserver(ClockObserver);
                 s_bl.Admin.AddConfigObserver(ConfigObserver);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                MessageBox.Show($"Error loading main screen:\n{ex.Message}",
+                MessageBox.Show("Error loading main screen.",
                               "Error",
                               MessageBoxButton.OK,
                               MessageBoxImage.Error);
@@ -76,9 +73,8 @@ namespace PL
                 s_bl.Admin.RemoveClockObserver(ClockObserver);
                 s_bl.Admin.RemoveConfigObserver(ConfigObserver);
             }
-            catch (Exception ex)
+            catch
             {
-                System.Diagnostics.Debug.WriteLine($"Error removing observers: {ex.Message}");
             }
         }
 
@@ -90,20 +86,14 @@ namespace PL
         {
             try
             {
-                Dispatcher.Invoke(() =>
-                {
-                    CurrentTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
-                });
+                CurrentTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Dispatcher.Invoke(() =>
-                {
-                    MessageBox.Show($"Error updating clock:\n{ex.Message}",
-                                  "Error",
-                                  MessageBoxButton.OK,
-                                  MessageBoxImage.Error);
-                });
+                MessageBox.Show("Error updating clock.",
+                              "Error",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
             }
         }
 
@@ -111,20 +101,14 @@ namespace PL
         {
             try
             {
-                Dispatcher.Invoke(() =>
-                {
-                    Configuration = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
-                });
+                Configuration = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Dispatcher.Invoke(() =>
-                {
-                    MessageBox.Show($"Error updating configuration:\n{ex.Message}",
-                                  "Error",
-                                  MessageBoxButton.OK,
-                                  MessageBoxImage.Error);
-                });
+                MessageBox.Show("Error updating configuration.",
+                              "Error",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
             }
         }
 
@@ -157,15 +141,14 @@ namespace PL
             try
             {
                 s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, unit);
-                
                 MessageBox.Show($"Clock advanced by {GetTimeUnitEnglish(unit)}", 
                               "Clock Update", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Information);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                MessageBox.Show($"Error advancing clock:\n{ex.Message}", 
+                MessageBox.Show("Error advancing clock.", 
                               "Error", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Error);
@@ -182,7 +165,7 @@ namespace PL
             {
                 if (Configuration == null)
                 {
-                    MessageBox.Show("Configuration is not loaded. Please restart the application.",
+                    MessageBox.Show("Configuration is not loaded.",
                                   "Error",
                                   MessageBoxButton.OK,
                                   MessageBoxImage.Error);
@@ -190,15 +173,14 @@ namespace PL
                 }
 
                 s_bl.Admin.SetConfig(AppConstants.TEMP_ADMIN_ID, Configuration);
-                
-                MessageBox.Show("Configuration settings updated successfully!", 
+                MessageBox.Show("Configuration updated.", 
                               "Update Configuration", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Information);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                MessageBox.Show($"Error updating configuration:\n{ex.Message}", 
+                MessageBox.Show("Error updating configuration.", 
                               "Error", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Error);
@@ -227,14 +209,12 @@ namespace PL
 
         private void InitializeDatabase_Click(object sender, RoutedEventArgs e)
         {
-            // Check if there are open windows
             var openWindows = Application.Current.Windows.Cast<Window>().Where(w => w != this).ToList();
             if (openWindows.Any())
             {
                 var windowWarning = MessageBox.Show(
-                    $"There are {openWindows.Count} open window(s). They will be closed.\n\n" +
-                    "Do you want to continue?",
-                    "Warning - Open Windows",
+                    $"There are {openWindows.Count} open windows. Close them first?",
+                    "Warning",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
 
@@ -243,7 +223,7 @@ namespace PL
             }
 
             var result = MessageBox.Show(
-                "Are you sure you want to initialize the database?\nThis will recreate initial sample data.",
+                "Initialize database with sample data?",
                 "Initialize Database",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
@@ -262,19 +242,11 @@ namespace PL
 
                 s_bl.Admin.InitializeDB(AppConstants.TEMP_ADMIN_ID);
 
-                MessageBox.Show(
-                    "Database was initialized successfully.",
-                    "Success",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                MessageBox.Show("Database initialized.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    ex.Message,
-                    "Error while initializing database",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -284,14 +256,12 @@ namespace PL
 
         private void ResetDatabase_Click(object sender, RoutedEventArgs e)
         {
-            // Check if there are open windows
             var openWindows = Application.Current.Windows.Cast<Window>().Where(w => w != this).ToList();
             if (openWindows.Any())
             {
                 var windowWarning = MessageBox.Show(
-                    $"There are {openWindows.Count} open window(s). They will be closed.\n\n" +
-                    "Do you want to continue?",
-                    "Warning - Open Windows",
+                    $"There are {openWindows.Count} open windows. Close them first?",
+                    "Warning",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
 
@@ -300,7 +270,7 @@ namespace PL
             }
 
             var result = MessageBox.Show(
-                "Are you sure you want to reset the database?\nAll data will be deleted.",
+                "Reset database? All data will be deleted.",
                 "Reset Database",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
@@ -319,19 +289,11 @@ namespace PL
 
                 s_bl.Admin.ResetDB(AppConstants.TEMP_ADMIN_ID);
 
-                MessageBox.Show(
-                    "Database was reset successfully.",
-                    "Success",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                MessageBox.Show("Database reset.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    ex.Message,
-                    "Error while resetting database",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {

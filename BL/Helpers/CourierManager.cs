@@ -518,9 +518,8 @@ internal static class CourierManager
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                System.Diagnostics.Debug.WriteLine($"Error updating courier {courier.Id} activity: {ex.Message}");
             }
         }
 

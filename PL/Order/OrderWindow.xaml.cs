@@ -5,8 +5,6 @@ namespace PL.Order;
 
 /// <summary>
 /// Interaction logic for OrderWindow.xaml
-/// Window for adding, editing, or viewing a single order.
-/// Supports two modes: Add (new order), Edit (view existing - limited editing).
 /// </summary>
 public partial class OrderWindow : Window
 {
@@ -15,9 +13,6 @@ public partial class OrderWindow : Window
 
     #region Dependency Properties
 
-    /// <summary>
-    /// DependencyProperty for CurrentOrder
-    /// </summary>
     public BO.Order? CurrentOrder
     {
         get { return (BO.Order?)GetValue(CurrentOrderProperty); }
@@ -28,9 +23,6 @@ public partial class OrderWindow : Window
         DependencyProperty.Register("CurrentOrder", typeof(BO.Order), 
             typeof(OrderWindow), new PropertyMetadata(null));
 
-    /// <summary>
-    /// DependencyProperty for WindowTitle
-    /// </summary>
     public string WindowTitle
     {
         get { return (string)GetValue(WindowTitleProperty); }
@@ -41,9 +33,6 @@ public partial class OrderWindow : Window
         DependencyProperty.Register("WindowTitle", typeof(string), 
             typeof(OrderWindow), new PropertyMetadata("Add New Order"));
 
-    /// <summary>
-    /// DependencyProperty for ButtonText
-    /// </summary>
     public string ButtonText
     {
         get { return (string)GetValue(ButtonTextProperty); }
@@ -56,17 +45,12 @@ public partial class OrderWindow : Window
 
     #endregion
 
-    /// <summary>
-    /// Constructor - supports both Add and Edit modes
-    /// </summary>
-    /// <param name="id">Order ID (0 for Add mode, actual ID for Edit mode)</param>
     public OrderWindow(int id = 0)
     {
         _orderId = id;
 
         if (id == 0)
         {
-            // Add mode - create new order with default values
             WindowTitle = "Add New Order";
             ButtonText = "Add";
             
@@ -90,7 +74,6 @@ public partial class OrderWindow : Window
         }
         else
         {
-            // Edit mode - load existing order
             WindowTitle = $"Order Details - #{id}";
             ButtonText = "Update";
             
@@ -100,7 +83,7 @@ public partial class OrderWindow : Window
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading order details:\n{ex.Message}", 
+                MessageBox.Show("Error loading order.", 
                               "Error", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Error);
@@ -112,18 +95,6 @@ public partial class OrderWindow : Window
         InitializeComponent();
     }
 
-    #region Observer Pattern (Disabled for Edit Mode)
-
-    // private void OrderWindow_Closed(object? sender, EventArgs e) { ... }
-    // private void OrderObserver() { ... }
-
-    #endregion
-
-    #region Button Click Events
-
-    /// <summary>
-    /// Save button click - saves order data (Add or Update)
-    /// </summary>
     private void SaveButton_Click(object sender, RoutedEventArgs e)
     {
         if (CurrentOrder == null)
@@ -133,18 +104,16 @@ public partial class OrderWindow : Window
         {
             if (_orderId == 0)
             {
-                // Add mode
                 s_bl.Order.AddOrder(AppConstants.TEMP_ADMIN_ID, CurrentOrder);
-                MessageBox.Show("Order added successfully!", 
+                MessageBox.Show("Order added.", 
                               "Success", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Information);
             }
             else
             {
-                // Update mode - only certain fields can be updated
                 s_bl.Order.UpdateOrder(AppConstants.TEMP_ADMIN_ID, CurrentOrder);
-                MessageBox.Show("Order details updated successfully!", 
+                MessageBox.Show("Order updated.", 
                               "Success", 
                               MessageBoxButton.OK, 
                               MessageBoxImage.Information);
@@ -154,20 +123,15 @@ public partial class OrderWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error saving order data:\n{ex.Message}", 
+            MessageBox.Show("Error saving order.", 
                           "Error", 
                           MessageBoxButton.OK, 
                           MessageBoxImage.Error);
         }
     }
 
-    /// <summary>
-    /// Close button click
-    /// </summary>
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
         Close();
     }
-
-    #endregion
 }
