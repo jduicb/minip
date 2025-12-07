@@ -7,12 +7,11 @@ namespace PL.Courier;
 /// Interaction logic for CourierWindow.xaml
 /// Window for adding, editing, or viewing a single courier.
 /// Supports two modes: Add (new courier), Edit (modify existing).
-/// Uses DependencyProperty (Stage 5 - Section 9b requirements).
 /// </summary>
 public partial class CourierWindow : Window
 {
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
-    private readonly int _courierId; // 0 for Add mode, actual ID for Edit mode
+    private readonly int _courierId;
 
     #region Dependency Properties
 
@@ -108,7 +107,6 @@ public partial class CourierWindow : Window
 
         InitializeComponent();
 
-        // Register observers immediately for edit mode
         if (id > 0)
         {
             try
@@ -124,7 +122,7 @@ public partial class CourierWindow : Window
         Closed += CourierWindow_Closed;
     }
 
-    #region Observer Pattern (Stage 5 - simplified)
+    #region Observer Pattern
 
     private void CourierWindow_Closed(object? sender, EventArgs e)
     {
@@ -141,10 +139,6 @@ public partial class CourierWindow : Window
         }
     }
 
-    /// <summary>
-    /// Observer method - called when courier data changes
-    /// Stage 5 requirement - simplified version using Dispatcher.Invoke
-    /// </summary>
     private void CourierObserver()
     {
         try
@@ -168,11 +162,8 @@ public partial class CourierWindow : Window
 
     #endregion
 
-    #region Button Click Events (Stage 5 - using Click instead of Commands)
+    #region Button Click Events
 
-    /// <summary>
-    /// Save button click - saves courier data (Add or Update)
-    /// </summary>
     private void SaveButton_Click(object sender, RoutedEventArgs e)
     {
         if (CurrentCourier == null)
@@ -211,16 +202,11 @@ public partial class CourierWindow : Window
         }
     }
 
-    /// <summary>
-    /// Delete button click - deletes the current courier
-    /// Stage 5 requirement - Section 11.2
-    /// </summary>
     private void DeleteButton_Click(object sender, RoutedEventArgs e)
     {
         if (CurrentCourier == null || _courierId == 0)
             return;
 
-        // Confirm deletion with user
         var result = MessageBox.Show(
             $"Are you sure you want to delete this courier?\n\n" +
             $"Name: {CurrentCourier.FullName}\n" +
@@ -255,9 +241,6 @@ public partial class CourierWindow : Window
         }
     }
 
-    /// <summary>
-    /// Cancel button click - closes the window
-    /// </summary>
     private void CancelButton_Click(object sender, RoutedEventArgs e)
     {
         Close();
@@ -267,15 +250,11 @@ public partial class CourierWindow : Window
 
     #region Validation
 
-    /// <summary>
-    /// Validates courier inputs
-    /// </summary>
     private bool ValidateInputs()
     {
         if (CurrentCourier == null)
             return false;
 
-        // ID - Israeli ID validation
         if (!IsValidIsraeliId(CurrentCourier.Id))
         {
             MessageBox.Show("Invalid Israeli ID (must be 9 digits)", "Error", 
@@ -283,7 +262,6 @@ public partial class CourierWindow : Window
             return false;
         }
 
-        // Full Name
         if (string.IsNullOrWhiteSpace(CurrentCourier.FullName))
         {
             MessageBox.Show("Please enter full name", "Error", 
@@ -291,7 +269,6 @@ public partial class CourierWindow : Window
             return false;
         }
 
-        // Phone - Israeli format
         if (!IsValidIsraeliPhone(CurrentCourier.PhoneNumber))
         {
             MessageBox.Show("Invalid phone number (format: 05X-XXXXXXX)", "Error",
@@ -299,7 +276,6 @@ public partial class CourierWindow : Window
             return false;
         }
 
-        // Email
         if (!IsValidEmail(CurrentCourier.Email))
         {
             MessageBox.Show("Invalid email address", "Error",
@@ -307,7 +283,6 @@ public partial class CourierWindow : Window
             return false;
         }
 
-        // Password (new couriers only)
         if (_courierId == 0 && !IsValidPassword(CurrentCourier.Password))
         {
             MessageBox.Show($"Password must be at least {AppConstants.MIN_PASSWORD_LENGTH} characters", "Error",
@@ -318,33 +293,23 @@ public partial class CourierWindow : Window
         return true;
     }
 
-    /// <summary>
-    /// Validates Israeli ID number format
-    /// </summary>
     private bool IsValidIsraeliId(int id)
     {
         string idStr = id.ToString();
         return idStr.Length == AppConstants.ISRAELI_ID_LENGTH && idStr.All(char.IsDigit);
     }
 
-    /// <summary>
-    /// Validates Israeli phone number format
-    /// </summary>
     private bool IsValidIsraeliPhone(string? phone)
     {
         if (string.IsNullOrWhiteSpace(phone)) 
             return false;
         
-        // Format: 05X-XXXXXXX or 05XXXXXXXX
         var cleanPhone = phone.Replace("-", "").Replace(" ", "");
         return cleanPhone.Length == AppConstants.ISRAELI_PHONE_LENGTH && 
                cleanPhone.StartsWith("05") && 
                cleanPhone.All(char.IsDigit);
     }
 
-    /// <summary>
-    /// Validates email address format
-    /// </summary>
     private bool IsValidEmail(string? email)
     {
         if (string.IsNullOrWhiteSpace(email)) 
@@ -361,9 +326,6 @@ public partial class CourierWindow : Window
         }
     }
 
-    /// <summary>
-    /// Validates password strength
-    /// </summary>
     private bool IsValidPassword(string? password)
     {
         return !string.IsNullOrWhiteSpace(password) && 

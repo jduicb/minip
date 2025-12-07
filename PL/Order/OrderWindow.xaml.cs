@@ -7,12 +7,11 @@ namespace PL.Order;
 /// Interaction logic for OrderWindow.xaml
 /// Window for adding, editing, or viewing a single order.
 /// Supports two modes: Add (new order), Edit (view existing - limited editing).
-/// Uses DependencyProperty (Stage 5 - Section 9 requirements).
 /// </summary>
 public partial class OrderWindow : Window
 {
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
-    private readonly int _orderId; // 0 for Add mode, actual ID for Edit mode
+    private readonly int _orderId;
 
     #region Dependency Properties
 
@@ -128,7 +127,7 @@ public partial class OrderWindow : Window
         Closed += OrderWindow_Closed;
     }
 
-    #region Observer Pattern (Stage 5 - simplified)
+    #region Observer Pattern
 
     private void OrderWindow_Closed(object? sender, EventArgs e)
     {
@@ -171,7 +170,7 @@ public partial class OrderWindow : Window
 
     #endregion
 
-    #region Button Click Events (Stage 5 - using Click instead of Commands)
+    #region Button Click Events
 
     /// <summary>
     /// Save button click - saves order data (Add or Update)

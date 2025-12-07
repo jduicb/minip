@@ -212,7 +212,7 @@ internal class OrderImplementation : IOrder
         return OrderManager.GetOpenOrders(requesterId, orderTypeFilter, sortProperty);
     }
 
-    #region IObservable Implementation (Stage 5)
+    #region IObservable Implementation
 
     /// <summary>
     /// Register observer for changes in order list

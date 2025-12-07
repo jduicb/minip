@@ -11,11 +11,10 @@ public class BlException : Exception
     public BlException(string message, Exception innerException) : base(message, innerException) { }
 }
 
-#region Entity-Related Exceptions (Parallel to DAL exceptions)
+#region Entity-Related Exceptions
 
 /// <summary>
 /// Thrown when a requested entity does not exist in the system.
-/// Parallel to DO.DalDoesNotExistException.
 /// </summary>
 [Serializable]
 public class BlDoesNotExistException : BlException
@@ -41,7 +40,6 @@ public class BlDoesNotExistException : BlException
 
 /// <summary>
 /// Thrown when an entity with the same identifier already exists.
-/// Parallel to DO.DalAlreadyExistsException.
 /// </summary>
 [Serializable]
 public class BlAlreadyExistsException : BlException
@@ -82,7 +80,6 @@ public class BlInvalidArgumentException : BlException
 
 /// <summary>
 /// Thrown when a property has a null value when it shouldn't be null.
-/// Example: Attempting to use a property that must have a value but is currently null.
 /// </summary>
 [Serializable]
 public class BlNullPropertyException : BlException
@@ -103,7 +100,6 @@ public class BlNullPropertyException : BlException
 
 /// <summary>
 /// Thrown when an invalid operation is attempted.
-/// Example: Finishing an already finished delivery, invalid state transitions.
 /// </summary>
 [Serializable]
 public class BlInvalidOperationException : BlException
@@ -114,7 +110,6 @@ public class BlInvalidOperationException : BlException
 
 /// <summary>
 /// Thrown when an operation is not supported by the business logic.
-/// Example: Deleting orders is not allowed in the system.
 /// </summary>
 [Serializable]
 public class BlOperationNotSupportedException : BlException
@@ -181,7 +176,6 @@ public class BlCourierBusyException : BlException
 
 /// <summary>
 /// Thrown when attempting to delete a courier with delivery history.
-/// Business rule: Cannot delete couriers who have completed deliveries.
 /// </summary>
 [Serializable]
 public class BlCourierHasHistoryException : BlException
@@ -194,7 +188,6 @@ public class BlCourierHasHistoryException : BlException
 
 /// <summary>
 /// Thrown when an invalid or unresolvable address is provided.
-/// Example: Address geocoding fails or returns invalid coordinates.
 /// </summary>
 [Serializable]
 public class BlInvalidAddressException : BlException
@@ -207,7 +200,6 @@ public class BlInvalidAddressException : BlException
 
 /// <summary>
 /// Thrown when attempting to update an order that cannot be modified.
-/// Business rule: Only orders in "Open" status can be updated.
 /// </summary>
 [Serializable]
 public class BlOrderCannotBeUpdatedException : BlException
@@ -219,7 +211,6 @@ public class BlOrderCannotBeUpdatedException : BlException
 
 /// <summary>
 /// Thrown when an order is not available for selection.
-/// Example: Order already assigned to another courier or closed.
 /// </summary>
 [Serializable]
 public class BlOrderNotAvailableException : BlException
@@ -242,7 +233,6 @@ public class BlDistanceCalculationFailedException : BlException
 }
 
 #endregion
-
 #region Stage 7 - Simulator Exceptions
 
 /// <summary>

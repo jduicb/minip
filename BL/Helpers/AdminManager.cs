@@ -335,9 +335,6 @@ internal static class AdminManager
         }
     }
 
-    /// <summary>
-    /// Initializes the database with sample data
-    /// </summary>
     internal static void InitializeDB()
     {
         lock (BlMutex)

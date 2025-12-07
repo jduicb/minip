@@ -8,7 +8,6 @@ namespace PL.Courier;
 /// <summary>
 /// Interaction logic for CourierListWindow.xaml
 /// Window for displaying a list of all couriers with filtering capabilities.
-/// Uses Data Binding with DependencyProperty (Stage 5 requirements).
 /// </summary>
 public partial class CourierListWindow : Window
 {
@@ -80,11 +79,10 @@ public partial class CourierListWindow : Window
         Closed += CourierListWindow_Closed;
     }
 
-    #region Observer Pattern (Stage 5 - simplified)
+    #region Observer Pattern
 
     /// <summary>
     /// Observer method for courier list changes
-    /// Stage 5 requirement - simplified version without async
     /// </summary>
     private void CourierListObserver()
     {
@@ -166,7 +164,7 @@ public partial class CourierListWindow : Window
         }
     }
 
-    #region Button Click Events (Stage 5 - using Click instead of Commands)
+    #region Button Click Events
 
     /// <summary>
     /// Add courier button click
