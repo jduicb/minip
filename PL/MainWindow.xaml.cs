@@ -224,21 +224,28 @@ namespace PL
 
         private void InitializeDatabase()
         {
+            System.Diagnostics.Debug.WriteLine("InitializeDatabase called");
+            
             var result = MessageBox.Show(
                 "Are you sure you want to initialize the database?\nThis will create initial data.",
                 "Confirm Initialization",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             
+            System.Diagnostics.Debug.WriteLine($"User response: {result}");
+            
             if (result == MessageBoxResult.Yes)
             {
                 try
                 {
+                    System.Diagnostics.Debug.WriteLine("Starting initialization...");
                     Mouse.OverrideCursor = Cursors.Wait;
                     
                     CloseAllWindowsExceptMain();
                     
+                    System.Diagnostics.Debug.WriteLine("Calling s_bl.Admin.InitializeDB...");
                     s_bl.Admin.InitializeDB(AppConstants.TEMP_ADMIN_ID);
+                    System.Diagnostics.Debug.WriteLine("InitializeDB completed successfully");
                     
                     MessageBox.Show("Database initialized successfully!", 
                                   "Database Initialization", 
@@ -247,7 +254,8 @@ namespace PL
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Error initializing database:\n{ex.Message}", 
+                    System.Diagnostics.Debug.WriteLine($"ERROR in InitializeDatabase: {ex}");
+                    MessageBox.Show($"Error initializing database:\n\n{ex.Message}\n\nStack Trace:\n{ex.StackTrace}", 
                                   "Error", 
                                   MessageBoxButton.OK, 
                                   MessageBoxImage.Error);
@@ -255,27 +263,39 @@ namespace PL
                 finally
                 {
                     Mouse.OverrideCursor = null;
+                    System.Diagnostics.Debug.WriteLine("InitializeDatabase finished");
                 }
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine("User cancelled initialization");
             }
         }
 
         private void ResetDatabase()
         {
+            System.Diagnostics.Debug.WriteLine("ResetDatabase called");
+            
             var result = MessageBox.Show(
                 "⚠️ WARNING! ⚠️\n\nAre you sure you want to reset the database?\nAll data will be deleted!\n\nThis action is irreversible!",
                 "Confirm Reset",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
             
+            System.Diagnostics.Debug.WriteLine($"User response: {result}");
+            
             if (result == MessageBoxResult.Yes)
             {
                 try
                 {
+                    System.Diagnostics.Debug.WriteLine("Starting reset...");
                     Mouse.OverrideCursor = Cursors.Wait;
                     
                     CloseAllWindowsExceptMain();
                     
+                    System.Diagnostics.Debug.WriteLine("Calling s_bl.Admin.ResetDB...");
                     s_bl.Admin.ResetDB(AppConstants.TEMP_ADMIN_ID);
+                    System.Diagnostics.Debug.WriteLine("ResetDB completed successfully");
                     
                     MessageBox.Show("Database reset successfully!", 
                                   "Database Reset", 
@@ -284,7 +304,8 @@ namespace PL
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Error resetting database:\n{ex.Message}", 
+                    System.Diagnostics.Debug.WriteLine($"ERROR in ResetDatabase: {ex}");
+                    MessageBox.Show($"Error resetting database:\n\n{ex.Message}\n\nStack Trace:\n{ex.StackTrace}", 
                                   "Error", 
                                   MessageBoxButton.OK, 
                                   MessageBoxImage.Error);
@@ -292,7 +313,12 @@ namespace PL
                 finally
                 {
                     Mouse.OverrideCursor = null;
+                    System.Diagnostics.Debug.WriteLine("ResetDatabase finished");
                 }
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine("User cancelled reset");
             }
         }
 

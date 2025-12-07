@@ -18,8 +18,8 @@ namespace PL
         private void App_DispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
         {
             MessageBox.Show(
-                $"שגיאה לא צפויה:\n{e.Exception.Message}\n\nהאפליקציה תמשיך לפעול.",
-                "שגיאה",
+                $"Unexpected error:\n\n{e.Exception.Message}\n\nStack Trace:\n{e.Exception.StackTrace}\n\nThe application will continue running.",
+                "Error",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
 
@@ -32,8 +32,8 @@ namespace PL
             if (e.ExceptionObject is Exception ex)
             {
                 MessageBox.Show(
-                    $"שגיאה קריטית:\n{ex.Message}\n\nהאפליקציה תיסגר.",
-                    "שגיאה קריטית",
+                    $"Critical error:\n\n{ex.Message}\n\nStack Trace:\n{ex.StackTrace}\n\nThe application will close.",
+                    "Critical Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
 

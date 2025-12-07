@@ -16,7 +16,7 @@ public partial class CourierListWindow : Window
     #region Dependency Properties
 
     /// <summary>
-    /// DependencyProperty for CourierList - רשימת השליחים
+    /// DependencyProperty for CourierList - list of couriers
     /// </summary>
     public IEnumerable<BO.CourierInList> CourierList
     {
@@ -29,7 +29,7 @@ public partial class CourierListWindow : Window
             typeof(CourierListWindow), new PropertyMetadata(null));
 
     /// <summary>
-    /// DependencyProperty for SelectedCourier - השליח הנבחר
+    /// DependencyProperty for SelectedCourier - the selected courier
     /// </summary>
     public BO.CourierInList? SelectedCourier
     {
@@ -42,7 +42,7 @@ public partial class CourierListWindow : Window
             typeof(CourierListWindow), new PropertyMetadata(null));
 
     /// <summary>
-    /// DependencyProperty for FilterIndex - אינדקס הסינון
+    /// DependencyProperty for FilterIndex - filter index
     /// </summary>
     public int FilterIndex
     {
@@ -80,7 +80,7 @@ public partial class CourierListWindow : Window
     {
         InitializeComponent();
         
-        // 7ב.2 - DataContext מוגדר ב-XAML
+        // Stage 5.7b.2 - DataContext defined in XAML
         // DataContext = this;
 
         // Initialize commands
@@ -95,12 +95,12 @@ public partial class CourierListWindow : Window
         Closed += CourierListWindow_Closed;
     }
 
-    #region Observer Pattern (Stage 5 - פרק 8)
+    #region Observer Pattern (Stage 5 - Chapter 8)
 
     /// <summary>
     /// Observer method for courier list changes
     /// Called by BL.ObserverManager whenever the courier list is updated
-    /// Stage 5 requirement - פרק 8.ו
+    /// Stage 5 requirement - Chapter 8.6
     /// Uses async Dispatcher to prevent UI freezing
     /// </summary>
     private async void CourierListObserver()
@@ -128,7 +128,7 @@ public partial class CourierListWindow : Window
 
     /// <summary>
     /// Loaded event handler - register observer
-    /// Stage 5 requirement - פרק 8.ז
+    /// Stage 5 requirement - Chapter 8.7
     /// </summary>
     private void CourierListWindow_Loaded(object sender, RoutedEventArgs e)
     {
