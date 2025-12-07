@@ -10,13 +10,11 @@ public interface IConfig
     /// </summary>
     DateTime Clock { get; set; }
 
-
-
     // Manager credentials
     /// <summary>
     /// Gets or sets the manager identifier.
     /// </summary>
-  int ManagerId { get; set; }
+    int ManagerId { get; set; }
 
     /// <summary>
     /// Gets or sets the manager password.
@@ -62,17 +60,17 @@ public interface IConfig
 
     /// <summary>
     /// Gets or sets the average speed for on-foot delivery in km/h.
-  /// </summary>
+    /// </summary>
     double AvgSpeedOnFoot { get; set; }
 
     // Time ranges
     /// <summary>
     /// Gets or sets the order taking time duration.
-  /// </summary>
+    /// </summary>
     TimeSpan OrderTakingTime { get; set; }
 
     /// <summary>
-  /// Gets or sets the risk range time duration.
+    /// Gets or sets the risk range time duration.
     /// </summary>
     TimeSpan RiskRange { get; set; }
 
