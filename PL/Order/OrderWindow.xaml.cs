@@ -131,9 +131,6 @@ public partial class OrderWindow : Window
 
         try
         {
-            if (!ValidateInputs())
-                return;
-
             if (_orderId == 0)
             {
                 // Add mode
@@ -170,75 +167,6 @@ public partial class OrderWindow : Window
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
         Close();
-    }
-
-    #endregion
-
-    #region Validation
-
-    /// <summary>
-    /// Validates order inputs
-    /// </summary>
-    private bool ValidateInputs()
-    {
-        if (CurrentOrder == null)
-            return false;
-
-        // Customer Name
-        if (string.IsNullOrWhiteSpace(CurrentOrder.CustomerName))
-        {
-            MessageBox.Show("Please enter customer name", "Validation Error", 
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
-        // Phone - Israeli format
-        if (!IsValidIsraeliPhone(CurrentOrder.CustomerPhone))
-        {
-            MessageBox.Show("Invalid phone number (format: 05X-XXXXXXX)", "Validation Error",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
-        // Address
-        if (string.IsNullOrWhiteSpace(CurrentOrder.Address))
-        {
-            MessageBox.Show("Please enter delivery address", "Validation Error",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
-        // Volume and Weight must be positive
-        if (CurrentOrder.Volume <= 0)
-        {
-            MessageBox.Show("Volume must be greater than zero", "Validation Error",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
-        if (CurrentOrder.Weight <= 0)
-        {
-            MessageBox.Show("Weight must be greater than zero", "Validation Error",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
-        return true;
-    }
-
-    /// <summary>
-    /// Validates Israeli phone number format
-    /// </summary>
-    private bool IsValidIsraeliPhone(string? phone)
-    {
-        if (string.IsNullOrWhiteSpace(phone)) 
-            return false;
-        
-        // Format: 05X-XXXXXXX or 05XXXXXXXX
-        var cleanPhone = phone.Replace("-", "").Replace(" ", "");
-        return cleanPhone.Length == AppConstants.ISRAELI_PHONE_LENGTH && 
-               cleanPhone.StartsWith("05") && 
-               cleanPhone.All(char.IsDigit);
     }
 
     #endregion

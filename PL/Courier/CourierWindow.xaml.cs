@@ -124,9 +124,6 @@ public partial class CourierWindow : Window
 
         try
         {
-            if (!ValidateInputs())
-                return;
-
             if (_courierId == 0)
             {
                 s_bl.Courier.AddCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier);
@@ -197,105 +194,6 @@ public partial class CourierWindow : Window
     private void CancelButton_Click(object sender, RoutedEventArgs e)
     {
         Close();
-    }
-
-    #endregion
-
-    #region Validation
-
-    private bool ValidateInputs()
-    {
-        if (CurrentCourier == null)
-            return false;
-
-        if (!IsValidIsraeliId(CurrentCourier.Id))
-        {
-            MessageBox.Show("Invalid Israeli ID (must be 9 digits with valid checksum)", "Validation Error", 
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
-        if (string.IsNullOrWhiteSpace(CurrentCourier.FullName))
-        {
-            MessageBox.Show("Please enter full name", "Validation Error", 
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
-        if (!IsValidIsraeliPhone(CurrentCourier.PhoneNumber))
-        {
-            MessageBox.Show("Invalid phone number (format: 05X-XXXXXXX)", "Validation Error",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
-        if (!IsValidEmail(CurrentCourier.Email))
-        {
-            MessageBox.Show("Invalid email address", "Validation Error",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
-        if (_courierId == 0 && !IsValidPassword(CurrentCourier.Password))
-        {
-            MessageBox.Show($"Password must be at least {AppConstants.MIN_PASSWORD_LENGTH} characters", "Validation Error",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
-        return true;
-    }
-
-    private bool IsValidIsraeliId(int id)
-    {
-        string idStr = id.ToString().PadLeft(AppConstants.ISRAELI_ID_LENGTH, '0');
-        
-        // Must be exactly 9 digits
-        if (idStr.Length != AppConstants.ISRAELI_ID_LENGTH || !idStr.All(char.IsDigit))
-            return false;
-        
-        // Israeli ID checksum validation (Luhn-like algorithm)
-        int sum = 0;
-        for (int i = 0; i < 9; i++)
-        {
-            int digit = int.Parse(idStr[i].ToString());
-            int step = digit * ((i % 2) + 1);
-            sum += step > 9 ? step - 9 : step;
-        }
-        return sum % 10 == 0;
-    }
-
-    private bool IsValidIsraeliPhone(string? phone)
-    {
-        if (string.IsNullOrWhiteSpace(phone)) 
-            return false;
-        
-        var cleanPhone = phone.Replace("-", "").Replace(" ", "");
-        return cleanPhone.Length == AppConstants.ISRAELI_PHONE_LENGTH && 
-               cleanPhone.StartsWith("05") && 
-               cleanPhone.All(char.IsDigit);
-    }
-
-    private bool IsValidEmail(string? email)
-    {
-        if (string.IsNullOrWhiteSpace(email)) 
-            return false;
-        
-        try
-        {
-            var addr = new System.Net.Mail.MailAddress(email);
-            return addr.Address == email;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    private bool IsValidPassword(string? password)
-    {
-        return !string.IsNullOrWhiteSpace(password) && 
-               password.Length >= AppConstants.MIN_PASSWORD_LENGTH;
     }
 
     #endregion
