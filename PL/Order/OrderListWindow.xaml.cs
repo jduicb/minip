@@ -197,9 +197,6 @@ public partial class OrderListWindow : Window
                 blFilterProperty, 
                 blFilterValue,
                 SelectedSortProperty);
-
-            // Stage 2: Apply client-side filtering for the second criteria if needed
-            // This fixes the logical error where selecting both filters ignored one of them
             if (SelectedOrderStatus.HasValue && SelectedOrderType.HasValue)
             {
                 // We already filtered by Status in BL, now filter by Type in memory
