@@ -8,7 +8,7 @@
         mc:Ignorable="d"
         Title="Courier List" Height="640" Width="1000"
         WindowStartupLocation="CenterScreen"
-        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+        DataContext="{Binding RelativeSource={RelativeSource Self}}">
     <Window.Resources>
         <!-- Bool to Yes/No Converter -->
         <pl:BoolToYesNoConverter x:Key="BoolToYesNoConverter"/>
@@ -29,20 +29,18 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             
-            <!--Label in Column 0-->
             <Label Grid.Column="0" 
-                   Content="Filter by Status:" 
+                   Content="Filter by Delivery Type:" 
                    VerticalAlignment="Center"
                    Margin="5,0"/>
             
-            <!-- Filter ComboBox - allows filtering couriers by active status -->
-            <!--ComboBox in Column 1 - Using StaticResource for ItemsSource-->
             <ComboBox Grid.Column="1"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch"
                       Margin="5"
-                      ItemsSource="{Binding Source={StaticResource CourierStatusCollectionKey}}"
-                      SelectedIndex="{Binding FilterIndex, Mode=TwoWay}"/>
+                      ItemsSource="{Binding Source={StaticResource DeliveryTypeCollectionKey}}"
+                      SelectedValue="{Binding FilterDeliveryType, Mode=TwoWay}"
+                      SelectionChanged="Filter_SelectionChanged"/>
         </Grid>
 
         <!--Middle Row - DataGrid for displaying courier list (Grid.Row="1")-->
@@ -107,7 +105,7 @@
                 <!--Column: Current Order-->
                 <DataGridTextColumn Header="Current Order" Width="100" Binding="{Binding CurrentOrderId}"/>
                 
-                <!--Column: Delete Button - Stage 5 Section 11-->
+               
                 <DataGridTemplateColumn Header="Actions" Width="90">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -131,7 +129,7 @@
         <!--Bottom Row - Button to add new item to list-->
         <Button Grid.Row="2"
                 Content="Add New Courier"
-                Click="AddCourierButton_Click"
+                Click="AddCourier_Click"
                 Width="150"
                 Height="40"
                 FontSize="16"

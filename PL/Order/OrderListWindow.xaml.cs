@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace PL.Order;
@@ -16,9 +16,6 @@ public partial class OrderListWindow : Window
 
     #region Dependency Properties
 
-    /// <summary>
-    /// DependencyProperty for OrderList - list of orders
-    /// </summary>
     public IEnumerable<BO.OrderInList> OrderList
     {
         get { return (IEnumerable<BO.OrderInList>)GetValue(OrderListProperty); }
@@ -26,12 +23,8 @@ public partial class OrderListWindow : Window
     }
 
     public static readonly DependencyProperty OrderListProperty =
-        DependencyProperty.Register("OrderList", typeof(IEnumerable<BO.OrderInList>), 
-            typeof(OrderListWindow), new PropertyMetadata(null));
+        DependencyProperty.Register("OrderList", typeof(IEnumerable<BO.OrderInList>), typeof(OrderListWindow));
 
-    /// <summary>
-    /// DependencyProperty for SelectedOrder - the selected order
-    /// </summary>
     public BO.OrderInList? SelectedOrder
     {
         get { return (BO.OrderInList?)GetValue(SelectedOrderProperty); }
@@ -39,12 +32,8 @@ public partial class OrderListWindow : Window
     }
 
     public static readonly DependencyProperty SelectedOrderProperty =
-        DependencyProperty.Register("SelectedOrder", typeof(BO.OrderInList), 
-            typeof(OrderListWindow), new PropertyMetadata(null));
+        DependencyProperty.Register("SelectedOrder", typeof(BO.OrderInList), typeof(OrderListWindow));
 
-    /// <summary>
-    /// Property for selected order status filter
-    /// </summary>
     public BO.OrderStatus? SelectedOrderStatus
     {
         get { return (BO.OrderStatus?)GetValue(SelectedOrderStatusProperty); }
@@ -52,13 +41,9 @@ public partial class OrderListWindow : Window
     }
 
     public static readonly DependencyProperty SelectedOrderStatusProperty =
-        DependencyProperty.Register("SelectedOrderStatus", typeof(BO.OrderStatus?), 
-            typeof(OrderListWindow), 
-            new PropertyMetadata(null, OnFilterOrSortChanged));
+        DependencyProperty.Register("SelectedOrderStatus", typeof(BO.OrderStatus?), typeof(OrderListWindow),
+            new PropertyMetadata(null, OnFilterChanged));
 
-    /// <summary>
-    /// Property for selected order type filter
-    /// </summary>
     public BO.OrderType? SelectedOrderType
     {
         get { return (BO.OrderType?)GetValue(SelectedOrderTypeProperty); }
@@ -66,32 +51,14 @@ public partial class OrderListWindow : Window
     }
 
     public static readonly DependencyProperty SelectedOrderTypeProperty =
-        DependencyProperty.Register("SelectedOrderType", typeof(BO.OrderType?), 
-            typeof(OrderListWindow), 
-            new PropertyMetadata(null, OnFilterOrSortChanged));
+        DependencyProperty.Register("SelectedOrderType", typeof(BO.OrderType?), typeof(OrderListWindow),
+            new PropertyMetadata(null, OnFilterChanged));
 
-    /// <summary>
-    /// Property for selected sorting option
-    /// </summary>
-    public BO.OrderSortProperty? SelectedSortProperty
-    {
-        get { return (BO.OrderSortProperty?)GetValue(SelectedSortPropertyProperty); }
-        set { SetValue(SelectedSortPropertyProperty, value); }
-    }
-
-    public static readonly DependencyProperty SelectedSortPropertyProperty =
-        DependencyProperty.Register("SelectedSortProperty", typeof(BO.OrderSortProperty?), 
-            typeof(OrderListWindow), 
-            new PropertyMetadata(null, OnFilterOrSortChanged));
-
-    /// <summary>
-    /// Callback when filter or sort changes - reload orders
-    /// </summary>
-    private static void OnFilterOrSortChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    private static void OnFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is OrderListWindow window)
         {
-            window.LoadOrders();
+            window.ApplyFilter();
         }
     }
 
@@ -101,177 +68,196 @@ public partial class OrderListWindow : Window
     {
         InitializeComponent();
 
-        // Load initial data
-        LoadOrders();
+        LoadOrderList();
 
         Loaded += OrderListWindow_Loaded;
         Closed += OrderListWindow_Closed;
     }
 
-    #region Observer Pattern
+    private void OrderListWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        RegisterObserver();
+    }
 
-    /// <summary>
-    /// Observer method for order list changes
-    /// </summary>
-    private void OrderListObserver()
+    private void OrderListWindow_Closed(object? sender, EventArgs e)
+    {
+        UnregisterObserver();
+    }
+
+    #region Observer Management
+
+    private void RegisterObserver()
     {
         try
         {
-            Dispatcher.Invoke(() => LoadOrders());
+            s_bl.Order.AddObserver(LoadOrderList);
         }
-        catch (Exception ex)
+        catch
         {
-            Dispatcher.Invoke(() =>
-            {
-                MessageBox.Show($"Error updating order list:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
-            });
+            // Suppress errors during registration
         }
     }
 
-    /// <summary>
-    /// Loaded event handler - register observer
-    /// </summary>
-    private void OrderListWindow_Loaded(object sender, RoutedEventArgs e)
+    private void UnregisterObserver()
     {
         try
         {
-            s_bl.Order.AddObserver(OrderListObserver);
+            s_bl.Order.RemoveObserver(LoadOrderList);
+        }
+        catch
+        {
+            // Suppress errors during cleanup
+        }
+    }
+
+    #endregion
+
+    #region Data Loading
+
+    private void LoadOrderList()
+    {
+        try
+        {
+            var orders = s_bl.Order.GetOrderList(AppConstants.TEMP_ADMIN_ID);
+
+            // Apply filters
+            if (SelectedOrderStatus.HasValue)
+            {
+                orders = orders.Where(o => o.OrderStatus == SelectedOrderStatus.Value);
+            }
+
+            if (SelectedOrderType.HasValue)
+            {
+                orders = orders.Where(o => o.OrderType == SelectedOrderType.Value);
+            }
+
+            if (Dispatcher.CheckAccess())
+            {
+                OrderList = orders;
+            }
+            else
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    OrderList = orders;
+                });
+            }
+        }
+        catch (BO.BlException ex)
+        {
+            if (Dispatcher.CheckAccess())
+            {
+                MessageBox.Show($"Failed to load order list:\n{ex.Message}",
+                              "Error",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
+            }
+            else
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show($"Failed to load order list:\n{ex.Message}",
+                                  "Error",
+                                  MessageBoxButton.OK,
+                                  MessageBoxImage.Error);
+                });
+            }
+        }
+    }
+
+    private void ApplyFilter()
+    {
+        LoadOrderList();
+    }
+
+    #endregion
+
+    #region Click Event Handlers
+
+    private void AddOrder_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var orderWindow = new OrderWindow();
+            orderWindow.ShowDialog();
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error registering observer:\n{ex.Message}",
+            MessageBox.Show($"Failed to open add order screen:\n{ex.Message}",
                           "Error",
                           MessageBoxButton.OK,
                           MessageBoxImage.Error);
         }
     }
 
-    /// <summary>
-    /// Closed event handler - unregister observer
-    /// </summary>
-    private void OrderListWindow_Closed(object? sender, EventArgs e)
+    private void DataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
+        if (SelectedOrder == null)
+            return;
+
         try
         {
-            s_bl.Order.RemoveObserver(OrderListObserver);
-        }
-        catch
-        {
-            System.Diagnostics.Debug.WriteLine("Error removing observer during window close");
-        }
-    }
-
-    #endregion
-
-    /// <summary>
-    /// Loads orders from BL based on current filters and sort order
-    /// </summary>
-    /// <summary>
-    /// Loads orders from BL based on current filters and sort order
-    /// </summary>
-    private void LoadOrders()
-    {
-        try
-        {
-            // Stage 1: Get orders from BL (filtering by Status if selected, as it's likely more restrictive)
-            BO.OrderFilterProperty? blFilterProperty = null;
-            object? blFilterValue = null;
-
-            if (SelectedOrderStatus.HasValue)
-            {
-                blFilterProperty = BO.OrderFilterProperty.OrderStatus;
-                blFilterValue = SelectedOrderStatus.Value;
-            }
-            // If only Type is selected, we can filter by it in BL
-            else if (SelectedOrderType.HasValue)
-            {
-                blFilterProperty = BO.OrderFilterProperty.OrderType;
-                blFilterValue = SelectedOrderType.Value;
-            }
-
-            var orders = s_bl.Order.GetOrderList(
-                AppConstants.TEMP_ADMIN_ID, 
-                blFilterProperty, 
-                blFilterValue,
-                SelectedSortProperty);
-            if (SelectedOrderStatus.HasValue && SelectedOrderType.HasValue)
-            {
-                // We already filtered by Status in BL, now filter by Type in memory
-                orders = orders.Where(o => o.OrderType == SelectedOrderType.Value);
-            }
-            
-            OrderList = orders;
+            var orderWindow = new OrderWindow(SelectedOrder.OrderId);
+            orderWindow.ShowDialog();
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error loading order list:\n{ex.Message}", 
-                          "Error", 
-                          MessageBoxButton.OK, 
+            MessageBox.Show($"Failed to open order details screen:\n{ex.Message}",
+                          "Error",
+                          MessageBoxButton.OK,
                           MessageBoxImage.Error);
         }
     }
 
-    #region Button Click Events
-
-    /// <summary>
-    /// Add order button click
-    /// </summary>
-    private void AddOrderButton_Click(object sender, RoutedEventArgs e)
-    {
-        var orderWindow = new OrderWindow();
-        orderWindow.Show();
-    }
-
-    /// <summary>
-    /// Double-click event handler - opens order details
-    /// </summary>
-    private void DataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (SelectedOrder != null)
-        {
-            var orderWindow = new OrderWindow(SelectedOrder.OrderId);
-            orderWindow.Show();
-        }
-    }
-
-    /// <summary>
-    /// Cancel order button click handler
-    /// </summary>
     private void CancelOrder_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Tag is int orderId)
+        // Get the order ID from the button's Tag or CommandParameter
+        if (sender is not System.Windows.Controls.Button button || button.Tag is not int orderId)
+            return;
+
+        var result = MessageBox.Show($"Are you sure you want to cancel order {orderId}?\n\nThis action cannot be undone.",
+                                     "Confirm Cancellation",
+                                     MessageBoxButton.YesNo,
+                                     MessageBoxImage.Warning);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        try
         {
-            var result = MessageBox.Show(
-                $"Are you sure you want to cancel order #{orderId}?\n\n" +
-                $"This action cannot be undone!",
-                "Confirm Cancellation",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (result != MessageBoxResult.Yes)
-                return;
-
-            try
-            {
-                s_bl.Order.CancelOrder(AppConstants.TEMP_ADMIN_ID, orderId);
-
-                MessageBox.Show(
-                    $"Order #{orderId} cancelled successfully!",
-                    "Cancellation Successful",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"Error cancelling order:\n{ex.Message}",
-                    "Cancellation Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
+            s_bl.Order.CancelOrder(AppConstants.TEMP_ADMIN_ID, orderId);
+            MessageBox.Show("Order cancelled successfully.",
+                          "Success",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Information);
+        }
+        catch (BO.BlInvalidOperationException)
+        {
+            MessageBox.Show("Cannot cancel order that has already been completed.",
+                          "Cancellation Not Allowed",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Warning);
+        }
+        catch (BO.BlDoesNotExistException)
+        {
+            MessageBox.Show("Order not found in system.",
+                          "Order Not Found",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Warning);
+        }
+        catch (BO.BlException ex)
+        {
+            MessageBox.Show($"Failed to cancel order:\n{ex.Message}",
+                          "Error",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Error);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Unexpected error:\n{ex.Message}",
+                          "System Error",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Error);
         }
     }
 

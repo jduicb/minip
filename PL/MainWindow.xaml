@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         Title="Delivery Management System - Main Management Screen" Height="800" Width="900"
         WindowStartupLocation="CenterScreen"
-        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+        DataContext="{Binding RelativeSource={RelativeSource Self}}">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Margin="20">
@@ -40,35 +40,59 @@
                            Margin="0,10"/>
 
                     <!-- Clock Control Buttons -->
-                    <WrapPanel HorizontalAlignment="Center" Margin="0,10">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
                         <!-- Advance by Minute -->
                         <Button Content="+ Minute"
-                                Click="btnAdvanceMinute_Click"
-                                Width="100" Height="35" Margin="5"
-                                Background="#3498DB" Foreground="White"
-                                FontWeight="SemiBold" Cursor="Hand"/>
+                                Click="AdvanceMinute_Click"
+                                Width="80"
+                                Height="35"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Background="#3498DB"
+                                Foreground="White"
+                                BorderThickness="0"
+                                Margin="5"
+                                Cursor="Hand"/>
 
                         <!-- Advance by Hour -->
                         <Button Content="+ Hour"
-                                Click="btnAdvanceHour_Click"
-                                Width="100" Height="35" Margin="5"
-                                Background="#3498DB" Foreground="White"
-                                FontWeight="SemiBold" Cursor="Hand"/>
+                                Click="AdvanceHour_Click"
+                                Width="80"
+                                Height="35"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Background="#3498DB"
+                                Foreground="White"
+                                BorderThickness="0"
+                                Margin="5"
+                                Cursor="Hand"/>
 
                         <!-- Advance by Day -->
                         <Button Content="+ Day"
-                                Click="btnAdvanceDay_Click"
-                                Width="100" Height="35" Margin="5"
-                                Background="#3498DB" Foreground="White"
-                                FontWeight="SemiBold" Cursor="Hand"/>
+                                Click="AdvanceDay_Click"
+                                Width="80"
+                                Height="35"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Background="#3498DB"
+                                Foreground="White"
+                                BorderThickness="0"
+                                Margin="5"
+                                Cursor="Hand"/>
 
                         <!-- Advance by Week -->
                         <Button Content="+ Week"
-                                Click="btnAdvanceWeek_Click"
-                                Width="100" Height="35" Margin="5"
-                                Background="#3498DB" Foreground="White"
-                                FontWeight="SemiBold" Cursor="Hand"/>
-                    </WrapPanel>
+                                Click="AdvanceWeek_Click"
+                                Width="80"
+                                Height="35"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Background="#3498DB"
+                                Foreground="White"
+                                BorderThickness="0"
+                                Margin="5"
+                                Cursor="Hand"/>
+                    </StackPanel>
                 </StackPanel>
             </GroupBox>
 
@@ -143,12 +167,16 @@
                     </Grid>
 
                     <!-- Update Configuration Button -->
-                    <Button Content="Update Configuration Settings"
-                            Click="btnUpdateConfig_Click"
-                            Width="220" Height="40"
-                            Margin="10"
-                            Background="#27AE60" Foreground="White"
-                            FontSize="14" FontWeight="SemiBold"
+                    <Button Content="Update Configuration"
+                            Click="UpdateConfig_Click"
+                            Width="180"
+                            Height="40"
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Background="#27AE60"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Margin="0,20,0,0"
                             HorizontalAlignment="Center"
                             Cursor="Hand"/>
                 </StackPanel>
@@ -157,42 +185,60 @@
             <!-- Navigation Buttons -->
             <StackPanel Grid.Row="3" HorizontalAlignment="Center" Margin="0,20,0,0">
                 <!-- Navigation to Courier Management -->
-                <Button Content="Courier Management"
-                        Click="btnOpenCourierList_Click"
-                        Width="300" Height="50"
-                        Margin="10"
-                        Background="#3498DB" Foreground="White"
-                        FontSize="16" FontWeight="SemiBold"
+                <Button Content="🚴 Courier Management"
+                        Click="OpenCourierList_Click"
+                        Width="220"
+                        Height="60"
+                        FontSize="18"
+                        FontWeight="SemiBold"
+                        Background="#9B59B6"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Margin="0,10,0,0"
+                        HorizontalAlignment="Center"
                         Cursor="Hand"/>
 
                 <!-- Navigation to Order Management -->
-                <Button Content="Order Management"
-                        Click="btnOpenOrderList_Click"
-                        Width="300" Height="50"
-                        Margin="10"
-                        Background="#9B59B6" Foreground="White"
-                        FontSize="16" FontWeight="SemiBold"
+                <Button Content="📦 Order Management"
+                        Width="220"
+                        Height="60"
+                        FontSize="18"
+                        FontWeight="SemiBold"
+                        Background="#E67E22"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Margin="0,10,0,0"
+                        HorizontalAlignment="Center"
                         Cursor="Hand"/>
             </StackPanel>
 
             <!-- Database Management Buttons -->
             <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,10">
-                <!-- Initialize Database Button - Creates sample data (Stage 5 requirement) -->
-                <Button Content="Initialize Database"
+                <Button Content="Initialize Sample Data"
                         Click="InitializeDatabase_Click"
-                        Width="180" Height="40"
+                        Width="220"
+                        Height="50"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Background="#27AE60"
+                        Foreground="White"
+                        BorderThickness="0"
                         Margin="5"
-                        Background="#E67E22" Foreground="White"
-                        FontSize="14" FontWeight="SemiBold"
+                        HorizontalAlignment="Center"
                         Cursor="Hand"/>
 
                 <!-- Reset Database Button - Clears all data (Stage 5 requirement) -->
-                <Button Content="Reset Database"
+                <Button Content="Delete All Data"
                         Click="ResetDatabase_Click"
-                        Width="180" Height="40"
+                        Width="220"
+                        Height="50"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Background="#E74C3C"
+                        Foreground="White"
+                        BorderThickness="0"
                         Margin="5"
-                        Background="#E74C3C" Foreground="White"
-                        FontSize="14" FontWeight="SemiBold"
+                        HorizontalAlignment="Center"
                         Cursor="Hand"/>
             </StackPanel>
         </Grid>

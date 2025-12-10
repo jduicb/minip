@@ -20,8 +20,7 @@ public partial class OrderWindow : Window
     }
 
     public static readonly DependencyProperty CurrentOrderProperty =
-        DependencyProperty.Register("CurrentOrder", typeof(BO.Order), 
-            typeof(OrderWindow), new PropertyMetadata(null));
+        DependencyProperty.Register("CurrentOrder", typeof(BO.Order), typeof(OrderWindow));
 
     public string WindowTitle
     {
@@ -30,8 +29,8 @@ public partial class OrderWindow : Window
     }
 
     public static readonly DependencyProperty WindowTitleProperty =
-        DependencyProperty.Register("WindowTitle", typeof(string), 
-            typeof(OrderWindow), new PropertyMetadata("Add New Order"));
+        DependencyProperty.Register("WindowTitle", typeof(string), typeof(OrderWindow),
+            new PropertyMetadata("Add New Order"));
 
     public string ButtonText
     {
@@ -40,8 +39,10 @@ public partial class OrderWindow : Window
     }
 
     public static readonly DependencyProperty ButtonTextProperty =
-        DependencyProperty.Register("ButtonText", typeof(string), 
-            typeof(OrderWindow), new PropertyMetadata("Add"));
+        DependencyProperty.Register("ButtonText", typeof(string), typeof(OrderWindow),
+            new PropertyMetadata("Add"));
+
+    public bool IsEditMode => _orderId != 0;
 
     #endregion
 
@@ -49,53 +50,93 @@ public partial class OrderWindow : Window
     {
         _orderId = id;
 
-        if (id == 0)
+        // Set WindowTitle and ButtonText BEFORE InitializeComponent
+        if (_orderId == 0)
         {
             WindowTitle = "Add New Order";
             ButtonText = "Add";
-            
+        }
+        else
+        {
+            WindowTitle = "View/Edit Order";
+            ButtonText = "Update";
+        }
+
+        InitializeComponent();
+
+        // Load order data
+        LoadOrder();
+    }
+
+    #region Data Loading
+
+    private void LoadOrder()
+    {
+        if (_orderId == 0)
+        {
             CurrentOrder = new BO.Order
             {
                 Id = 0,
                 OrderType = BO.OrderType.Regular,
                 Description = string.Empty,
-                Address = string.Empty,
                 CustomerName = string.Empty,
                 CustomerPhone = string.Empty,
+                Address = string.Empty,
                 Volume = 0,
                 Weight = 0,
                 IsFragile = false,
-                OrderCreationTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID),
                 OrderStatus = BO.OrderStatus.Open,
                 ScheduleStatus = BO.ScheduleStatus.OnTime,
-                RemainingTime = TimeSpan.Zero,
+                OrderCreationTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID),
                 Deliveries = null
             };
         }
         else
         {
-            WindowTitle = $"Order Details - #{id}";
-            ButtonText = "Update";
-            
             try
             {
-                CurrentOrder = s_bl.Order.GetOrderDetails(AppConstants.TEMP_ADMIN_ID, id);
+                CurrentOrder = s_bl.Order.GetOrderDetails(AppConstants.TEMP_ADMIN_ID, _orderId);
+            }
+            catch (BO.BlDoesNotExistException ex)
+            {
+                MessageBox.Show($"Order not found:\n{ex.Message}",
+                              "Order Not Found",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Warning);
+                CurrentOrder = new BO.Order { Id = _orderId };
+            }
+            catch (BO.BlAuthorizationException ex)
+            {
+                MessageBox.Show($"Access denied:\n{ex.Message}",
+                              "Access Denied",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Warning);
+                CurrentOrder = new BO.Order { Id = _orderId };
+            }
+            catch (BO.BlException ex)
+            {
+                MessageBox.Show($"Failed to load order:\n{ex.Message}",
+                              "Error",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
+                CurrentOrder = new BO.Order { Id = _orderId };
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error loading order.", 
-                              "Error", 
-                              MessageBoxButton.OK, 
+                MessageBox.Show($"Unexpected error:\n{ex.Message}",
+                              "System Error",
+                              MessageBoxButton.OK,
                               MessageBoxImage.Error);
-                
-                CurrentOrder = new BO.Order { Id = id };
+                CurrentOrder = new BO.Order { Id = _orderId };
             }
         }
-
-        InitializeComponent();
     }
 
-    private void SaveButton_Click(object sender, RoutedEventArgs e)
+    #endregion
+
+    #region Click Event Handlers
+
+    private void Save_Click(object sender, RoutedEventArgs e)
     {
         if (CurrentOrder == null)
             return;
@@ -105,33 +146,77 @@ public partial class OrderWindow : Window
             if (_orderId == 0)
             {
                 s_bl.Order.AddOrder(AppConstants.TEMP_ADMIN_ID, CurrentOrder);
-                MessageBox.Show("Order added.", 
-                              "Success", 
-                              MessageBoxButton.OK, 
+                MessageBox.Show("Order added successfully!",
+                              "Success",
+                              MessageBoxButton.OK,
                               MessageBoxImage.Information);
             }
             else
             {
                 s_bl.Order.UpdateOrder(AppConstants.TEMP_ADMIN_ID, CurrentOrder);
-                MessageBox.Show("Order updated.", 
-                              "Success", 
-                              MessageBoxButton.OK, 
+                MessageBox.Show("Order updated successfully!",
+                              "Success",
+                              MessageBoxButton.OK,
                               MessageBoxImage.Information);
             }
 
             Close();
         }
+        catch (BO.BlInvalidArgumentException ex)
+        {
+            MessageBox.Show($"Invalid data:\n{ex.Message}",
+                          "Validation Error",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Warning);
+        }
+        catch (BO.BlInvalidAddressException ex)
+        {
+            MessageBox.Show($"Invalid address:\n{ex.Message}\n\nPlease enter a valid, complete address.",
+                          "Invalid Address",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Warning);
+        }
+        catch (BO.BlAlreadyExistsException ex)
+        {
+            MessageBox.Show($"Order already exists:\n{ex.Message}",
+                          "Duplicate Order",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Warning);
+        }
+        catch (BO.BlOrderCannotBeUpdatedException ex)
+        {
+            MessageBox.Show($"Cannot update order:\n{ex.Message}",
+                          "Update Not Allowed",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Warning);
+        }
+        catch (BO.BlAuthorizationException ex)
+        {
+            MessageBox.Show($"Access denied:\n{ex.Message}",
+                          "Access Denied",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Warning);
+        }
+        catch (BO.BlException ex)
+        {
+            MessageBox.Show($"Failed to save order:\n{ex.Message}",
+                          "Error",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Error);
+        }
         catch (Exception ex)
         {
-            MessageBox.Show("Error saving order.", 
-                          "Error", 
-                          MessageBoxButton.OK, 
+            MessageBox.Show($"Unexpected error:\n{ex.Message}",
+                          "System Error",
+                          MessageBoxButton.OK,
                           MessageBoxImage.Error);
         }
     }
 
-    private void CloseButton_Click(object sender, RoutedEventArgs e)
+    private void Close_Click(object sender, RoutedEventArgs e)
     {
         Close();
     }
+
+    #endregion
 }

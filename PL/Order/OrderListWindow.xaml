@@ -8,7 +8,7 @@
         mc:Ignorable="d"
         Title="Order List" Height="640" Width="1200"
         WindowStartupLocation="CenterScreen"
-        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+        DataContext="{Binding RelativeSource={RelativeSource Self}}">
     
     <!--External Grid-->
     <Grid>
@@ -207,7 +207,7 @@
         <!--Bottom Row - Button to add new order-->
         <Button Grid.Row="2"
                 Content="Add New Order"
-                Click="AddOrderButton_Click"
+                Click="AddOrder_Click"
                 Width="150"
                 Height="40"
                 FontSize="16"

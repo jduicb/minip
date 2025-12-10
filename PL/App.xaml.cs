@@ -16,7 +16,30 @@ namespace PL
 
         private void App_DispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
         {
-            MessageBox.Show("An error occurred.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            string errorMessage;
+            string errorTitle;
+            MessageBoxImage icon;
+
+            // Handle different exception types with user-friendly messages
+            if (e.Exception is BO.BlException blEx)
+            {
+                errorMessage = $"An error occurred:\n\n{blEx.Message}";
+                errorTitle = "Application Error";
+                icon = MessageBoxImage.Error;
+            }
+            else
+            {
+                errorMessage = $"An unexpected error occurred:\n\n{e.Exception.Message}\n\n" +
+                             $"The application may need to be restarted.";
+                errorTitle = "System Error";
+                icon = MessageBoxImage.Error;
+            }
+
+            MessageBox.Show(errorMessage,
+                          errorTitle,
+                          MessageBoxButton.OK,
+                          icon);
+            
             e.Handled = true;
         }
     }

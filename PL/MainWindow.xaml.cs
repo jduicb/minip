@@ -1,8 +1,6 @@
-using System.ComponentModel;
+using System;
 using System.Windows;
 using System.Windows.Input;
-using PL.Courier;
-using System.Linq;
 
 namespace PL
 {
@@ -22,8 +20,7 @@ namespace PL
         }
 
         public static readonly DependencyProperty CurrentTimeProperty =
-            DependencyProperty.Register("CurrentTime", typeof(DateTime), typeof(MainWindow),
-                new PropertyMetadata(DateTime.Now));
+            DependencyProperty.Register("CurrentTime", typeof(DateTime), typeof(MainWindow));
 
         public BO.Config Configuration
         {
@@ -32,8 +29,7 @@ namespace PL
         }
 
         public static readonly DependencyProperty ConfigurationProperty =
-            DependencyProperty.Register("Configuration", typeof(BO.Config), typeof(MainWindow),
-                new PropertyMetadata(null));
+            DependencyProperty.Register("Configuration", typeof(BO.Config), typeof(MainWindow));
 
         #endregion
 
@@ -41,212 +37,230 @@ namespace PL
         {
             InitializeComponent();
 
+            LoadConfiguration();
+
             Loaded += MainWindow_Loaded;
             Closed += MainWindow_Closed;
         }
 
-        #region Window Events
-
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            try
-            {
-                CurrentTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
-                Configuration = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
-
-                s_bl.Admin.AddClockObserver(ClockObserver);
-                s_bl.Admin.AddConfigObserver(ConfigObserver);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error loading main screen:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
-            }
+            RegisterObservers();
         }
 
-        private void MainWindow_Closed(object? sender, EventArgs e)
+        private void MainWindow_Closed(object? sender, System.EventArgs e)
+        {
+            UnregisterObservers();
+        }
+
+        #region Observer Management
+
+        private void RegisterObservers()
         {
             try
             {
-                s_bl.Admin.RemoveClockObserver(ClockObserver);
-                s_bl.Admin.RemoveConfigObserver(ConfigObserver);
+                s_bl.Admin.AddClockObserver(UpdateCurrentTime);
+                s_bl.Admin.AddConfigObserver(LoadConfiguration);
             }
             catch
             {
+                // Suppress errors during registration
+            }
+        }
+
+        private void UnregisterObservers()
+        {
+            try
+            {
+                s_bl.Admin.RemoveClockObserver(UpdateCurrentTime);
+                s_bl.Admin.RemoveConfigObserver(LoadConfiguration);
+            }
+            catch
+            {
+                // Suppress errors during cleanup
             }
         }
 
         #endregion
 
-        #region Observers
+        #region Data Loading
 
-        private void ClockObserver()
+        private void LoadConfiguration()
         {
             try
             {
-                CurrentTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
+                var config = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
+                
+                if (Dispatcher.CheckAccess())
+                {
+                    Configuration = config;
+                    CurrentTime = config.Clock;
+                }
+                else
+                {
+                    Dispatcher.Invoke(() =>
+                    {
+                        Configuration = config;
+                        CurrentTime = config.Clock;
+                    });
+                }
             }
-            catch (Exception)
+            catch (BO.BlException ex)
             {
-                MessageBox.Show("Error updating clock.",
+                MessageBox.Show($"Failed to load configuration:\n{ex.Message}",
                               "Error",
                               MessageBoxButton.OK,
                               MessageBoxImage.Error);
             }
         }
 
-        private void ConfigObserver()
+        private void UpdateCurrentTime()
         {
             try
             {
-                Configuration = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
+                var clock = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
+                
+                if (Dispatcher.CheckAccess())
+                {
+                    CurrentTime = clock;
+                }
+                else
+                {
+                    Dispatcher.Invoke(() => CurrentTime = clock);
+                }
             }
-            catch (Exception)
+            catch
             {
-                MessageBox.Show("Error updating configuration.",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
+                // Suppress errors during update
             }
         }
 
         #endregion
 
-        #region Clock Advancement
+        #region Click Event Handlers
 
-        private void btnAdvanceMinute_Click(object sender, RoutedEventArgs e)
+        private void AdvanceMinute_Click(object sender, RoutedEventArgs e)
         {
             AdvanceClock(BO.TimeUnit.Minute);
         }
 
-        private void btnAdvanceHour_Click(object sender, RoutedEventArgs e)
+        private void AdvanceHour_Click(object sender, RoutedEventArgs e)
         {
             AdvanceClock(BO.TimeUnit.Hour);
         }
 
-        private void btnAdvanceDay_Click(object sender, RoutedEventArgs e)
+        private void AdvanceDay_Click(object sender, RoutedEventArgs e)
         {
             AdvanceClock(BO.TimeUnit.Day);
         }
 
-        private void btnAdvanceWeek_Click(object sender, RoutedEventArgs e)
+        private void AdvanceWeek_Click(object sender, RoutedEventArgs e)
         {
             AdvanceClock(BO.TimeUnit.Week);
         }
 
-        private void AdvanceClock(BO.TimeUnit unit)
+        private void AdvanceClock(BO.TimeUnit timeUnit)
         {
             try
             {
-                s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, unit);
-                MessageBox.Show($"Clock advanced by {GetTimeUnitEnglish(unit)}", 
-                              "Clock Update", 
-                              MessageBoxButton.OK, 
-                              MessageBoxImage.Information);
+                s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, timeUnit);
+                // Observers will update CurrentTime/Configuration, no manual reload here
             }
-            catch (Exception)
+            catch (BO.BlException ex)
             {
-                MessageBox.Show("Error advancing clock.", 
-                              "Error", 
-                              MessageBoxButton.OK, 
+                MessageBox.Show($"Failed to advance clock:\n{ex.Message}",
+                              "Error",
+                              MessageBoxButton.OK,
                               MessageBoxImage.Error);
             }
         }
 
-        #endregion
-
-        #region Configuration
-
-        private void btnUpdateConfig_Click(object sender, RoutedEventArgs e)
+        private void UpdateConfig_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                if (Configuration == null)
-                {
-                    MessageBox.Show("Configuration is not loaded.",
-                                  "Error",
-                                  MessageBoxButton.OK,
-                                  MessageBoxImage.Error);
-                    return;
-                }
-
                 s_bl.Admin.SetConfig(AppConstants.TEMP_ADMIN_ID, Configuration);
-                MessageBox.Show("Configuration updated.", 
-                              "Update Configuration", 
-                              MessageBoxButton.OK, 
+                MessageBox.Show("Configuration updated successfully!",
+                              "Success",
+                              MessageBoxButton.OK,
                               MessageBoxImage.Information);
             }
-            catch (Exception)
+            catch (BO.BlInvalidArgumentException ex)
             {
-                MessageBox.Show("Error updating configuration.", 
-                              "Error", 
-                              MessageBoxButton.OK, 
+                MessageBox.Show($"Invalid configuration values:\n{ex.Message}",
+                              "Validation Error",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Warning);
+            }
+            catch (BO.BlException ex)
+            {
+                MessageBox.Show($"Failed to update configuration:\n{ex.Message}",
+                              "Error",
+                              MessageBoxButton.OK,
                               MessageBoxImage.Error);
             }
         }
 
-        #endregion
-
-        #region Navigation
-
-        private void btnOpenCourierList_Click(object sender, RoutedEventArgs e)
+        private void OpenCourierList_Click(object sender, RoutedEventArgs e)
         {
-            var courierListWindow = new CourierListWindow();
-            courierListWindow.Show();
+            try
+            {
+                var courierListWindow = new Courier.CourierListWindow();
+                courierListWindow.Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to open courier management screen:\n{ex.Message}",
+                              "Error",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
+            }
         }
 
-        private void btnOpenOrderList_Click(object sender, RoutedEventArgs e)
+        private void OpenOrderList_Click(object sender, RoutedEventArgs e)
         {
-            var orderListWindow = new Order.OrderListWindow();
-            orderListWindow.Show();
+            try
+            {
+                var orderListWindow = new Order.OrderListWindow();
+                orderListWindow.Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to open order management screen:\n{ex.Message}",
+                              "Error",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
+            }
         }
-
-        #endregion
-
-        #region Database Operations
 
         private void InitializeDatabase_Click(object sender, RoutedEventArgs e)
         {
-            var openWindows = Application.Current.Windows.Cast<Window>().Where(w => w != this).ToList();
-            if (openWindows.Any())
-            {
-                var windowWarning = MessageBox.Show(
-                    $"There are {openWindows.Count} open windows. Close them first?",
-                    "Warning",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning);
-
-                if (windowWarning != MessageBoxResult.Yes)
-                    return;
-            }
-
-            var result = MessageBox.Show(
-                "Initialize database with sample data?",
-                "Initialize Database",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
+            var result = MessageBox.Show("Are you sure you want to initialize the system with sample data?\n\nThis will delete all existing data.",
+                                         "Confirm Initialization",
+                                         MessageBoxButton.YesNo,
+                                         MessageBoxImage.Warning);
 
             if (result != MessageBoxResult.Yes)
                 return;
 
             try
             {
-                foreach (Window win in openWindows)
-                {
-                    win.Close();
-                }
-
                 Mouse.OverrideCursor = Cursors.Wait;
-
+                
                 s_bl.Admin.InitializeDB(AppConstants.TEMP_ADMIN_ID);
-
-                MessageBox.Show("Database initialized.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                
+                MessageBox.Show("System initialized successfully with sample data!",
+                              "Success",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Information);
+                // Observers will update configuration; no manual LoadConfiguration here
             }
-            catch (Exception ex)
+            catch (BO.BlException ex)
             {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Failed to initialize system:\n{ex.Message}",
+                              "Error",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
             }
             finally
             {
@@ -256,65 +270,37 @@ namespace PL
 
         private void ResetDatabase_Click(object sender, RoutedEventArgs e)
         {
-            var openWindows = Application.Current.Windows.Cast<Window>().Where(w => w != this).ToList();
-            if (openWindows.Any())
-            {
-                var windowWarning = MessageBox.Show(
-                    $"There are {openWindows.Count} open windows. Close them first?",
-                    "Warning",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning);
-
-                if (windowWarning != MessageBoxResult.Yes)
-                    return;
-            }
-
-            var result = MessageBox.Show(
-                "Reset database? All data will be deleted.",
-                "Reset Database",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
+            var result = MessageBox.Show("Are you sure you want to delete all data in the system?\n\nThis action cannot be undone!",
+                                         "Confirm Deletion",
+                                         MessageBoxButton.YesNo,
+                                         MessageBoxImage.Warning);
 
             if (result != MessageBoxResult.Yes)
                 return;
 
             try
             {
-                foreach (Window win in openWindows)
-                {
-                    win.Close();
-                }
-
                 Mouse.OverrideCursor = Cursors.Wait;
-
+                
                 s_bl.Admin.ResetDB(AppConstants.TEMP_ADMIN_ID);
-
-                MessageBox.Show("Database reset.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                
+                MessageBox.Show("All data deleted successfully.",
+                              "Success",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Information);
+                // Observers will update configuration; no manual LoadConfiguration here
             }
-            catch (Exception ex)
+            catch (BO.BlException ex)
             {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Failed to reset system:\n{ex.Message}",
+                              "Error",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
             }
             finally
             {
                 Mouse.OverrideCursor = null;
             }
-        }
-
-        #endregion
-
-        #region Helpers
-
-        private string GetTimeUnitEnglish(BO.TimeUnit unit)
-        {
-            return unit switch
-            {
-                BO.TimeUnit.Minute => "1 minute",
-                BO.TimeUnit.Hour => "1 hour",
-                BO.TimeUnit.Day => "1 day",
-                BO.TimeUnit.Week => "1 week",
-                _ => "time unit"
-            };
         }
 
         #endregion

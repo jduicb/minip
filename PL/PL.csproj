@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Commands\" />
     <Folder Include="Common\Controls\" />
     <Folder Include="Common\Converters\" />
     <Folder Include="Common\Styles\" />

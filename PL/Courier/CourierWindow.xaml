@@ -8,7 +8,7 @@
         mc:Ignorable="d"
         Title="{Binding WindowTitle}" Height="600" Width="500"
         WindowStartupLocation="CenterScreen"
-        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+        DataContext="{Binding RelativeSource={RelativeSource Self}}">
 
     <Window.Resources>
         <!-- Converters for data binding -->
@@ -130,7 +130,7 @@
                     Margin="0,20,0,0">
             <!-- Save/Update Button -->
             <Button Content="{Binding ButtonText}"
-                    Click="SaveButton_Click"
+                    Click="Save_Click"
                     Width="100"
                     Height="40"
                     FontSize="16"
@@ -141,9 +141,8 @@
                     Margin="5"
                     Cursor="Hand"/>
 
-            <!-- Delete Button - Only visible in Update mode (Stage 5 Section 11.2) -->
             <Button Content="🗑️ Delete"
-                    Click="DeleteButton_Click"
+                    Click="Delete_Click"
                     Width="100"
                     Height="40"
                     FontSize="16"
@@ -158,7 +157,7 @@
 
             <!-- Cancel Button -->
             <Button Content="Cancel"
-                    Click="CancelButton_Click"
+                    Click="Cancel_Click"
                     Width="100"
                     Height="40"
                     FontSize="16"

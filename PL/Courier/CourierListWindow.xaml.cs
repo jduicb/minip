@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace PL.Courier;
@@ -15,9 +17,6 @@ public partial class CourierListWindow : Window
 
     #region Dependency Properties
 
-    /// <summary>
-    /// DependencyProperty for CourierList - list of couriers
-    /// </summary>
     public IEnumerable<BO.CourierInList> CourierList
     {
         get { return (IEnumerable<BO.CourierInList>)GetValue(CourierListProperty); }
@@ -25,12 +24,8 @@ public partial class CourierListWindow : Window
     }
 
     public static readonly DependencyProperty CourierListProperty =
-        DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), 
-            typeof(CourierListWindow), new PropertyMetadata(null));
+        DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), typeof(CourierListWindow));
 
-    /// <summary>
-    /// DependencyProperty for SelectedCourier - the selected courier
-    /// </summary>
     public BO.CourierInList? SelectedCourier
     {
         get { return (BO.CourierInList?)GetValue(SelectedCourierProperty); }
@@ -38,192 +33,217 @@ public partial class CourierListWindow : Window
     }
 
     public static readonly DependencyProperty SelectedCourierProperty =
-        DependencyProperty.Register("SelectedCourier", typeof(BO.CourierInList), 
-            typeof(CourierListWindow), new PropertyMetadata(null));
+        DependencyProperty.Register("SelectedCourier", typeof(BO.CourierInList), typeof(CourierListWindow));
 
-    /// <summary>
-    /// DependencyProperty for FilterIndex - filter index
-    /// </summary>
-    public int FilterIndex
-    {
-        get { return (int)GetValue(FilterIndexProperty); }
-        set { SetValue(FilterIndexProperty, value); }
-    }
+    #endregion
 
-    public static readonly DependencyProperty FilterIndexProperty =
-        DependencyProperty.Register("FilterIndex", typeof(int), 
-            typeof(CourierListWindow), 
-            new PropertyMetadata(0, OnFilterIndexChanged));
+    #region Regular Properties (for ComboBox )
 
-    /// <summary>
-    /// Callback when FilterIndex changes - reload couriers
-    /// </summary>
-    private static void OnFilterIndexChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        if (d is CourierListWindow window)
-        {
-            window.LoadCouriers();
-        }
-    }
+    // This will be bound to ComboBox SelectedValue
+    // Nullable to support "All" option (null = show all delivery types)
+    public BO.DeliveryType? FilterDeliveryType { get; set; } = null;
 
     #endregion
 
     public CourierListWindow()
     {
         InitializeComponent();
-        
-        // Load initial data
-        LoadCouriers();
+
+        LoadCourierList();
 
         Loaded += CourierListWindow_Loaded;
         Closed += CourierListWindow_Closed;
     }
 
-    #region Observer Pattern
+    private void CourierListWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        RegisterObserver();
+    }
 
-    /// <summary>
-    /// Observer method for courier list changes
-    /// </summary>
-    private void CourierListObserver()
+    private void CourierListWindow_Closed(object? sender, EventArgs e)
+    {
+        UnregisterObserver();
+    }
+
+    #region Observer Management
+
+    private void RegisterObserver()
     {
         try
         {
-            Dispatcher.Invoke(() => LoadCouriers());
+            s_bl.Courier.AddObserver(LoadCourierList);
         }
-        catch (Exception ex)
+        catch
         {
-            Dispatcher.Invoke(() =>
-            {
-                MessageBox.Show($"Error updating courier list:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
-            });
-            System.Diagnostics.Debug.WriteLine($"Error in CourierListObserver: {ex}");
+            // Suppress errors during registration
         }
     }
 
-    /// <summary>
-    /// Loaded event handler - register observer
-    /// </summary>
-    private void CourierListWindow_Loaded(object sender, RoutedEventArgs e)
+    private void UnregisterObserver()
     {
         try
         {
-            s_bl.Courier.AddObserver(CourierListObserver);
+            s_bl.Courier.RemoveObserver(LoadCourierList);
+        }
+        catch
+        {
+            // Suppress errors during cleanup
+        }
+    }
+
+    #endregion
+
+    #region Data Loading
+
+    private void LoadCourierList()
+    {
+        try
+        {
+            // Get all couriers from BL
+            var couriers = s_bl.Courier.GetCourierList(AppConstants.TEMP_ADMIN_ID, null);
+
+            // Filter by DeliveryType if a specific type is selected
+            if (FilterDeliveryType.HasValue)
+            {
+                couriers = couriers.Where(c => c.DeliveryType == FilterDeliveryType.Value);
+            }
+
+            if (Dispatcher.CheckAccess())
+            {
+                CourierList = couriers;
+            }
+            else
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    CourierList = couriers;
+                });
+            }
+        }
+        catch (BO.BlException ex)
+        {
+            if (Dispatcher.CheckAccess())
+            {
+                MessageBox.Show($"Failed to load courier list:\n{ex.Message}",
+                              "Error",
+                              MessageBoxButton.OK,
+                              MessageBoxImage.Error);
+            }
+            else
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show($"Failed to load courier list:\n{ex.Message}",
+                                  "Error",
+                                  MessageBoxButton.OK,
+                                  MessageBoxImage.Error);
+                });
+            }
+        }
+    }
+
+    #endregion
+
+    #region Event Handlers ()
+
+    /// <summary>
+    /// Handles the SelectionChanged event of the filter ComboBox
+    /// </summary>
+    private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // The FilterDeliveryType property is already updated via TwoWay binding
+        // Now reload the list with the new filter
+        LoadCourierList();
+    }
+
+    #endregion
+
+    #region Click Event Handlers
+
+    private void AddCourier_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var courierWindow = new CourierWindow();
+            courierWindow.Show();
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error registering observer:\n{ex.Message}",
+            MessageBox.Show($"Failed to open add courier screen:\n{ex.Message}",
                           "Error",
                           MessageBoxButton.OK,
                           MessageBoxImage.Error);
         }
     }
 
-    /// <summary>
-    /// Closed event handler - unregister observer
-    /// </summary>
-    private void CourierListWindow_Closed(object? sender, EventArgs e)
-    {
-        try
-        {
-            s_bl.Courier.RemoveObserver(CourierListObserver);
-        }
-        catch
-        {
-            System.Diagnostics.Debug.WriteLine("Error removing observer during window close");
-        }
-    }
-
-    #endregion
-
-    /// <summary>
-    /// Loads couriers from BL based on current filter
-    /// </summary>
-    private void LoadCouriers()
-    {
-        try
-        {
-            bool? isActiveFilter = FilterIndex switch
-            {
-                1 => true,   // Active only
-                2 => false,  // Inactive only
-                _ => null    // All
-            };
-            
-            var couriers = s_bl.Courier.GetCourierList(AppConstants.TEMP_ADMIN_ID, isActiveFilter);
-            CourierList = couriers;
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Error loading courier list:\n{ex.Message}", 
-                          "Error", 
-                          MessageBoxButton.OK, 
-                          MessageBoxImage.Error);
-        }
-    }
-
-    #region Button Click Events
-
-    /// <summary>
-    /// Add courier button click
-    /// </summary>
-    private void AddCourierButton_Click(object sender, RoutedEventArgs e)
-    {
-        var courierWindow = new CourierWindow();
-        courierWindow.Show();
-    }
-
-    /// <summary>
-    /// Double-click event handler - opens courier details
-    /// </summary>
     private void DataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (SelectedCourier != null)
+        if (SelectedCourier == null)
+            return;
+
+        try
         {
             var courierWindow = new CourierWindow(SelectedCourier.Id);
             courierWindow.Show();
         }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Failed to open courier details screen:\n{ex.Message}",
+                          "Error",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Error);
+        }
     }
 
-    /// <summary>
-    /// Delete courier button click
-    /// </summary>
     private void DeleteCourier_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is System.Windows.Controls.Button button && button.Tag is BO.CourierInList courier)
+        // Get the courier from the button's Tag
+        if (sender is not System.Windows.Controls.Button button || button.Tag is not BO.CourierInList courier)
+            return;
+
+        var result = MessageBox.Show($"Are you sure you want to delete courier {courier.Id}?\n\nThis action cannot be undone.",
+                                     "Confirm Deletion",
+                                     MessageBoxButton.YesNo,
+                                     MessageBoxImage.Warning);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        try
         {
-            var result = MessageBox.Show(
-                $"Are you sure you want to delete this courier?\n\n" +
-                $"Name: {courier.Name}\n" +
-                $"ID: {courier.Id}\n\n" +
-                $"This action cannot be undone!",
-                "Confirm Deletion",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (result != MessageBoxResult.Yes)
-                return;
-
-            try
-            {
-                s_bl.Courier.DeleteCourier(AppConstants.TEMP_ADMIN_ID, courier.Id);
-
-                MessageBox.Show(
-                    $"Courier '{courier.Name}' deleted successfully!",
-                    "Deletion Successful",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"Error deleting courier:\n{ex.Message}",
-                    "Deletion Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
+            s_bl.Courier.DeleteCourier(AppConstants.TEMP_ADMIN_ID, courier.Id);
+            MessageBox.Show("Courier deleted successfully.",
+                          "Success",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Information);
+        }
+        catch (BO.BlCourierHasHistoryException)
+        {
+            MessageBox.Show("Cannot delete courier with delivery history.",
+                          "Deletion Not Allowed",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Warning);
+        }
+        catch (BO.BlDoesNotExistException)
+        {
+            MessageBox.Show("Courier not found in system.",
+                          "Courier Not Found",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Warning);
+        }
+        catch (BO.BlException ex)
+        {
+            MessageBox.Show($"Failed to delete courier:\n{ex.Message}",
+                          "Error",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Error);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Unexpected error:\n{ex.Message}",
+                          "System Error",
+                          MessageBoxButton.OK,
+                          MessageBoxImage.Error);
         }
     }
 
