@@ -1,65 +1,134 @@
 namespace BO;
 
 /// <summary>
-/// Base exception class for all Business Logic layer exceptions.
-/// All BL exceptions inherit from this class.
+/// Base exception type for business logic errors.
 /// </summary>
 [Serializable]
 public class BlException : Exception
 {
+    /// <summary>
+    /// Initializes a new instance of the exception with a message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlException(string message) : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance of the exception with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="innerException">Inner exception.</param>
     public BlException(string message, Exception innerException) : base(message, innerException) { }
 }
 
 #region Entity-Related Exceptions
 
 /// <summary>
-/// Thrown when a requested entity does not exist in the system.
+/// Exception for a missing entity.
 /// </summary>
 [Serializable]
 public class BlDoesNotExistException : BlException
 {
+    /// <summary>
+    /// Entity id.
+    /// </summary>
     public int EntityId { get; }
+
+    /// <summary>
+    /// Entity type.
+    /// </summary>
     public Type EntityType { get; }
 
+    /// <summary>
+    /// Initializes a new instance with entity id and type.
+    /// </summary>
+    /// <param name="id">Entity id.</param>
+    /// <param name="entityType">Entity type.</param>
     public BlDoesNotExistException(int id, Type entityType)
         : base($"{entityType.Name} with ID {id} does not exist.")
     {
         EntityId = id;
         EntityType = entityType;
     }
+
+    /// <summary>
+    /// Initializes a new instance with entity id, type, and inner exception.
+    /// </summary>
+    /// <param name="id">Entity id.</param>
+    /// <param name="entityType">Entity type.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlDoesNotExistException(int id, Type entityType, Exception inner)
         : base($"{entityType.Name} with ID {id} does not exist.", inner)
     {
         EntityId = id;
         EntityType = entityType;
     }
+
+    /// <summary>
+    /// Initializes a new instance with a message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlDoesNotExistException(string message) : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlDoesNotExistException(string message, Exception inner) : base(message, inner) { }
 }
 
 /// <summary>
-/// Thrown when an entity with the same identifier already exists.
+/// Exception for an entity that already exists.
 /// </summary>
 [Serializable]
 public class BlAlreadyExistsException : BlException
 {
+    /// <summary>
+    /// Entity id.
+    /// </summary>
     public int EntityId { get; }
+
+    /// <summary>
+    /// Entity type.
+    /// </summary>
     public Type EntityType { get; }
 
+    /// <summary>
+    /// Initializes a new instance with entity id and type.
+    /// </summary>
+    /// <param name="id">Entity id.</param>
+    /// <param name="entityType">Entity type.</param>
     public BlAlreadyExistsException(int id, Type entityType)
         : base($"{entityType.Name} with ID {id} already exists.")
     {
         EntityId = id;
         EntityType = entityType;
     }
+
+    /// <summary>
+    /// Initializes a new instance with entity id, type, and inner exception.
+    /// </summary>
+    /// <param name="id">Entity id.</param>
+    /// <param name="entityType">Entity type.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlAlreadyExistsException(int id, Type entityType, Exception inner)
         : base($"{entityType.Name} with ID {id} already exists.", inner)
     {
         EntityId = id;
         EntityType = entityType;
     }
+
+    /// <summary>
+    /// Initializes a new instance with a message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlAlreadyExistsException(string message) : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlAlreadyExistsException(string message, Exception inner) : base(message, inner) { }
 }
 
@@ -68,30 +137,58 @@ public class BlAlreadyExistsException : BlException
 #region Internal BL Logic Exceptions
 
 /// <summary>
-/// Thrown when invalid arguments are provided to a business logic operation.
-/// Used for general validation failures.
+/// Exception for invalid arguments in business logic.
 /// </summary>
 [Serializable]
 public class BlInvalidArgumentException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with a message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlInvalidArgumentException(string message) : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlInvalidArgumentException(string message, Exception inner) : base(message, inner) { }
 }
 
 /// <summary>
-/// Thrown when a property has a null value when it shouldn't be null.
+/// Exception for a null property value.
 /// </summary>
 [Serializable]
 public class BlNullPropertyException : BlException
 {
+    /// <summary>
+    /// Property name.
+    /// </summary>
     public string? PropertyName { get; }
 
+    /// <summary>
+    /// Initializes a new instance with a message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlNullPropertyException(string message) : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a property name and entity type.
+    /// </summary>
+    /// <param name="propertyName">Property name.</param>
+    /// <param name="entityType">Entity type.</param>
     public BlNullPropertyException(string propertyName, Type entityType)
         : base($"Property '{propertyName}' of {entityType.Name} cannot be null.")
     {
         PropertyName = propertyName;
     }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="innerException">Inner exception.</param>
     public BlNullPropertyException(string message, Exception innerException)
         : base(message, innerException)
     {
@@ -99,22 +196,42 @@ public class BlNullPropertyException : BlException
 }
 
 /// <summary>
-/// Thrown when an invalid operation is attempted.
+/// Exception for an invalid business operation.
 /// </summary>
 [Serializable]
 public class BlInvalidOperationException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with a message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlInvalidOperationException(string message) : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlInvalidOperationException(string message, Exception inner) : base(message, inner) { }
 }
 
 /// <summary>
-/// Thrown when an operation is not supported by the business logic.
+/// Exception for a business operation that is not supported.
 /// </summary>
 [Serializable]
 public class BlOperationNotSupportedException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with a message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlOperationNotSupportedException(string message) : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlOperationNotSupportedException(string message, Exception inner) : base(message, inner) { }
 }
 
@@ -123,37 +240,67 @@ public class BlOperationNotSupportedException : BlException
 #region Authentication & Authorization Exceptions
 
 /// <summary>
-/// Thrown when invalid credentials are provided during login.
+/// Exception for invalid login credentials.
 /// </summary>
 [Serializable]
 public class BlInvalidCredentialsException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with an optional message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlInvalidCredentialsException(string message = "Invalid credentials provided.")
         : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlInvalidCredentialsException(string message, Exception inner)
         : base(message, inner) { }
 }
 
 /// <summary>
-/// Thrown when a user account is inactive.
+/// Exception for an inactive user account.
 /// </summary>
 [Serializable]
 public class BlUserInactiveException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with an optional message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlUserInactiveException(string message = "User account is inactive.")
         : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlUserInactiveException(string message, Exception inner)
         : base(message, inner) { }
 }
 
 /// <summary>
-/// Thrown when a user lacks authorization to perform an operation.
+/// Exception for a missing authorization.
 /// </summary>
 [Serializable]
 public class BlAuthorizationException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with an optional message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlAuthorizationException(string message = "User is not authorized to perform this operation.")
         : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlAuthorizationException(string message, Exception inner)
         : base(message, inner) { }
 }
@@ -163,87 +310,157 @@ public class BlAuthorizationException : BlException
 #region Domain-Specific Business Logic Exceptions
 
 /// <summary>
-/// Thrown when a courier is busy with an active delivery and cannot perform the requested operation.
+/// Exception for a busy courier.
 /// </summary>
 [Serializable]
 public class BlCourierBusyException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with an optional message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlCourierBusyException(string message = "Courier is currently busy with an active delivery.")
         : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlCourierBusyException(string message, Exception inner)
         : base(message, inner) { }
 }
 
 /// <summary>
-/// Thrown when attempting to delete a courier with delivery history.
+/// Exception for a courier that has delivery history.
 /// </summary>
 [Serializable]
 public class BlCourierHasHistoryException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with an optional message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlCourierHasHistoryException(string message = "Cannot delete courier with existing delivery history.")
         : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlCourierHasHistoryException(string message, Exception inner)
         : base(message, inner) { }
 }
 
 /// <summary>
-/// Thrown when an invalid or unresolvable address is provided.
+/// Exception for an invalid or unresolvable address.
 /// </summary>
 [Serializable]
 public class BlInvalidAddressException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with an optional message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlInvalidAddressException(string message = "Address could not be geocoded or is invalid.")
         : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="innerException">Inner exception.</param>
     public BlInvalidAddressException(string message, Exception innerException)
         : base(message, innerException) { }
 }
 
 /// <summary>
-/// Thrown when attempting to update an order that cannot be modified.
+/// Exception for an order that cannot be updated.
 /// </summary>
 [Serializable]
 public class BlOrderCannotBeUpdatedException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with an optional message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlOrderCannotBeUpdatedException(string message = "Order cannot be updated in its current status.")
         : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlOrderCannotBeUpdatedException(string message, Exception inner) : base(message, inner) { }
 }
 
 /// <summary>
-/// Thrown when an order is not available for selection.
+/// Exception for an order that is not available.
 /// </summary>
 [Serializable]
 public class BlOrderNotAvailableException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with an optional message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlOrderNotAvailableException(string message = "Order is not available for delivery.")
         : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlOrderNotAvailableException(string message, Exception inner) : base(message, inner) { }
 }
 
 /// <summary>
-/// Thrown when distance calculation via external API fails.
+/// Exception for a failed distance calculation.
 /// </summary>
 [Serializable]
 public class BlDistanceCalculationFailedException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with an optional message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlDistanceCalculationFailedException(string message = "Failed to calculate route distance.")
         : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="innerException">Inner exception.</param>
     public BlDistanceCalculationFailedException(string message, Exception innerException)
         : base(message, innerException) { }
 }
 
 #endregion
+
 #region Stage 7 - Simulator Exceptions
 
 /// <summary>
-/// Thrown when an operation cannot be performed because the simulator is running.
-/// Prepared for Stage 7 - concurrent simulation environment.
+/// Exception for an operation that is temporarily unavailable.
 /// </summary>
 [Serializable]
 public class BlTemporaryNotAvailableException : BlException
 {
+    /// <summary>
+    /// Initializes a new instance with an optional message.
+    /// </summary>
+    /// <param name="message">Error message.</param>
     public BlTemporaryNotAvailableException(string message = "Operation temporarily unavailable.")
         : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance with a message and inner exception.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="inner">Inner exception.</param>
     public BlTemporaryNotAvailableException(string message, Exception inner) : base(message, inner) { }
 }
 

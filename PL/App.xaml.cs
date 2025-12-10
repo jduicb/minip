@@ -5,7 +5,7 @@ using System.Windows;
 namespace PL
 {
     /// <summary>
-    /// Interaction logic for App.xaml
+    /// Interaction logic for the application.
     /// </summary>
     public partial class App : Application
     {
@@ -14,6 +14,11 @@ namespace PL
             DispatcherUnhandledException += App_DispatcherUnhandledException;
         }
 
+        /// <summary>
+        /// Handles unhandled exceptions at the application level.
+        /// </summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Exception event data.</param>
         private void App_DispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
         {
             string errorMessage;
@@ -30,16 +35,16 @@ namespace PL
             else
             {
                 errorMessage = $"An unexpected error occurred:\n\n{e.Exception.Message}\n\n" +
-                             $"The application may need to be restarted.";
+                               $"The application may need to be restarted.";
                 errorTitle = "System Error";
                 icon = MessageBoxImage.Error;
             }
 
             MessageBox.Show(errorMessage,
-                          errorTitle,
-                          MessageBoxButton.OK,
-                          icon);
-            
+                            errorTitle,
+                            MessageBoxButton.OK,
+                            icon);
+
             e.Handled = true;
         }
     }

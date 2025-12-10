@@ -7,8 +7,7 @@ using System.Windows.Input;
 namespace PL.Order;
 
 /// <summary>
-/// Interaction logic for OrderListWindow.xaml
-/// Window for displaying a list of all orders with filtering and sorting capabilities.
+/// Window for displaying a list of orders with filtering and sorting.
 /// </summary>
 public partial class OrderListWindow : Window
 {
@@ -16,40 +15,64 @@ public partial class OrderListWindow : Window
 
     #region Dependency Properties
 
+    /// <summary>
+    /// List of orders displayed in the window.
+    /// </summary>
     public IEnumerable<BO.OrderInList> OrderList
     {
         get { return (IEnumerable<BO.OrderInList>)GetValue(OrderListProperty); }
         set { SetValue(OrderListProperty, value); }
     }
 
+    /// <summary>
+    /// Dependency property for <see cref="OrderList"/>.
+    /// </summary>
     public static readonly DependencyProperty OrderListProperty =
         DependencyProperty.Register("OrderList", typeof(IEnumerable<BO.OrderInList>), typeof(OrderListWindow));
 
+    /// <summary>
+    /// Currently selected order.
+    /// </summary>
     public BO.OrderInList? SelectedOrder
     {
         get { return (BO.OrderInList?)GetValue(SelectedOrderProperty); }
         set { SetValue(SelectedOrderProperty, value); }
     }
 
+    /// <summary>
+    /// Dependency property for <see cref="SelectedOrder"/>.
+    /// </summary>
     public static readonly DependencyProperty SelectedOrderProperty =
         DependencyProperty.Register("SelectedOrder", typeof(BO.OrderInList), typeof(OrderListWindow));
 
+    /// <summary>
+    /// Selected order status filter.
+    /// </summary>
     public BO.OrderStatus? SelectedOrderStatus
     {
         get { return (BO.OrderStatus?)GetValue(SelectedOrderStatusProperty); }
         set { SetValue(SelectedOrderStatusProperty, value); }
     }
 
+    /// <summary>
+    /// Dependency property for <see cref="SelectedOrderStatus"/>.
+    /// </summary>
     public static readonly DependencyProperty SelectedOrderStatusProperty =
         DependencyProperty.Register("SelectedOrderStatus", typeof(BO.OrderStatus?), typeof(OrderListWindow),
             new PropertyMetadata(null, OnFilterChanged));
 
+    /// <summary>
+    /// Selected order type filter.
+    /// </summary>
     public BO.OrderType? SelectedOrderType
     {
         get { return (BO.OrderType?)GetValue(SelectedOrderTypeProperty); }
         set { SetValue(SelectedOrderTypeProperty, value); }
     }
 
+    /// <summary>
+    /// Dependency property for <see cref="SelectedOrderType"/>.
+    /// </summary>
     public static readonly DependencyProperty SelectedOrderTypeProperty =
         DependencyProperty.Register("SelectedOrderType", typeof(BO.OrderType?), typeof(OrderListWindow),
             new PropertyMetadata(null, OnFilterChanged));
@@ -64,6 +87,9 @@ public partial class OrderListWindow : Window
 
     #endregion
 
+    /// <summary>
+    /// Initializes a new instance of the window.
+    /// </summary>
     public OrderListWindow()
     {
         InitializeComponent();
@@ -86,6 +112,9 @@ public partial class OrderListWindow : Window
 
     #region Observer Management
 
+    /// <summary>
+    /// Registers the window as an observer for order updates.
+    /// </summary>
     private void RegisterObserver()
     {
         try
@@ -98,6 +127,9 @@ public partial class OrderListWindow : Window
         }
     }
 
+    /// <summary>
+    /// Unregisters the window from order update notifications.
+    /// </summary>
     private void UnregisterObserver()
     {
         try
@@ -114,13 +146,15 @@ public partial class OrderListWindow : Window
 
     #region Data Loading
 
+    /// <summary>
+    /// Loads the order list from the business layer and applies filters.
+    /// </summary>
     private void LoadOrderList()
     {
         try
         {
             var orders = s_bl.Order.GetOrderList(AppConstants.TEMP_ADMIN_ID);
 
-            // Apply filters
             if (SelectedOrderStatus.HasValue)
             {
                 orders = orders.Where(o => o.OrderStatus == SelectedOrderStatus.Value);
@@ -148,23 +182,26 @@ public partial class OrderListWindow : Window
             if (Dispatcher.CheckAccess())
             {
                 MessageBox.Show($"Failed to load order list:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
             }
             else
             {
                 Dispatcher.Invoke(() =>
                 {
                     MessageBox.Show($"Failed to load order list:\n{ex.Message}",
-                                  "Error",
-                                  MessageBoxButton.OK,
-                                  MessageBoxImage.Error);
+                                    "Error",
+                                    MessageBoxButton.OK,
+                                    MessageBoxImage.Error);
                 });
             }
         }
     }
 
+    /// <summary>
+    /// Applies the current filter values.
+    /// </summary>
     private void ApplyFilter()
     {
         LoadOrderList();
@@ -174,6 +211,9 @@ public partial class OrderListWindow : Window
 
     #region Click Event Handlers
 
+    /// <summary>
+    /// Opens a window for adding a new order.
+    /// </summary>
     private void AddOrder_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -184,12 +224,15 @@ public partial class OrderListWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show($"Failed to open add order screen:\n{ex.Message}",
-                          "Error",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Error);
+                            "Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
         }
     }
 
+    /// <summary>
+    /// Opens an order details window on double-click.
+    /// </summary>
     private void DataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (SelectedOrder == null)
@@ -203,15 +246,17 @@ public partial class OrderListWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show($"Failed to open order details screen:\n{ex.Message}",
-                          "Error",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Error);
+                            "Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
         }
     }
 
+    /// <summary>
+    /// Cancels the selected order.
+    /// </summary>
     private void CancelOrder_Click(object sender, RoutedEventArgs e)
     {
-        // Get the order ID from the button's Tag or CommandParameter
         if (sender is not System.Windows.Controls.Button button || button.Tag is not int orderId)
             return;
 
@@ -227,37 +272,37 @@ public partial class OrderListWindow : Window
         {
             s_bl.Order.CancelOrder(AppConstants.TEMP_ADMIN_ID, orderId);
             MessageBox.Show("Order cancelled successfully.",
-                          "Success",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Information);
+                            "Success",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
         }
         catch (BO.BlInvalidOperationException)
         {
             MessageBox.Show("Cannot cancel order that has already been completed.",
-                          "Cancellation Not Allowed",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Warning);
+                            "Cancellation Not Allowed",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
         }
         catch (BO.BlDoesNotExistException)
         {
             MessageBox.Show("Order not found in system.",
-                          "Order Not Found",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Warning);
+                            "Order Not Found",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
         }
         catch (BO.BlException ex)
         {
             MessageBox.Show($"Failed to cancel order:\n{ex.Message}",
-                          "Error",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Error);
+                            "Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
         }
         catch (Exception ex)
         {
             MessageBox.Show($"Unexpected error:\n{ex.Message}",
-                          "System Error",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Error);
+                            "System Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
         }
     }
 

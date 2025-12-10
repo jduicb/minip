@@ -9,76 +9,80 @@ namespace BO;
 public class Config
 {
     /// <summary>
-    /// Gets or sets the business logic clock used for scheduling.
+    /// Business logic clock.
     /// </summary>
     public DateTime Clock { get; set; }
 
     // Manager credentials
+
     /// <summary>
-    /// Gets or sets the manager identifier.
+    /// Manager id.
     /// </summary>
     public int ManagerId { get; set; }
 
     /// <summary>
-    /// Gets or sets the manager password.
+    /// Manager password.
     /// </summary>
     public string ManagerPassword { get; set; }
 
     // Company location details
+
     /// <summary>
-    /// Gets or sets the company address.
+    /// Company address.
     /// </summary>
     public string? CompanyAddress { get; set; }
 
     /// <summary>
-    /// Gets or sets the company latitude coordinate.
+    /// Company latitude.
     /// </summary>
     public double? Latitude { get; set; }
 
     /// <summary>
-    /// Gets or sets the company longitude coordinate.
+    /// Company longitude.
     /// </summary>
     public double? Longitude { get; set; }
 
     /// <summary>
-    /// Gets or sets the maximum delivery distance in kilometers.
+    /// Maximum delivery distance in kilometers.
     /// </summary>
     public double? MaxDeliveryDistance { get; set; }
 
     // Vehicle average speeds
+
     /// <summary>
-    /// Gets or sets the average speed for car delivery in km/h.
+    /// Average speed for car delivery in km/h.
     /// </summary>
     public double AvgSpeedCar { get; set; }
 
     /// <summary>
-    /// Gets or sets the average speed for bike delivery in km/h.
+    /// Average speed for bike delivery in km/h.
     /// </summary>
     public double AvgSpeedBike { get; set; }
 
     /// <summary>
-    /// Gets or sets the average speed for bicycle delivery in km/h.
+    /// Average speed for bicycle delivery in km/h.
     /// </summary>
     public double AvgSpeedBicycle { get; set; }
 
     /// <summary>
-    /// Gets or sets the average speed for on-foot delivery in km/h.
+    /// Average speed for on-foot delivery in km/h.
     /// </summary>
     public double AvgSpeedOnFoot { get; set; }
 
     // Time ranges
+
     /// <summary>
-    /// Gets or sets the order taking time duration.
+    /// Order taking time.
     /// </summary>
     public TimeSpan OrderTakingTime { get; set; }
 
     /// <summary>
-    /// Gets or sets the risk range time duration.
+    /// Risk range time.
     /// </summary>
     public TimeSpan RiskRange { get; set; }
 
     /// <summary>
-    /// Gets or sets the inactivity time duration.
+    /// Inactivity time.
     /// </summary>
     public TimeSpan Inactivity { get; set; }
 }

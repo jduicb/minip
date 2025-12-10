@@ -5,8 +5,21 @@ using System.Windows.Data;
 
 namespace PL;
 
+/// <summary>
+/// Converts a boolean value to "Yes" or "No".
+/// </summary>
 public class BoolToYesNoConverter : IValueConverter
 {
+    /// <summary>
+    /// Converts a boolean value to a display string.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// "Yes" or "No".
+    /// </returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is bool boolValue)
@@ -14,6 +27,16 @@ public class BoolToYesNoConverter : IValueConverter
         return "No";
     }
 
+    /// <summary>
+    /// Converts a display string back to a boolean.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// True if the value represents "Yes"; otherwise, false.
+    /// </returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is string strValue)
@@ -24,84 +47,212 @@ public class BoolToYesNoConverter : IValueConverter
     }
 }
 
+/// <summary>
+/// Converts an id value to a visibility value.
+/// </summary>
 public class IdToVisibilityConverter : IValueConverter
 {
+    /// <summary>
+    /// Converts an integer id to a visibility value.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Visible if id is greater than zero; otherwise, collapsed.
+    /// </returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is int intValue && intValue > 0)
             return Visibility.Visible;
-        
+
         return Visibility.Collapsed;
     }
 
+    /// <summary>
+    /// Not supported.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Always throws.
+    /// </returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
     }
 }
 
+/// <summary>
+/// Converts an integer value to a boolean indicating whether it is zero.
+/// </summary>
 public class IsZeroConverter : IValueConverter
 {
+    /// <summary>
+    /// Converts an integer to a boolean.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// True if the value is zero; otherwise, false.
+    /// </returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is int intValue)
             return intValue == 0;
-        
+
         return false;
     }
 
+    /// <summary>
+    /// Not supported.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Always throws.
+    /// </returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
     }
 }
 
+/// <summary>
+/// Converts an id value to a boolean used for update scenarios.
+/// </summary>
 public class ConvertUpdateToTrue : IValueConverter
 {
+    /// <summary>
+    /// Converts an id to a boolean, with optional inversion.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// True if id is greater than zero (or its inverse when requested).
+    /// </returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         bool result = value is int id && id > 0;
-        
+
         if (parameter is string param && param.Equals("inverse", StringComparison.OrdinalIgnoreCase))
             result = !result;
-        
+
         return result;
     }
 
+    /// <summary>
+    /// Not supported.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Always throws.
+    /// </returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
     }
 }
 
+/// <summary>
+/// Converts an id value to a visibility for update scenarios.
+/// </summary>
 public class ConvertUpdateToVisible : IValueConverter
 {
+    /// <summary>
+    /// Converts an id to a visibility value.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Visible if id is greater than zero; otherwise, collapsed.
+    /// </returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         return (value is int id && id > 0) ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>
+    /// Not supported.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Always throws.
+    /// </returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
     }
 }
 
+/// <summary>
+/// Converts an id value to a visibility for add scenarios.
+/// </summary>
 public class ConvertAddToVisible : IValueConverter
 {
+    /// <summary>
+    /// Converts an id to a visibility value.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Visible if id is zero; otherwise, collapsed.
+    /// </returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         return (value is int id && id == 0) ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>
+    /// Not supported.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Always throws.
+    /// </returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
     }
 }
 
+/// <summary>
+/// Converts between TimeSpan and its total hours representation.
+/// </summary>
 public class TimeSpanToHoursConverter : IValueConverter
 {
+    /// <summary>
+    /// Converts a TimeSpan to a double number of hours.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Total hours as a double.
+    /// </returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is TimeSpan timeSpan)
@@ -109,14 +260,24 @@ public class TimeSpanToHoursConverter : IValueConverter
         return 0.0;
     }
 
+    /// <summary>
+    /// Converts a double number of hours to a TimeSpan.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// TimeSpan value.
+    /// </returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is double hours)
             return TimeSpan.FromHours(hours);
-            
+
         if (double.TryParse(value?.ToString(), out double h))
             return TimeSpan.FromHours(h);
-            
+
         return TimeSpan.Zero;
     }
 }

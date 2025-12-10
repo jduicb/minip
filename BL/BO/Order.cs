@@ -3,151 +3,102 @@ using Helpers;
 namespace BO;
 
 /// <summary>
-/// Business Object representing a full order with all details and delivery history.
-/// Used in order detail screens and order management.
+/// Represents an order with details and delivery data.
 /// </summary>
 public class Order
 {
     /// <summary>
-    /// Order ID.
-    /// Source: DO.Order.Id
-    /// Read-only
+    /// Order id.
     /// </summary>
     public int Id { get; set; }
 
     /// <summary>
-    /// Type of order (Regular/Express).
-    /// Source: DO.Order.OrderType (mapped to BO.OrderType)
-    /// Editable by: Admin
+    /// Order type.
     /// </summary>
     public OrderType OrderType { get; set; }
 
     /// <summary>
-    /// Free-text description.
-    /// Source: DO.Order.Description
-    /// Editable by: Admin
+    /// Order description.
     /// </summary>
     public string? Description { get; set; }
 
     /// <summary>
-    /// Full delivery address.
-    /// Source: DO.Order.Address
-    /// Editable by: Admin (only for Open orders)
-    /// Validation: Must be geocodable via external API
-    /// Note: Changing address triggers automatic coordinate recalculation
+    /// Delivery address.
     /// </summary>
     public string Address { get; set; } = string.Empty;
 
     /// <summary>
-    /// Latitude coordinate of the address.
-    /// Calculated by BL: Geocoded automatically when address is added/updated via Tools.GetCoordinates
-    /// Read-only (auto-updated)
-    /// Not displayed in UI
+    /// Address latitude.
     /// </summary>
     public double Latitude { get; set; }
 
     /// <summary>
-    /// Longitude coordinate of the address.
-    /// Calculated by BL: Geocoded automatically when address is added/updated via Tools.GetCoordinates
-    /// Read-only (auto-updated)
-    /// Not displayed in UI
+    /// Address longitude.
     /// </summary>
     public double Longitude { get; set; }
 
     /// <summary>
-    /// Air distance from company to order address (in km).
-    /// Calculated by BL: Using Haversine formula on coordinates
-    /// Read-only
+    /// Air distance from company to address.
     /// </summary>
     public double AirDistance { get; set; }
 
     /// <summary>
-    /// Customer's full name.
-    /// Source: DO.Order.CustomerName
-    /// Editable by: Admin
-    /// Validation: Required field
+    /// Customer name.
     /// </summary>
     public string CustomerName { get; set; } = string.Empty;
 
     /// <summary>
-    /// Customer's phone number.
-    /// Source: DO.Order.CustomerPhone
-    /// Editable by: Admin
-    /// Validation: Must be valid phone format (10 digits)
+    /// Customer phone.
     /// </summary>
     public string CustomerPhone { get; set; } = string.Empty;
 
     /// <summary>
-    /// Package volume in cubic meters.
-    /// Source: DO.Order.Volume
-    /// Editable by: Admin
-    /// Optional field
+    /// Package volume.
     /// </summary>
     public double? Volume { get; set; }
 
     /// <summary>
-    /// Package weight in kilograms.
-    /// Source: DO.Order.Weight
-    /// Editable by: Admin
-    /// Optional field
+    /// Package weight.
     /// </summary>
     public double? Weight { get; set; }
 
     /// <summary>
-    /// Whether package contains fragile items.
-    /// Source: DO.Order.IsFragile
-    /// Editable by: Admin
+    /// Indicates whether the package is fragile.
     /// </summary>
     public bool IsFragile { get; set; }
 
     /// <summary>
-    /// When the order was created.
-    /// Source: DO.Order.CreationTime
-    /// Read-only: Set automatically to IConfig.Clock when order is created
+    /// Order creation time.
     /// </summary>
     public DateTime OrderCreationTime { get; set; }
 
     /// <summary>
-    /// Expected delivery completion time (if delivery in progress).
-    /// Calculated by BL: DeliveryStartTime + (ActualDistance / AvgSpeed)
-    /// If no active delivery: defaults to MaxDeliveryTime
-    /// Read-only
+    /// Expected delivery time.
     /// </summary>
     public DateTime ExpectedDeliveryTime { get; set; }
 
     /// <summary>
-    /// Maximum allowed delivery time (deadline).
-    /// Calculated by BL: OrderCreationTime + IConfig.MaxDeliveryRange
-    /// Read-only
+    /// Maximum delivery time.
     /// </summary>
     public DateTime MaxDeliveryTime { get; set; }
 
     /// <summary>
-    /// Current order status (Open/InTreatment/Supplied/Cancelled/Refused).
-    /// Calculated by BL: Based on delivery history via OrderManager.CalculateOrderStatus
-    /// Read-only
+    /// Order status.
     /// </summary>
     public OrderStatus OrderStatus { get; set; }
 
     /// <summary>
-    /// Schedule status (OnTime/InRisk/Late).
-    /// Calculated by BL: Via OrderManager.CalculateScheduleStatus based on IConfig.Clock
-    /// Read-only
+    /// Schedule status.
     /// </summary>
     public ScheduleStatus ScheduleStatus { get; set; }
 
     /// <summary>
-    /// Time remaining until deadline.
-    /// Calculated by BL: MaxDeliveryTime - IConfig.Clock (0 if closed)
-    /// Read-only
+    /// Remaining time until deadline.
     /// </summary>
     public TimeSpan RemainingTime { get; set; }
 
     /// <summary>
-    /// List of all deliveries (historical and current) for this order.
-    /// Calculated by BL: Retrieved from IDal.Delivery.ReadAll(d => d.OrderId == this.OrderId)
-    /// Null if no deliveries exist
-    /// Read-only
+    /// Related deliveries.
     /// </summary>
     public List<DeliveryPerOrderInList>? Deliveries { get; set; }
 

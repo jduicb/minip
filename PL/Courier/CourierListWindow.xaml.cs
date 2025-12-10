@@ -8,8 +8,7 @@ using System.Windows.Input;
 namespace PL.Courier;
 
 /// <summary>
-/// Interaction logic for CourierListWindow.xaml
-/// Window for displaying a list of all couriers with filtering capabilities.
+/// Window for displaying a list of couriers with filtering.
 /// </summary>
 public partial class CourierListWindow : Window
 {
@@ -17,21 +16,33 @@ public partial class CourierListWindow : Window
 
     #region Dependency Properties
 
+    /// <summary>
+    /// List of couriers displayed in the window.
+    /// </summary>
     public IEnumerable<BO.CourierInList> CourierList
     {
         get { return (IEnumerable<BO.CourierInList>)GetValue(CourierListProperty); }
         set { SetValue(CourierListProperty, value); }
     }
 
+    /// <summary>
+    /// Dependency property for <see cref="CourierList"/>.
+    /// </summary>
     public static readonly DependencyProperty CourierListProperty =
         DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), typeof(CourierListWindow));
 
+    /// <summary>
+    /// Currently selected courier.
+    /// </summary>
     public BO.CourierInList? SelectedCourier
     {
         get { return (BO.CourierInList?)GetValue(SelectedCourierProperty); }
         set { SetValue(SelectedCourierProperty, value); }
     }
 
+    /// <summary>
+    /// Dependency property for <see cref="SelectedCourier"/>.
+    /// </summary>
     public static readonly DependencyProperty SelectedCourierProperty =
         DependencyProperty.Register("SelectedCourier", typeof(BO.CourierInList), typeof(CourierListWindow));
 
@@ -39,12 +50,16 @@ public partial class CourierListWindow : Window
 
     #region Regular Properties (for ComboBox )
 
-    // This will be bound to ComboBox SelectedValue
-    // Nullable to support "All" option (null = show all delivery types)
+    /// <summary>
+    /// Optional delivery type filter.
+    /// </summary>
     public BO.DeliveryType? FilterDeliveryType { get; set; } = null;
 
     #endregion
 
+    /// <summary>
+    /// Initializes a new instance of the window.
+    /// </summary>
     public CourierListWindow()
     {
         InitializeComponent();
@@ -67,6 +82,9 @@ public partial class CourierListWindow : Window
 
     #region Observer Management
 
+    /// <summary>
+    /// Registers the window as an observer of courier changes.
+    /// </summary>
     private void RegisterObserver()
     {
         try
@@ -79,6 +97,9 @@ public partial class CourierListWindow : Window
         }
     }
 
+    /// <summary>
+    /// Unregisters the window from courier notifications.
+    /// </summary>
     private void UnregisterObserver()
     {
         try
@@ -95,14 +116,15 @@ public partial class CourierListWindow : Window
 
     #region Data Loading
 
+    /// <summary>
+    /// Loads the courier list from the business layer and applies filters.
+    /// </summary>
     private void LoadCourierList()
     {
         try
         {
-            // Get all couriers from BL
             var couriers = s_bl.Courier.GetCourierList(AppConstants.TEMP_ADMIN_ID, null);
 
-            // Filter by DeliveryType if a specific type is selected
             if (FilterDeliveryType.HasValue)
             {
                 couriers = couriers.Where(c => c.DeliveryType == FilterDeliveryType.Value);
@@ -125,18 +147,18 @@ public partial class CourierListWindow : Window
             if (Dispatcher.CheckAccess())
             {
                 MessageBox.Show($"Failed to load courier list:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
             }
             else
             {
                 Dispatcher.Invoke(() =>
                 {
                     MessageBox.Show($"Failed to load courier list:\n{ex.Message}",
-                                  "Error",
-                                  MessageBoxButton.OK,
-                                  MessageBoxImage.Error);
+                                    "Error",
+                                    MessageBoxButton.OK,
+                                    MessageBoxImage.Error);
                 });
             }
         }
@@ -147,12 +169,12 @@ public partial class CourierListWindow : Window
     #region Event Handlers ()
 
     /// <summary>
-    /// Handles the SelectionChanged event of the filter ComboBox
+    /// Handles selection changes in the filter ComboBox.
     /// </summary>
+    /// <param name="sender">Event sender.</param>
+    /// <param name="e">Event data.</param>
     private void Filter_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        // The FilterDeliveryType property is already updated via TwoWay binding
-        // Now reload the list with the new filter
         LoadCourierList();
     }
 
@@ -160,6 +182,11 @@ public partial class CourierListWindow : Window
 
     #region Click Event Handlers
 
+    /// <summary>
+    /// Opens a window for adding a new courier.
+    /// </summary>
+    /// <param name="sender">Event sender.</param>
+    /// <param name="e">Event data.</param>
     private void AddCourier_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -170,12 +197,17 @@ public partial class CourierListWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show($"Failed to open add courier screen:\n{ex.Message}",
-                          "Error",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Error);
+                            "Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
         }
     }
 
+    /// <summary>
+    /// Opens a courier details window on double-click.
+    /// </summary>
+    /// <param name="sender">Event sender.</param>
+    /// <param name="e">Event data.</param>
     private void DataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (SelectedCourier == null)
@@ -189,15 +221,19 @@ public partial class CourierListWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show($"Failed to open courier details screen:\n{ex.Message}",
-                          "Error",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Error);
+                            "Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
         }
     }
 
+    /// <summary>
+    /// Deletes the selected courier.
+    /// </summary>
+    /// <param name="sender">Event sender.</param>
+    /// <param name="e">Event data.</param>
     private void DeleteCourier_Click(object sender, RoutedEventArgs e)
     {
-        // Get the courier from the button's Tag
         if (sender is not System.Windows.Controls.Button button || button.Tag is not BO.CourierInList courier)
             return;
 
@@ -213,37 +249,37 @@ public partial class CourierListWindow : Window
         {
             s_bl.Courier.DeleteCourier(AppConstants.TEMP_ADMIN_ID, courier.Id);
             MessageBox.Show("Courier deleted successfully.",
-                          "Success",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Information);
+                            "Success",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
         }
         catch (BO.BlCourierHasHistoryException)
         {
             MessageBox.Show("Cannot delete courier with delivery history.",
-                          "Deletion Not Allowed",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Warning);
+                            "Deletion Not Allowed",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
         }
         catch (BO.BlDoesNotExistException)
         {
             MessageBox.Show("Courier not found in system.",
-                          "Courier Not Found",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Warning);
+                            "Courier Not Found",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
         }
         catch (BO.BlException ex)
         {
             MessageBox.Show($"Failed to delete courier:\n{ex.Message}",
-                          "Error",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Error);
+                            "Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
         }
         catch (Exception ex)
         {
             MessageBox.Show($"Unexpected error:\n{ex.Message}",
-                          "System Error",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Error);
+                            "System Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
         }
     }
 

@@ -5,7 +5,7 @@ using System.Windows.Input;
 namespace PL
 {
     /// <summary>
-    /// Interaction logic for MainWindow.xaml
+    /// Main application window.
     /// </summary>
     public partial class MainWindow : Window
     {
@@ -13,26 +13,41 @@ namespace PL
 
         #region Dependency Properties
 
+        /// <summary>
+        /// Current application time.
+        /// </summary>
         public DateTime CurrentTime
         {
             get { return (DateTime)GetValue(CurrentTimeProperty); }
             set { SetValue(CurrentTimeProperty, value); }
         }
 
+        /// <summary>
+        /// Dependency property for <see cref="CurrentTime"/>.
+        /// </summary>
         public static readonly DependencyProperty CurrentTimeProperty =
             DependencyProperty.Register("CurrentTime", typeof(DateTime), typeof(MainWindow));
 
+        /// <summary>
+        /// Current configuration values.
+        /// </summary>
         public BO.Config Configuration
         {
             get { return (BO.Config)GetValue(ConfigurationProperty); }
             set { SetValue(ConfigurationProperty, value); }
         }
 
+        /// <summary>
+        /// Dependency property for <see cref="Configuration"/>.
+        /// </summary>
         public static readonly DependencyProperty ConfigurationProperty =
             DependencyProperty.Register("Configuration", typeof(BO.Config), typeof(MainWindow));
 
         #endregion
 
+        /// <summary>
+        /// Initializes a new instance of the main window.
+        /// </summary>
         public MainWindow()
         {
             InitializeComponent();
@@ -48,13 +63,16 @@ namespace PL
             RegisterObservers();
         }
 
-        private void MainWindow_Closed(object? sender, System.EventArgs e)
+        private void MainWindow_Closed(object? sender, EventArgs e)
         {
             UnregisterObservers();
         }
 
         #region Observer Management
 
+        /// <summary>
+        /// Registers observers for configuration and clock updates.
+        /// </summary>
         private void RegisterObservers()
         {
             try
@@ -68,6 +86,9 @@ namespace PL
             }
         }
 
+        /// <summary>
+        /// Unregisters observers from configuration and clock updates.
+        /// </summary>
         private void UnregisterObservers()
         {
             try
@@ -85,12 +106,15 @@ namespace PL
 
         #region Data Loading
 
+        /// <summary>
+        /// Loads configuration from the business layer.
+        /// </summary>
         private void LoadConfiguration()
         {
             try
             {
                 var config = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
-                
+
                 if (Dispatcher.CheckAccess())
                 {
                     Configuration = config;
@@ -108,18 +132,21 @@ namespace PL
             catch (BO.BlException ex)
             {
                 MessageBox.Show($"Failed to load configuration:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
             }
         }
 
+        /// <summary>
+        /// Updates the current time from the business layer clock.
+        /// </summary>
         private void UpdateCurrentTime()
         {
             try
             {
                 var clock = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
-                
+
                 if (Dispatcher.CheckAccess())
                 {
                     CurrentTime = clock;
@@ -139,68 +166,89 @@ namespace PL
 
         #region Click Event Handlers
 
+        /// <summary>
+        /// Advances the clock by one minute.
+        /// </summary>
         private void AdvanceMinute_Click(object sender, RoutedEventArgs e)
         {
             AdvanceClock(BO.TimeUnit.Minute);
         }
 
+        /// <summary>
+        /// Advances the clock by one hour.
+        /// </summary>
         private void AdvanceHour_Click(object sender, RoutedEventArgs e)
         {
             AdvanceClock(BO.TimeUnit.Hour);
         }
 
+        /// <summary>
+        /// Advances the clock by one day.
+        /// </summary>
         private void AdvanceDay_Click(object sender, RoutedEventArgs e)
         {
             AdvanceClock(BO.TimeUnit.Day);
         }
 
+        /// <summary>
+        /// Advances the clock by one week.
+        /// </summary>
         private void AdvanceWeek_Click(object sender, RoutedEventArgs e)
         {
             AdvanceClock(BO.TimeUnit.Week);
         }
 
+        /// <summary>
+        /// Advances the clock by the given unit.
+        /// </summary>
+        /// <param name="timeUnit">Time unit to advance.</param>
         private void AdvanceClock(BO.TimeUnit timeUnit)
         {
             try
             {
                 s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, timeUnit);
-                // Observers will update CurrentTime/Configuration, no manual reload here
             }
             catch (BO.BlException ex)
             {
                 MessageBox.Show($"Failed to advance clock:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
             }
         }
 
+        /// <summary>
+        /// Saves configuration changes.
+        /// </summary>
         private void UpdateConfig_Click(object sender, RoutedEventArgs e)
         {
             try
             {
                 s_bl.Admin.SetConfig(AppConstants.TEMP_ADMIN_ID, Configuration);
                 MessageBox.Show("Configuration updated successfully!",
-                              "Success",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Information);
+                                "Success",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Information);
             }
             catch (BO.BlInvalidArgumentException ex)
             {
                 MessageBox.Show($"Invalid configuration values:\n{ex.Message}",
-                              "Validation Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Warning);
+                                "Validation Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Warning);
             }
             catch (BO.BlException ex)
             {
                 MessageBox.Show($"Failed to update configuration:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
             }
         }
 
+        /// <summary>
+        /// Opens the courier list window.
+        /// </summary>
         private void OpenCourierList_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -211,12 +259,15 @@ namespace PL
             catch (Exception ex)
             {
                 MessageBox.Show($"Failed to open courier management screen:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
             }
         }
 
+        /// <summary>
+        /// Opens the order list window.
+        /// </summary>
         private void OpenOrderList_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -227,12 +278,15 @@ namespace PL
             catch (Exception ex)
             {
                 MessageBox.Show($"Failed to open order management screen:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
             }
         }
 
+        /// <summary>
+        /// Initializes the database with sample data.
+        /// </summary>
         private void InitializeDatabase_Click(object sender, RoutedEventArgs e)
         {
             var result = MessageBox.Show("Are you sure you want to initialize the system with sample data?\n\nThis will delete all existing data.",
@@ -246,21 +300,20 @@ namespace PL
             try
             {
                 Mouse.OverrideCursor = Cursors.Wait;
-                
+
                 s_bl.Admin.InitializeDB(AppConstants.TEMP_ADMIN_ID);
-                
+
                 MessageBox.Show("System initialized successfully with sample data!",
-                              "Success",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Information);
-                // Observers will update configuration; no manual LoadConfiguration here
+                                "Success",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Information);
             }
             catch (BO.BlException ex)
             {
                 MessageBox.Show($"Failed to initialize system:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
             }
             finally
             {
@@ -268,6 +321,9 @@ namespace PL
             }
         }
 
+        /// <summary>
+        /// Resets the database by deleting all data.
+        /// </summary>
         private void ResetDatabase_Click(object sender, RoutedEventArgs e)
         {
             var result = MessageBox.Show("Are you sure you want to delete all data in the system?\n\nThis action cannot be undone!",
@@ -281,21 +337,20 @@ namespace PL
             try
             {
                 Mouse.OverrideCursor = Cursors.Wait;
-                
+
                 s_bl.Admin.ResetDB(AppConstants.TEMP_ADMIN_ID);
-                
+
                 MessageBox.Show("All data deleted successfully.",
-                              "Success",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Information);
-                // Observers will update configuration; no manual LoadConfiguration here
+                                "Success",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Information);
             }
             catch (BO.BlException ex)
             {
                 MessageBox.Show($"Failed to reset system:\n{ex.Message}",
-                              "Error",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
             }
             finally
             {
