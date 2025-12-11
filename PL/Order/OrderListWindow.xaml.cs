@@ -12,6 +12,7 @@ namespace PL.Order;
 public partial class OrderListWindow : Window
 {
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
+    private static OrderListWindow? s_instance;
 
     #region Dependency Properties
 
@@ -51,7 +52,7 @@ public partial class OrderListWindow : Window
     public BO.OrderStatus? SelectedOrderStatus
     {
         get { return (BO.OrderStatus?)GetValue(SelectedOrderStatusProperty); }
-        set { SetValue(SelectedOrderStatusProperty, value); }
+        set { SetValue(OrderListWindow.SelectedOrderStatusProperty, value); }
     }
 
     /// <summary>
@@ -77,6 +78,22 @@ public partial class OrderListWindow : Window
         DependencyProperty.Register("SelectedOrderType", typeof(BO.OrderType?), typeof(OrderListWindow),
             new PropertyMetadata(null, OnFilterChanged));
 
+    /// <summary>
+    /// Selected schedule status filter.
+    /// </summary>
+    public BO.ScheduleStatus? SelectedScheduleStatus
+    {
+        get { return (BO.ScheduleStatus?)GetValue(SelectedScheduleStatusProperty); }
+        set { SetValue(SelectedScheduleStatusProperty, value); }
+    }
+
+    /// <summary>
+    /// Dependency property for <see cref="SelectedScheduleStatus"/>.
+    /// </summary>
+    public static readonly DependencyProperty SelectedScheduleStatusProperty =
+        DependencyProperty.Register("SelectedScheduleStatus", typeof(BO.ScheduleStatus?), typeof(OrderListWindow),
+            new PropertyMetadata(null, OnFilterChanged));
+
     private static void OnFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is OrderListWindow window)
@@ -88,9 +105,51 @@ public partial class OrderListWindow : Window
     #endregion
 
     /// <summary>
+    /// Shows the singleton instance of the window.
+    /// </summary>
+    public static void ShowInstance()
+    {
+        if (s_instance == null || !s_instance.IsLoaded)
+        {
+            s_instance = new OrderListWindow();
+            s_instance.Show();
+        }
+        else
+        {
+            s_instance.Activate();
+            s_instance.Focus();
+        }
+    }
+
+    /// <summary>
+    /// Shows the singleton instance with prefiltered status.
+    /// </summary>
+    public static void ShowInstance(BO.OrderStatus? orderStatus, BO.ScheduleStatus? scheduleStatus)
+    {
+        if (s_instance == null || !s_instance.IsLoaded)
+        {
+            s_instance = new OrderListWindow();
+            if (orderStatus.HasValue)
+                s_instance.SelectedOrderStatus = orderStatus.Value;
+            if (scheduleStatus.HasValue)
+                s_instance.SelectedScheduleStatus = scheduleStatus.Value;
+            s_instance.Show();
+        }
+        else
+        {
+            if (orderStatus.HasValue)
+                s_instance.SelectedOrderStatus = orderStatus.Value;
+            if (scheduleStatus.HasValue)
+                s_instance.SelectedScheduleStatus = scheduleStatus.Value;
+            s_instance.Activate();
+            s_instance.Focus();
+        }
+    }
+
+    /// <summary>
     /// Initializes a new instance of the window.
     /// </summary>
-    public OrderListWindow()
+    private OrderListWindow()
     {
         InitializeComponent();
 
@@ -108,6 +167,7 @@ public partial class OrderListWindow : Window
     private void OrderListWindow_Closed(object? sender, EventArgs e)
     {
         UnregisterObserver();
+        s_instance = null;
     }
 
     #region Observer Management
@@ -163,6 +223,11 @@ public partial class OrderListWindow : Window
             if (SelectedOrderType.HasValue)
             {
                 orders = orders.Where(o => o.OrderType == SelectedOrderType.Value);
+            }
+
+            if (SelectedScheduleStatus.HasValue)
+            {
+                orders = orders.Where(o => o.ScheduleStatus == SelectedScheduleStatus.Value);
             }
 
             if (Dispatcher.CheckAccess())

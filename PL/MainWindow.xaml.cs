@@ -282,8 +282,7 @@ namespace PL
         {
             try
             {
-                var courierListWindow = new Courier.CourierListWindow();
-                courierListWindow.Show();
+                Courier.CourierListWindow.ShowInstance();
             }
             catch (Exception)
             {
@@ -302,8 +301,7 @@ namespace PL
         {
             try
             {
-                var orderListWindow = new Order.OrderListWindow();
-                orderListWindow.Show();
+                Order.OrderListWindow.ShowInstance();
             }
             catch (Exception)
             {

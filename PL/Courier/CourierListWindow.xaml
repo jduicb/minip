@@ -12,6 +12,8 @@
     <Window.Resources>
         <!-- Bool to Yes/No Converter -->
         <pl:BoolToYesNoConverter x:Key="BoolToYesNoConverter"/>
+        <!-- Can Delete Courier Converter -->
+        <pl:CanDeleteCourierConverter x:Key="CanDeleteCourierConverter"/>
     </Window.Resources>
     
     <!--External Grid-->
@@ -25,6 +27,8 @@
         <!--Inner Grid - Top Row (Grid.Row="0")-->
         <Grid Grid.Row="0" Background="#ECF0F1">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
@@ -41,6 +45,25 @@
                       ItemsSource="{Binding Source={StaticResource DeliveryTypeCollectionKey}}"
                       SelectedValue="{Binding FilterDeliveryType, Mode=TwoWay}"
                       SelectionChanged="Filter_SelectionChanged"/>
+
+            <Label Grid.Column="2" 
+                   Content="Filter by Status:" 
+                   VerticalAlignment="Center"
+                   Margin="5,0"/>
+            
+            <ComboBox Grid.Column="3"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
+                      Margin="5"
+                      SelectedValue="{Binding FilterIsActive, Mode=TwoWay}"
+                      SelectionChanged="Filter_SelectionChanged">
+                <ComboBox.Items>
+                    <ComboBoxItem Content="All" Tag="{x:Null}"/>
+                    <ComboBoxItem Content="Active Only" Tag="True"/>
+                    <ComboBoxItem Content="Inactive Only" Tag="False"/>
+                </ComboBox.Items>
+                <ComboBox.SelectedValuePath>Tag</ComboBox.SelectedValuePath>
+            </ComboBox>
         </Grid>
 
         <!--Middle Row - DataGrid for displaying courier list (Grid.Row="1")-->
@@ -53,19 +76,20 @@
                   SelectionMode="Single"
                   GridLinesVisibility="Horizontal"
                   AlternatingRowBackground="#F5F5F5"
+                  CanUserSortColumns="True"
                   MouseDoubleClick="DataGrid_MouseDoubleClick">
             <DataGrid.Columns>
                 <!--Column: ID-->
-                <DataGridTextColumn Header="ID" Width="80" Binding="{Binding Id}"/>
+                <DataGridTextColumn Header="ID" Width="80" Binding="{Binding Id}" CanUserSort="True" SortDirection="Ascending"/>
                 
                 <!--Column: Name-->
-                <DataGridTextColumn Header="Name" Width="150" Binding="{Binding Name}"/>
+                <DataGridTextColumn Header="Name" Width="150" Binding="{Binding Name}" CanUserSort="True"/>
                 
                 <!--Column: Delivery Type-->
-                <DataGridTextColumn Header="Delivery Type" Width="100" Binding="{Binding DeliveryType}"/>
+                <DataGridTextColumn Header="Delivery Type" Width="100" Binding="{Binding DeliveryType}" CanUserSort="True"/>
                 
                 <!--Column: Active Status (Boolean) - Using CellTemplate-->
-                <DataGridTemplateColumn Header="Active" Width="60">
+                <DataGridTemplateColumn Header="Active" Width="60" CanUserSort="True" SortMemberPath="IsActive">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding IsActive, Converter={StaticResource BoolToYesNoConverter}}" 
@@ -76,10 +100,10 @@
                 </DataGridTemplateColumn>
                 
                 <!--Column: Start Date-->
-                <DataGridTextColumn Header="Start Date" Width="120" Binding="{Binding StartDate, StringFormat=dd/MM/yyyy}"/>
+                <DataGridTextColumn Header="Start Date" Width="120" Binding="{Binding StartDate, StringFormat=dd/MM/yyyy}" CanUserSort="True"/>
                 
                 <!--Column: On-Time Deliveries - Green highlight-->
-                <DataGridTemplateColumn Header="On-Time" Width="100">
+                <DataGridTemplateColumn Header="On-Time" Width="100" CanUserSort="True" SortMemberPath="OnTimeDeliveries">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding OnTimeDeliveries}" 
@@ -91,7 +115,7 @@
                 </DataGridTemplateColumn>
                 
                 <!--Column: Late Deliveries - Red highlight-->
-                <DataGridTemplateColumn Header="Late" Width="120">
+                <DataGridTemplateColumn Header="Late" Width="120" CanUserSort="True" SortMemberPath="LateDeliveries">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding LateDeliveries}" 
@@ -105,7 +129,7 @@
                 <!--Column: Current Order-->
                 <DataGridTextColumn Header="Current Order" Width="100" Binding="{Binding CurrentOrderId}"/>
                 
-               
+                <!--Column: Delete Button - Visible only if courier can be deleted-->
                 <DataGridTemplateColumn Header="Actions" Width="90">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -119,7 +143,8 @@
                                     Cursor="Hand"
                                     Click="DeleteCourier_Click"
                                     Tag="{Binding}"
-                                    ToolTip="Delete this courier"/>
+                                    ToolTip="Delete this courier"
+                                    IsEnabled="{Binding Converter={StaticResource CanDeleteCourierConverter}}"/>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>

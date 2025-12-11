@@ -13,6 +13,7 @@ namespace PL.Courier;
 public partial class CourierListWindow : Window
 {
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
+    private static CourierListWindow? s_instance;
 
     #region Dependency Properties
 
@@ -55,12 +56,34 @@ public partial class CourierListWindow : Window
     /// </summary>
     public BO.DeliveryType? FilterDeliveryType { get; set; } = null;
 
+    /// <summary>
+    /// Optional active status filter.
+    /// </summary>
+    public bool? FilterIsActive { get; set; } = null;
+
     #endregion
+
+    /// <summary>
+    /// Gets or shows the singleton instance of the window.
+    /// </summary>
+    public static void ShowInstance()
+    {
+        if (s_instance == null || !s_instance.IsLoaded)
+        {
+            s_instance = new CourierListWindow();
+            s_instance.Show();
+        }
+        else
+        {
+            s_instance.Activate();
+            s_instance.Focus();
+        }
+    }
 
     /// <summary>
     /// Initializes a new instance of the window.
     /// </summary>
-    public CourierListWindow()
+    private CourierListWindow()
     {
         InitializeComponent();
 
@@ -78,6 +101,7 @@ public partial class CourierListWindow : Window
     private void CourierListWindow_Closed(object? sender, EventArgs e)
     {
         UnregisterObserver();
+        s_instance = null;
     }
 
     #region Observer Management
@@ -128,6 +152,11 @@ public partial class CourierListWindow : Window
             if (FilterDeliveryType.HasValue)
             {
                 couriers = couriers.Where(c => c.DeliveryType == FilterDeliveryType.Value);
+            }
+
+            if (FilterIsActive.HasValue)
+            {
+                couriers = couriers.Where(c => c.IsActive == FilterIsActive.Value);
             }
 
             if (Dispatcher.CheckAccess())

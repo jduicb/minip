@@ -281,3 +281,47 @@ public class TimeSpanToHoursConverter : IValueConverter
         return TimeSpan.Zero;
     }
 }
+
+/// <summary>
+/// Converts a CourierInList to a boolean indicating whether the courier can be deleted.
+/// A courier can only be deleted if they have no delivery history (no completed deliveries)
+/// and no current active order.
+/// </summary>
+public class CanDeleteCourierConverter : IValueConverter
+{
+    /// <summary>
+    /// Converts a CourierInList to a boolean.
+    /// </summary>
+    /// <param name="value">Source value (CourierInList).</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// True if courier can be deleted (no history and no active order); otherwise, false.
+    /// </returns>
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is BO.CourierInList courier)
+        {
+            bool hasNoHistory = courier.OnTimeDeliveries == 0 && courier.LateDeliveries == 0;
+            bool hasNoActiveOrder = !courier.CurrentOrderId.HasValue;
+            return hasNoHistory && hasNoActiveOrder;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Not supported.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Always throws.
+    /// </returns>
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotSupportedException();
+    }
+}
