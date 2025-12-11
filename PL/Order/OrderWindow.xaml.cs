@@ -89,7 +89,83 @@ public partial class OrderWindow : Window
         InitializeComponent();
 
         LoadOrder();
+
+        Loaded += OrderWindow_Loaded;
+        Closed += OrderWindow_Closed;
     }
+
+    private void OrderWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        RegisterObserver();
+    }
+
+    private void OrderWindow_Closed(object? sender, EventArgs e)
+    {
+        UnregisterObserver();
+    }
+
+    #region Observer Management
+
+    /// <summary>
+    /// Registers the window as an observer for order updates.
+    /// </summary>
+    private void RegisterObserver()
+    {
+        if (CurrentOrder is not null && CurrentOrder.Id != 0)
+        {
+            try
+            {
+                s_bl.Order.AddObserver(CurrentOrder.Id, OrderObserver);
+            }
+            catch
+            {
+                // Suppress errors during registration
+            }
+        }
+    }
+
+    /// <summary>
+    /// Unregisters the window from order update notifications.
+    /// </summary>
+    private void UnregisterObserver()
+    {
+        try
+        {
+            if (CurrentOrder is not null && CurrentOrder.Id != 0)
+                s_bl.Order.RemoveObserver(CurrentOrder.Id, OrderObserver);
+        }
+        catch
+        {
+            // Suppress errors during cleanup
+        }
+    }
+
+    /// <summary>
+    /// Observer callback to refresh the current order.
+    /// </summary>
+    private void OrderObserver()
+    {
+        try
+        {
+            if (CurrentOrder is null) return;
+            var updated = s_bl.Order.GetOrderDetails(AppConstants.TEMP_ADMIN_ID, CurrentOrder.Id);
+
+            if (Dispatcher.CheckAccess())
+            {
+                CurrentOrder = updated;
+            }
+            else
+            {
+                Dispatcher.Invoke(() => CurrentOrder = updated);
+            }
+        }
+        catch
+        {
+            // Suppress errors during update
+        }
+    }
+
+    #endregion
 
     #region Data Loading
 

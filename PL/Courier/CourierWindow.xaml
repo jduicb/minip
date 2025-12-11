@@ -141,7 +141,7 @@
                     Margin="5"
                     Cursor="Hand"/>
 
-            <Button Content="🗑️ Delete"
+            <Button Content="Delete"
                     Click="Delete_Click"
                     Width="100"
                     Height="40"
@@ -169,4 +169,4 @@
                     Cursor="Hand"/>
         </StackPanel>
     </Grid>
-</Window>
+</Window>    

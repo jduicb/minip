@@ -1,0 +1,205 @@
+<Window x:Class="PL.Courier.CourierMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PL.Courier"
+        xmlns:pl="clr-namespace:PL"
+        mc:Ignorable="d"
+        Title="Courier Dashboard" Height="700" Width="900"
+        WindowStartupLocation="CenterScreen"
+        DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    
+    <Window.Resources>
+        <pl:IdToVisibilityConverter x:Key="IdToVisibilityConverter"/>
+    </Window.Resources>
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#2C3E50" Padding="15" Margin="-15,-15,-15,0" CornerRadius="0">
+            <StackPanel>
+                <TextBlock Text="{Binding CourierDetails.FullName, StringFormat='Courier Dashboard - {0}'}" 
+                           FontSize="22" 
+                           FontWeight="Bold" 
+                           Foreground="White"
+                           HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding CurrentTime, StringFormat='Current Time: {0:yyyy-MM-dd HH:mm:ss}'}" 
+                           FontSize="12" 
+                           Foreground="#ECF0F1"
+                           HorizontalAlignment="Center"
+                           Margin="0,5,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Personal Statistics -->
+        <GroupBox Grid.Row="1" Header="Personal Details" Margin="0,15,0,10" Padding="10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="ID:" FontWeight="SemiBold" FontSize="11" Foreground="Gray"/>
+                    <TextBlock Text="{Binding CourierDetails.Id}" FontSize="14" FontWeight="Bold"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="Delivery Type:" FontWeight="SemiBold" FontSize="11" Foreground="Gray"/>
+                    <TextBlock Text="{Binding CourierDetails.DeliveryType}" FontSize="14" FontWeight="Bold"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="On-Time Deliveries:" FontWeight="SemiBold" FontSize="11" Foreground="Gray"/>
+                    <TextBlock Text="{Binding CourierDetails.OnTimeDeliveries}" FontSize="14" FontWeight="Bold" Foreground="Green"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3">
+                    <TextBlock Text="Late Deliveries:" FontWeight="SemiBold" FontSize="11" Foreground="Gray"/>
+                    <TextBlock Text="{Binding CourierDetails.LateDeliveries}" FontSize="14" FontWeight="Bold" Foreground="Red"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- Current Delivery -->
+        <GroupBox Grid.Row="2" Header="Current Delivery" Margin="0,0,0,10" Padding="10">
+            <StackPanel>
+                <!-- No Active Delivery -->
+                <TextBlock Text="No active delivery at the moment" 
+                           FontSize="14" 
+                           Foreground="Gray"
+                           HorizontalAlignment="Center"
+                           Visibility="{Binding CourierDetails.CurrentOrder.OrderId, Converter={StaticResource IdToVisibilityConverter}, ConverterParameter=inverse}"/>
+
+                <!-- Active Delivery Details -->
+                <Grid Visibility="{Binding CourierDetails.CurrentOrder.OrderId, Converter={StaticResource IdToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                            <TextBlock Text="Order #" FontWeight="SemiBold" Width="100"/>
+                            <TextBlock Text="{Binding CourierDetails.CurrentOrder.OrderId}" FontWeight="Bold" FontSize="14"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                            <TextBlock Text="Customer:" FontWeight="SemiBold" Width="100"/>
+                            <TextBlock Text="{Binding CourierDetails.CurrentOrder.CustomerName}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                            <TextBlock Text="Address:" FontWeight="SemiBold" Width="100"/>
+                            <TextBlock Text="{Binding CourierDetails.CurrentOrder.Address}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                            <TextBlock Text="Distance:" FontWeight="SemiBold" Width="100"/>
+                            <TextBlock Text="{Binding CourierDetails.CurrentOrder.Distance, StringFormat='{}{0:F2} km'}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Content="Complete Delivery"
+                            Width="150"
+                            Height="40"
+                            VerticalAlignment="Center"
+                            Background="#27AE60"
+                            Foreground="White"
+                            FontWeight="SemiBold"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="CompleteDelivery_Click"/>
+                </Grid>
+            </StackPanel>
+        </GroupBox>
+
+        <!-- Available Orders -->
+        <GroupBox Grid.Row="3" Header="Available Orders" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DataGrid Grid.Row="0"
+                          ItemsSource="{Binding AvailableOrders}"
+                          SelectedItem="{Binding SelectedOrder, Mode=TwoWay}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          GridLinesVisibility="Horizontal"
+                          AlternatingRowBackground="#F5F5F5"
+                          CanUserSortColumns="True"
+                          MouseDoubleClick="AvailableOrders_MouseDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Order ID" Width="80" Binding="{Binding OrderId}"/>
+                        <DataGridTextColumn Header="Address" Width="*" Binding="{Binding Address}"/>
+                        <DataGridTextColumn Header="Air Distance" Width="100" Binding="{Binding AirDistance, StringFormat='{}{0:F2} km'}"/>
+                        <DataGridTextColumn Header="Order Type" Width="100" Binding="{Binding OrderType}"/>
+                        <DataGridTextColumn Header="Remaining" Width="100" Binding="{Binding RemainingTime, StringFormat='hh\\:mm\\:ss'}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                    <Button Content="Select Order"
+                            Width="140"
+                            Height="35"
+                            Margin="5,0"
+                            Background="#3498DB"
+                            Foreground="White"
+                            FontWeight="SemiBold"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="SelectOrder_Click"
+                            IsEnabled="{Binding SelectedOrder, Converter={StaticResource IdToVisibilityConverter}}"/>
+                    <Button Content="View Details"
+                            Width="140"
+                            Height="35"
+                            Margin="5,0"
+                            Background="#95A5A6"
+                            Foreground="White"
+                            FontWeight="SemiBold"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="ViewOrderDetails_Click"
+                            IsEnabled="{Binding SelectedOrder, Converter={StaticResource IdToVisibilityConverter}}"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- Footer Buttons -->
+        <Border Grid.Row="4" Background="#ECF0F1" Padding="10" Margin="-15,15,-15,-15" CornerRadius="0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Content="View History"
+                        Width="140"
+                        Height="40"
+                        Margin="10,0"
+                        Background="#9B59B6"
+                        Foreground="White"
+                        FontWeight="SemiBold"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Click="ViewHistory_Click"/>
+                <Button Content="Logout"
+                        Width="140"
+                        Height="40"
+                        Margin="10,0"
+                        Background="#E74C3C"
+                        Foreground="White"
+                        FontWeight="SemiBold"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Click="Logout_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

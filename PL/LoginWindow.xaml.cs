@@ -141,28 +141,14 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
     /// </summary>
     private void HandleAdminLogin(int adminId)
     {
-        var result = MessageBox.Show(
-            "Login successful as administrator.\n\n" +
-            "Click 'Yes' to open the Admin Management screen,\n" +
-            "or 'No' to open the Courier screen.",
-            "Choose Mode",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question);
-
-        if (result == MessageBoxResult.Yes)
+        try
         {
-            // Open Admin main window (singleton)
-            Admin.AdminMainWindow.ShowInstance();
+            var roleSelection = new Admin.AdminRoleSelectionWindow(adminId);
+            roleSelection.Show();
         }
-        else
+        catch (Exception ex)
         {
-            // Open courier main window for this admin as a courier (if such a screen exists)
-            // TODO: Replace with real courier main screen when available
-            MessageBox.Show(
-                "Courier main screen for admin is not implemented yet.",
-                "Not Implemented",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            ErrorMessage = $"Failed to open role selection: {ex.Message}";
         }
     }
 
@@ -171,11 +157,14 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
     /// </summary>
     private void HandleCourierLogin(int courierId)
     {
-        // TODO: Replace with real courier main screen when available
-        MessageBox.Show(
-            $"Login successful as courier {courierId}. Courier main screen is not implemented yet.",
-            "Login Successful",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        try
+        {
+            var courierMainWindow = new Courier.CourierMainWindow(courierId);
+            courierMainWindow.Show();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to open courier screen: {ex.Message}";
+        }
     }
 }

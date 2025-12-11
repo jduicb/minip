@@ -71,7 +71,8 @@
                         Width="120" 
                         Height="32" 
                         Margin="5,0" 
-                        Click="Login_Click"/>
+                        Click="Login_Click"
+                        IsDefault="True"/>
                 <Button Content="Clear" 
                         Width="80" 
                         Height="32" 
