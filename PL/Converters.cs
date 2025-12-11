@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
+using System.Windows.Media;
 
 namespace PL;
 
@@ -308,6 +309,54 @@ public class CanDeleteCourierConverter : IValueConverter
             return hasNoHistory && hasNoActiveOrder;
         }
         return false;
+    }
+
+    /// <summary>
+    /// Not supported.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Always throws.
+    /// </returns>
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotSupportedException();
+    }
+}
+
+/// <summary>
+/// Converts a DeliveryType enum value to a background color brush.
+/// Used to visually distinguish different delivery types in the UI.
+/// </summary>
+public class DeliveryTypeToColorConverter : IValueConverter
+{
+    /// <summary>
+    /// Converts a DeliveryType to a color brush.
+    /// </summary>
+    /// <param name="value">Source value (DeliveryType).</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// A color brush based on the delivery type.
+    /// </returns>
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is BO.DeliveryType type)
+        {
+            return type switch
+            {
+                BO.DeliveryType.Foot => Brushes.LightBlue,
+                BO.DeliveryType.Bicycle => Brushes.LightCyan,
+                BO.DeliveryType.Motorcycle => Brushes.LightYellow,
+                BO.DeliveryType.Car => Brushes.LightGreen,
+                _ => Brushes.Transparent
+            };
+        }
+        return Brushes.Transparent;
     }
 
     /// <summary>

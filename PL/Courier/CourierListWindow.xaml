@@ -14,6 +14,8 @@
         <pl:BoolToYesNoConverter x:Key="BoolToYesNoConverter"/>
         <!-- Can Delete Courier Converter -->
         <pl:CanDeleteCourierConverter x:Key="CanDeleteCourierConverter"/>
+        <!-- Delivery Type to Color Converter -->
+        <pl:DeliveryTypeToColorConverter x:Key="DeliveryTypeToColorConverter"/>
     </Window.Resources>
     
     <!--External Grid-->
@@ -85,8 +87,20 @@
                 <!--Column: Name-->
                 <DataGridTextColumn Header="Name" Width="150" Binding="{Binding Name}" CanUserSort="True"/>
                 
-                <!--Column: Delivery Type-->
-                <DataGridTextColumn Header="Delivery Type" Width="100" Binding="{Binding DeliveryType}" CanUserSort="True"/>
+                <!--Column: Delivery Type with Colored Background-->
+                <DataGridTemplateColumn Header="Delivery Type" Width="100" CanUserSort="True" SortMemberPath="DeliveryType">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border Background="{Binding DeliveryType, Converter={StaticResource DeliveryTypeToColorConverter}}" 
+                                    Padding="5,2" 
+                                    CornerRadius="3">
+                                <TextBlock Text="{Binding DeliveryType}" 
+                                           HorizontalAlignment="Center"
+                                           FontWeight="SemiBold"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 
                 <!--Column: Active Status (Boolean) - Using CellTemplate-->
                 <DataGridTemplateColumn Header="Active" Width="60" CanUserSort="True" SortMemberPath="IsActive">

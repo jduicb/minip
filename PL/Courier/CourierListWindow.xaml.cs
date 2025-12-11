@@ -49,17 +49,45 @@ public partial class CourierListWindow : Window
 
     #endregion
 
-    #region Regular Properties (for ComboBox )
+    #region Filter Dependency Properties
 
     /// <summary>
     /// Optional delivery type filter.
     /// </summary>
-    public BO.DeliveryType? FilterDeliveryType { get; set; } = null;
+    public BO.DeliveryType? FilterDeliveryType
+    {
+        get => (BO.DeliveryType?)GetValue(FilterDeliveryTypeProperty);
+        set => SetValue(FilterDeliveryTypeProperty, value);
+    }
+
+    /// <summary>
+    /// Dependency property for <see cref="FilterDeliveryType"/>.
+    /// </summary>
+    public static readonly DependencyProperty FilterDeliveryTypeProperty =
+        DependencyProperty.Register(
+            nameof(FilterDeliveryType),
+            typeof(BO.DeliveryType?),
+            typeof(CourierListWindow),
+            new PropertyMetadata(null, OnFilterPropertyChanged));
 
     /// <summary>
     /// Optional active status filter.
     /// </summary>
-    public bool? FilterIsActive { get; set; } = null;
+    public bool? FilterIsActive
+    {
+        get => (bool?)GetValue(FilterIsActiveProperty);
+        set => SetValue(FilterIsActiveProperty, value);
+    }
+
+    /// <summary>
+    /// Dependency property for <see cref="FilterIsActive"/>.
+    /// </summary>
+    public static readonly DependencyProperty FilterIsActiveProperty =
+        DependencyProperty.Register(
+            nameof(FilterIsActive),
+            typeof(bool?),
+            typeof(CourierListWindow),
+            new PropertyMetadata(null, OnFilterPropertyChanged));
 
     #endregion
 
@@ -192,6 +220,37 @@ public partial class CourierListWindow : Window
                         MessageBoxImage.Error);
                 });
             }
+        }
+        catch (Exception)
+        {
+            const string message = "An unexpected system error occurred while loading the courier list.";
+            if (Dispatcher.CheckAccess())
+            {
+                MessageBox.Show(
+                    message,
+                    "System Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            else
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show(
+                        message,
+                        "System Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                });
+            }
+        }
+    }
+
+    private static void OnFilterPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is CourierListWindow window)
+        {
+            window.LoadCourierList();
         }
     }
 

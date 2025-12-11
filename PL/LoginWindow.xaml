@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PL"
         mc:Ignorable="d"
         Title="System Login" Height="350" Width="500"
         WindowStartupLocation="CenterScreen"
@@ -57,7 +58,8 @@
             <PasswordBox Grid.Row="1" Grid.Column="1"
                          Height="26"
                          Margin="0,0,0,10"
-                         PasswordChanged="PasswordBox_PasswordChanged"/>
+                         local:PasswordBoxHelper.BindPassword="True"
+                         local:PasswordBoxHelper.BoundPassword="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
             <!-- Error message -->
             <TextBlock Grid.Row="2" Grid.ColumnSpan="2"

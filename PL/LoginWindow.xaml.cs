@@ -84,15 +84,6 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
         ErrorMessage = string.Empty;
     }
 
-    private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
-    {
-        // We cannot bind PasswordBox.Password directly, so we mirror it here.
-        if (sender is System.Windows.Controls.PasswordBox pb)
-        {
-            Password = pb.Password;
-        }
-    }
-
     private void Login_Click(object sender, RoutedEventArgs e)
     {
         ErrorMessage = string.Empty;
@@ -146,9 +137,9 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             var roleSelection = new Admin.AdminRoleSelectionWindow(adminId);
             roleSelection.Show();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            ErrorMessage = $"Failed to open role selection: {ex.Message}";
+            ErrorMessage = "Unable to open the role selection screen. Please contact technical support.";
         }
     }
 
@@ -162,9 +153,9 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             var courierMainWindow = new Courier.CourierMainWindow(courierId);
             courierMainWindow.Show();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            ErrorMessage = $"Failed to open courier screen: {ex.Message}";
+            ErrorMessage = "Unable to launch the courier dashboard. Please try logging in again.";
         }
     }
 }

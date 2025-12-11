@@ -171,22 +171,21 @@ public partial class CourierHistoryWindow : Window, INotifyPropertyChanged
                 Dispatcher.Invoke(() => CourierName = courier.FullName);
             }
         }
-        catch (BO.BlException ex)
+        catch (BO.BlException)
         {
-            var name = $"Courier {_courierId}";
-            var message = $"Could not load courier name: {ex.Message}";
-            
+            var message = "Unable to retrieve courier details from the system.";
+
             if (Dispatcher.CheckAccess())
             {
-                CourierName = name;
-                MessageBox.Show(message, "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                CourierName = "Unknown Courier";
+                MessageBox.Show(message, "Data Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             else
             {
                 Dispatcher.Invoke(() =>
                 {
-                    CourierName = name;
-                    MessageBox.Show(message, "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    CourierName = "Unknown Courier";
+                    MessageBox.Show(message, "Data Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 });
             }
         }
@@ -214,9 +213,9 @@ public partial class CourierHistoryWindow : Window, INotifyPropertyChanged
                 Dispatcher.Invoke(() => DeliveryHistory = history);
             }
         }
-        catch (BO.BlAuthorizationException ex)
+        catch (BO.BlAuthorizationException)
         {
-            var message = $"Access denied: {ex.Message}";
+            var message = "Access denied. You do not have permission to view this delivery history.";
             if (Dispatcher.CheckAccess())
             {
                 DeliveryHistory = Enumerable.Empty<BO.ClosedDeliveryInList>();
@@ -231,9 +230,9 @@ public partial class CourierHistoryWindow : Window, INotifyPropertyChanged
                 });
             }
         }
-        catch (BO.BlDoesNotExistException ex)
+        catch (BO.BlDoesNotExistException)
         {
-            var message = $"Courier not found: {ex.Message}";
+            var message = "The specified courier profile could not be found.";
             if (Dispatcher.CheckAccess())
             {
                 DeliveryHistory = Enumerable.Empty<BO.ClosedDeliveryInList>();
@@ -248,9 +247,9 @@ public partial class CourierHistoryWindow : Window, INotifyPropertyChanged
                 });
             }
         }
-        catch (BO.BlException ex)
+        catch (BO.BlException)
         {
-            var message = $"Failed to load delivery history: {ex.Message}";
+            var message = "An error occurred while loading the delivery history list. Please try again later.";
             if (Dispatcher.CheckAccess())
             {
                 DeliveryHistory = Enumerable.Empty<BO.ClosedDeliveryInList>();
