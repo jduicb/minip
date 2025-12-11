@@ -142,23 +142,25 @@ public partial class CourierListWindow : Window
                 });
             }
         }
-        catch (BO.BlException ex)
+        catch (BO.BlException)
         {
             if (Dispatcher.CheckAccess())
             {
-                MessageBox.Show($"Failed to load courier list:\n{ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                MessageBox.Show(
+                    "An error occurred while loading the courier list. Please try again.",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
             else
             {
                 Dispatcher.Invoke(() =>
                 {
-                    MessageBox.Show($"Failed to load courier list:\n{ex.Message}",
-                                    "Error",
-                                    MessageBoxButton.OK,
-                                    MessageBoxImage.Error);
+                    MessageBox.Show(
+                        "An error occurred while loading the courier list. Please try again.",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
                 });
             }
         }
@@ -194,12 +196,13 @@ public partial class CourierListWindow : Window
             var courierWindow = new CourierWindow();
             courierWindow.Show();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            MessageBox.Show($"Failed to open add courier screen:\n{ex.Message}",
-                            "Error",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Error);
+            MessageBox.Show(
+                "An unexpected system error occurred while opening the add courier screen.",
+                "System Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
     }
 
@@ -218,12 +221,13 @@ public partial class CourierListWindow : Window
             var courierWindow = new CourierWindow(SelectedCourier.Id);
             courierWindow.Show();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            MessageBox.Show($"Failed to open courier details screen:\n{ex.Message}",
-                            "Error",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Error);
+            MessageBox.Show(
+                "An unexpected system error occurred while opening the courier details screen.",
+                "System Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
     }
 
@@ -234,13 +238,16 @@ public partial class CourierListWindow : Window
     /// <param name="e">Event data.</param>
     private void DeleteCourier_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not System.Windows.Controls.Button button || button.Tag is not BO.CourierInList courier)
+        if (SelectedCourier is null)
             return;
 
-        var result = MessageBox.Show($"Are you sure you want to delete courier {courier.Id}?\n\nThis action cannot be undone.",
-                                     "Confirm Deletion",
-                                     MessageBoxButton.YesNo,
-                                     MessageBoxImage.Warning);
+        var courier = SelectedCourier;
+
+        var result = MessageBox.Show(
+            $"Are you sure you want to delete courier {courier.Id}?\n\nThis action cannot be undone.",
+            "Confirm Deletion",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
 
         if (result != MessageBoxResult.Yes)
             return;
@@ -248,38 +255,43 @@ public partial class CourierListWindow : Window
         try
         {
             s_bl.Courier.DeleteCourier(AppConstants.TEMP_ADMIN_ID, courier.Id);
-            MessageBox.Show("Courier deleted successfully.",
-                            "Success",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Information);
+            MessageBox.Show(
+                "Courier deleted successfully.",
+                "Success",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
         catch (BO.BlCourierHasHistoryException)
         {
-            MessageBox.Show("Cannot delete courier with delivery history.",
-                            "Deletion Not Allowed",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Warning);
+            MessageBox.Show(
+                "Cannot delete courier with delivery history.",
+                "Deletion Not Allowed",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
         catch (BO.BlDoesNotExistException)
         {
-            MessageBox.Show("Courier not found in system.",
-                            "Courier Not Found",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Warning);
+            MessageBox.Show(
+                "Courier not found in system.",
+                "Courier Not Found",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
-        catch (BO.BlException ex)
+        catch (BO.BlException)
         {
-            MessageBox.Show($"Failed to delete courier:\n{ex.Message}",
-                            "Error",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Error);
+            MessageBox.Show(
+                "An error occurred while deleting the courier. Please try again.",
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            MessageBox.Show($"Unexpected error:\n{ex.Message}",
-                            "System Error",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Error);
+            MessageBox.Show(
+                "An unexpected system error occurred while deleting the courier.",
+                "System Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
     }
 

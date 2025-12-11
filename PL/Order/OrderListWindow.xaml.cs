@@ -177,23 +177,25 @@ public partial class OrderListWindow : Window
                 });
             }
         }
-        catch (BO.BlException ex)
+        catch (BO.BlException)
         {
             if (Dispatcher.CheckAccess())
             {
-                MessageBox.Show($"Failed to load order list:\n{ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                MessageBox.Show(
+                    "An error occurred while loading the order list. Please try again.",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
             else
             {
                 Dispatcher.Invoke(() =>
                 {
-                    MessageBox.Show($"Failed to load order list:\n{ex.Message}",
-                                    "Error",
-                                    MessageBoxButton.OK,
-                                    MessageBoxImage.Error);
+                    MessageBox.Show(
+                        "An error occurred while loading the order list. Please try again.",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
                 });
             }
         }
@@ -257,13 +259,16 @@ public partial class OrderListWindow : Window
     /// </summary>
     private void CancelOrder_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not System.Windows.Controls.Button button || button.Tag is not int orderId)
+        if (SelectedOrder is null)
             return;
 
-        var result = MessageBox.Show($"Are you sure you want to cancel order {orderId}?\n\nThis action cannot be undone.",
-                                     "Confirm Cancellation",
-                                     MessageBoxButton.YesNo,
-                                     MessageBoxImage.Warning);
+        var orderId = SelectedOrder.OrderId;
+
+        var result = MessageBox.Show(
+            $"Are you sure you want to cancel order {orderId}?\n\nThis action cannot be undone.",
+            "Confirm Cancellation",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
 
         if (result != MessageBoxResult.Yes)
             return;
@@ -271,38 +276,43 @@ public partial class OrderListWindow : Window
         try
         {
             s_bl.Order.CancelOrder(AppConstants.TEMP_ADMIN_ID, orderId);
-            MessageBox.Show("Order cancelled successfully.",
-                            "Success",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Information);
+            MessageBox.Show(
+                "Order cancelled successfully.",
+                "Success",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
         catch (BO.BlInvalidOperationException)
         {
-            MessageBox.Show("Cannot cancel order that has already been completed.",
-                            "Cancellation Not Allowed",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Warning);
+            MessageBox.Show(
+                "Cannot cancel order that has already been completed.",
+                "Cancellation Not Allowed",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
         catch (BO.BlDoesNotExistException)
         {
-            MessageBox.Show("Order not found in system.",
-                            "Order Not Found",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Warning);
+            MessageBox.Show(
+                "Order not found in system.",
+                "Order Not Found",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
-        catch (BO.BlException ex)
+        catch (BO.BlException)
         {
-            MessageBox.Show($"Failed to cancel order:\n{ex.Message}",
-                            "Error",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Error);
+            MessageBox.Show(
+                "An error occurred while cancelling the order. Please try again.",
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            MessageBox.Show($"Unexpected error:\n{ex.Message}",
-                            "System Error",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Error);
+            MessageBox.Show(
+                "An unexpected system error occurred while cancelling the order.",
+                "System Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
     }
 

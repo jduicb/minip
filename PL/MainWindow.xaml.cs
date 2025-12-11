@@ -129,12 +129,21 @@ namespace PL
                     });
                 }
             }
-            catch (BO.BlException ex)
+            catch (BO.BlException)
             {
-                MessageBox.Show($"Failed to load configuration:\n{ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                MessageBox.Show(
+                    "An error occurred while loading configuration data. Please try again.",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(
+                    "An unexpected system error occurred while loading configuration data.",
+                    "System Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -208,12 +217,21 @@ namespace PL
             {
                 s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, timeUnit);
             }
-            catch (BO.BlException ex)
+            catch (BO.BlException)
             {
-                MessageBox.Show($"Failed to advance clock:\n{ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                MessageBox.Show(
+                    "An error occurred while advancing the clock. Please check configuration and try again.",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(
+                    "An unexpected system error occurred while advancing the clock.",
+                    "System Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -225,24 +243,35 @@ namespace PL
             try
             {
                 s_bl.Admin.SetConfig(AppConstants.TEMP_ADMIN_ID, Configuration);
-                MessageBox.Show("Configuration updated successfully!",
-                                "Success",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Information);
+                MessageBox.Show(
+                    "Configuration updated successfully!",
+                    "Success",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
             }
             catch (BO.BlInvalidArgumentException ex)
             {
-                MessageBox.Show($"Invalid configuration values:\n{ex.Message}",
-                                "Validation Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Warning);
+                MessageBox.Show(
+                    $"Invalid configuration values:\n{ex.Message}",
+                    "Validation Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
-            catch (BO.BlException ex)
+            catch (BO.BlException)
             {
-                MessageBox.Show($"Failed to update configuration:\n{ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                MessageBox.Show(
+                    "An error occurred while updating the configuration. Please try again.",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(
+                    "An unexpected system error occurred while updating the configuration.",
+                    "System Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -256,12 +285,13 @@ namespace PL
                 var courierListWindow = new Courier.CourierListWindow();
                 courierListWindow.Show();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                MessageBox.Show($"Failed to open courier management screen:\n{ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                MessageBox.Show(
+                    "An unexpected system error occurred while opening the courier management screen.",
+                    "System Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -275,12 +305,13 @@ namespace PL
                 var orderListWindow = new Order.OrderListWindow();
                 orderListWindow.Show();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                MessageBox.Show($"Failed to open order management screen:\n{ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                MessageBox.Show(
+                    "An unexpected system error occurred while opening the order management screen.",
+                    "System Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -289,10 +320,11 @@ namespace PL
         /// </summary>
         private void InitializeDatabase_Click(object sender, RoutedEventArgs e)
         {
-            var result = MessageBox.Show("Are you sure you want to initialize the system with sample data?\n\nThis will delete all existing data.",
-                                         "Confirm Initialization",
-                                         MessageBoxButton.YesNo,
-                                         MessageBoxImage.Warning);
+            var result = MessageBox.Show(
+                "Are you sure you want to initialize the system with sample data?\n\nThis will delete all existing data.",
+                "Confirm Initialization",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
 
             if (result != MessageBoxResult.Yes)
                 return;
@@ -303,17 +335,27 @@ namespace PL
 
                 s_bl.Admin.InitializeDB(AppConstants.TEMP_ADMIN_ID);
 
-                MessageBox.Show("System initialized successfully with sample data!",
-                                "Success",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Information);
+                MessageBox.Show(
+                    "System initialized successfully with sample data!",
+                    "Success",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
             }
-            catch (BO.BlException ex)
+            catch (BO.BlException)
             {
-                MessageBox.Show($"Failed to initialize system:\n{ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                MessageBox.Show(
+                    "An error occurred while initializing the system. Please try again.",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(
+                    "An unexpected system error occurred while initializing the system.",
+                    "System Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
             finally
             {
@@ -326,10 +368,11 @@ namespace PL
         /// </summary>
         private void ResetDatabase_Click(object sender, RoutedEventArgs e)
         {
-            var result = MessageBox.Show("Are you sure you want to delete all data in the system?\n\nThis action cannot be undone!",
-                                         "Confirm Deletion",
-                                         MessageBoxButton.YesNo,
-                                         MessageBoxImage.Warning);
+            var result = MessageBox.Show(
+                "Are you sure you want to delete all data in the system?\n\nThis action cannot be undone!",
+                "Confirm Deletion",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
 
             if (result != MessageBoxResult.Yes)
                 return;
@@ -340,17 +383,27 @@ namespace PL
 
                 s_bl.Admin.ResetDB(AppConstants.TEMP_ADMIN_ID);
 
-                MessageBox.Show("All data deleted successfully.",
-                                "Success",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Information);
+                MessageBox.Show(
+                    "All data deleted successfully.",
+                    "Success",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
             }
-            catch (BO.BlException ex)
+            catch (BO.BlException)
             {
-                MessageBox.Show($"Failed to reset system:\n{ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                MessageBox.Show(
+                    "An error occurred while resetting the system. Please try again.",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(
+                    "An unexpected system error occurred while resetting the system.",
+                    "System Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
             finally
             {
