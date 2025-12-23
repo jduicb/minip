@@ -4,7 +4,9 @@ using System.Windows.Controls;
 namespace PL;
 
 /// <summary>
-/// Provides attached properties that allow binding to <see cref="PasswordBox"/>.
+/// Helper class to enable password binding for PasswordBox in MVVM.
+/// PasswordBox.Password cannot be bound directly due to security reasons,
+/// so this attached property provides a workaround.
 /// </summary>
 public static class PasswordBoxHelper
 {
@@ -16,54 +18,30 @@ public static class PasswordBoxHelper
             "BoundPassword",
             typeof(string),
             typeof(PasswordBoxHelper),
-            new FrameworkPropertyMetadata(string.Empty, OnBoundPasswordChanged));
+            new PropertyMetadata(string.Empty, OnBoundPasswordChanged));
 
-    public static string GetBoundPassword(DependencyObject d) => (string)d.GetValue(BoundPasswordProperty);
+    public static string GetBoundPassword(DependencyObject d) =>
+        (string)d.GetValue(BoundPasswordProperty);
 
-    public static void SetBoundPassword(DependencyObject d, string value) => d.SetValue(BoundPasswordProperty, value);
+    public static void SetBoundPassword(DependencyObject d, string value) =>
+        d.SetValue(BoundPasswordProperty, value);
 
     private static void OnBoundPasswordChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is PasswordBox box)
         {
+            // Unsubscribe to prevent infinite loop during two-way binding
             box.PasswordChanged -= PasswordBox_PasswordChanged;
 
+            // Update the PasswordBox only if the value actually changed
             var newPassword = (string)e.NewValue;
             if (box.Password != newPassword)
             {
                 box.Password = newPassword;
             }
 
+            // Resubscribe to continue tracking changes
             box.PasswordChanged += PasswordBox_PasswordChanged;
-        }
-    }
-
-    /// <summary>
-    /// Enables binding behavior on a <see cref="PasswordBox"/>.
-    /// </summary>
-    public static readonly DependencyProperty BindPasswordProperty =
-        DependencyProperty.RegisterAttached(
-            "BindPassword",
-            typeof(bool),
-            typeof(PasswordBoxHelper),
-            new PropertyMetadata(false, OnBindPasswordChanged));
-
-    public static bool GetBindPassword(DependencyObject d) => (bool)d.GetValue(BindPasswordProperty);
-
-    public static void SetBindPassword(DependencyObject d, bool value) => d.SetValue(BindPasswordProperty, value);
-
-    private static void OnBindPasswordChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        if (d is PasswordBox box)
-        {
-            if ((bool)e.NewValue)
-            {
-                box.PasswordChanged += PasswordBox_PasswordChanged;
-            }
-            else
-            {
-                box.PasswordChanged -= PasswordBox_PasswordChanged;
-            }
         }
     }
 

@@ -12,6 +12,8 @@
         <local:ConvertUpdateToVisible x:Key="ConvertUpdateToVisible"/>
         <local:ConvertAddToVisible x:Key="ConvertAddToVisible"/>
         <local:TimeSpanToHoursConverter x:Key="TimeSpanToHoursConverter"/>
+        <local:CanDeleteCourierConverter x:Key="CanDeleteCourierConverter"/>
+        <local:DeliveryTypeToColorConverter x:Key="DeliveryTypeToColorConverter"/>
               
         <!-- Courier filter options (custom - not from BO) -->
         <local:CourierStatusCollection x:Key="CourierStatusCollectionKey"/>

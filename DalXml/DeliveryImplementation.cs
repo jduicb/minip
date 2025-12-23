@@ -5,9 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using DalApi;
 using DO;
-
-// Note: XmlSerializer is used for Deliveries to satisfy the requirement that most entities
-// use XmlSerializer for CRUD operations (except at least one entity implemented via XElement).
 using System.Xml.Serialization;
 
 internal class DeliveryImplementation : IDelivery
