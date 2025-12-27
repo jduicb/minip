@@ -48,7 +48,6 @@ internal static class CourierManager
 
     /// <summary>
     /// Validates Israeli ID number (must be 9 digits and pass checksum)
-    /// ? FIX: Now accepts string to preserve leading zeros
     /// </summary>
     internal static bool IsValidIsraeliId(string? id)
     {
@@ -76,7 +75,7 @@ internal static class CourierManager
     }
 
     /// <summary>
-    /// Overload for backward compatibility - converts int to string
+    /// Overload for backward compatibility - accepts int directly
     /// </summary>
     internal static bool IsValidIsraeliId(int id)
     {
@@ -118,9 +117,10 @@ internal static class CourierManager
     /// </summary>
     internal static void CreateCourier(BO.Courier courier)
     {
-        if (!IsValidIsraeliId(courier.Id.ToString()))
+        // ✅ Clean Code: Use the int overload directly
+        if (!IsValidIsraeliId(courier.Id))
             throw new BlInvalidArgumentException($"Invalid Israeli ID number: {courier.Id}. Must be 9 digits with valid checksum.");
-        
+
         // ✅ Explicit check: Ensure courier ID doesn't already exist
         var existingCourier = WrapDal(() => s_dal.Courier.Read(courier.Id));
         if (existingCourier != null)
@@ -190,7 +190,7 @@ internal static class CourierManager
             var deliveredGroups =
                 from d in deliveries
                 where d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered
-                // ✅ Use in-memory list instead of DAL call
+                //  Use in-memory list instead of DAL call
                 let order = allOrders.FirstOrDefault(o => o.Id == d.OrderId)
                 where order != null
                 let maxDeliveryTime = order!.CreationTime + config.OrderTakingTime
@@ -324,11 +324,7 @@ internal static class CourierManager
         {
             var config = AdminManager.GetConfig();
             var allCouriers = WrapDal(() => s_dal.Courier.ReadAll());
-
-            // ✅ OPTIMIZED: Fetch all deliveries once instead of per-courier (like in OrderManager)
             var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
-            
-            // ✅ OPTIMIZED: Fetch all orders once (only those referenced by completed deliveries)
             var relevantOrderIds = allDeliveries
                 .Where(d => d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered)
                 .Select(d => d.OrderId)

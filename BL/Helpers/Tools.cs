@@ -48,7 +48,6 @@ static internal class Tools
         if (string.IsNullOrWhiteSpace(address))
             throw new BO.BlInvalidAddressException("Address cannot be empty");
 
-        // ✅ FIX: Use stable, deterministic hash instead of GetHashCode()
         // GetHashCode() returns different values across runs/platforms
         var stableHash = GetStableHashCode(address);
         var lat = 31.0 + (Math.Abs(stableHash % 300) / 1000.0); // Israel latitude range: ~29-33
