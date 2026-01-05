@@ -11,6 +11,9 @@ namespace PL.Courier
         private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
         private readonly int _courierId;
 
+        // Stage 7 - ObserverMutex for courier observer
+        private readonly Helpers.ObserverMutex _courierMutex = new();
+
         #region Dependency Properties
 
         /// <summary>
@@ -145,24 +148,25 @@ namespace PL.Courier
         /// </summary>
         private void CourierObserver()
         {
-            try
-            {
-                if (CurrentCourier is null) return;
-                var updated = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, CurrentCourier.Id);
+            if (_courierMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
 
-                if (Dispatcher.CheckAccess())
+            Dispatcher.BeginInvoke(async () =>
+            {
+                try
                 {
+                    if (CurrentCourier is null) return;
+                    var updated = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, CurrentCourier.Id);
                     CurrentCourier = updated;
                 }
-                else
+                catch
                 {
-                    Dispatcher.Invoke(() => CurrentCourier = updated);
+                    // Suppress errors during update
                 }
-            }
-            catch
-            {
-                // Suppress errors during update
-            }
+
+                if (await _courierMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    CourierObserver();
+            });
         }
 
         #endregion

@@ -1,5 +1,4 @@
 using BO;
-using System.Runtime.CompilerServices;
 using System.Linq;
 using DO;
 
@@ -14,7 +13,7 @@ internal static class OrderManager
     internal static readonly ObserverManager Observers = new();
 
     #region DAL Exception Mapping Helpers
-    
+
     private static Exception MapDalException(Exception ex) => ex switch
     {
         DalDoesNotExistException dne => new BlDoesNotExistException(dne.EntityId, dne.EntityType, dne),
@@ -22,21 +21,29 @@ internal static class OrderManager
         DalInvalidArgumentException ia => new BlInvalidArgumentException(ia.Message, ia),
         _ => ex
     };
-    
+
     private static T WrapDal<T>(Func<T> action)
     {
-        try { return action(); }
+        try
+        {
+            lock (AdminManager.BlMutex) //stage 7
+                return action();
+        }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalAlreadyExistsException or DalInvalidArgumentException)
         { throw MapDalException(ex); }
     }
-    
+
     private static void WrapDal(Action action)
     {
-        try { action(); }
+        try
+        {
+            lock (AdminManager.BlMutex) //stage 7
+                action();
+        }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalAlreadyExistsException or DalInvalidArgumentException)
         { throw MapDalException(ex); }
     }
-    
+
     #endregion
 
     #region Status Calculations
@@ -45,11 +52,13 @@ internal static class OrderManager
     {
         try
         {
-            var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.OrderId == orderId))
+            var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.OrderId == orderId).ToList())
                 .OrderByDescending(d => d.Id).ToList();
+
             if (!deliveries.Any()) return BO.OrderStatus.Open;
             var latest = deliveries.First();
             if (!latest.TimeEndOfDelivery.HasValue) return BO.OrderStatus.InTreatment;
+
             return latest.StatusOfTheEndDelivery switch
             {
                 DO.DeliveryStatus.Delivered => BO.OrderStatus.Supplied,
@@ -70,6 +79,7 @@ internal static class OrderManager
         if (!ordered.Any()) return BO.OrderStatus.Open;
         var latest = ordered.First();
         if (!latest.TimeEndOfDelivery.HasValue) return BO.OrderStatus.InTreatment;
+
         return latest.StatusOfTheEndDelivery switch
         {
             DO.DeliveryStatus.Delivered => BO.OrderStatus.Supplied,
@@ -79,21 +89,23 @@ internal static class OrderManager
         };
     }
 
-    internal static ScheduleStatus CalculateScheduleStatus(DateTime creationTime, DateTime? endTime, BO.OrderStatus orderStatus, DateTime currentClock)
+    internal static BO.ScheduleStatus CalculateScheduleStatus(DateTime creationTime, DateTime? endTime, BO.OrderStatus orderStatus, DateTime currentClock)
     {
         var config = AdminManager.GetConfig();
         var maxDeliveryTime = (DateTime.MaxValue - creationTime > config.OrderTakingTime)
             ? creationTime + config.OrderTakingTime
             : DateTime.MaxValue;
         var riskTime = maxDeliveryTime - config.RiskRange;
+
         DateTime checkTime = orderStatus switch
         {
             BO.OrderStatus.Open or BO.OrderStatus.InTreatment => currentClock,
             _ => endTime ?? currentClock
         };
-        if (checkTime < riskTime) return ScheduleStatus.OnTime;
-        if (checkTime < maxDeliveryTime) return ScheduleStatus.InRisk;
-        return ScheduleStatus.Late;
+
+        if (checkTime < riskTime) return BO.ScheduleStatus.OnTime;
+        if (checkTime < maxDeliveryTime) return BO.ScheduleStatus.InRisk;
+        return BO.ScheduleStatus.Late;
     }
 
     #endregion
@@ -102,6 +114,8 @@ internal static class OrderManager
 
     internal static void CreateOrder(BO.Order order)
     {
+        int orderId;
+        
         try
         {
             if (string.IsNullOrWhiteSpace(order.CustomerName))
@@ -120,7 +134,7 @@ internal static class OrderManager
             {
                 throw new BlInvalidAddressException($"Failed to geocode address: {order.Address}", ex);
             }
-            
+
             var clock = AdminManager.GetConfig().Clock;
             var doOrder = new DO.Order
             {
@@ -136,15 +150,18 @@ internal static class OrderManager
                 IsFragile = order.IsFragile,
                 CreationTime = clock
             };
-            int id = WrapDal(() => s_dal.Order.Create(doOrder));
-            order.Id = id;
-            
-            Observers.NotifyListUpdated();
+
+            orderId = WrapDal(() => s_dal.Order.Create(doOrder));
+            order.Id = orderId;
         }
         catch (Exception ex) when (ex is DalInvalidArgumentException or DalAlreadyExistsException)
         {
             throw MapDalException(ex);
         }
+        
+        // Notify observers outside lock - stage 7
+        Observers.NotifyItemUpdated(orderId);
+        Observers.NotifyListUpdated();
     }
 
     internal static BO.Order GetOrder(int orderId)
@@ -153,10 +170,14 @@ internal static class OrderManager
         {
             var doOrder = WrapDal(() => s_dal.Order.Read(orderId))
                 ?? throw new BlDoesNotExistException(orderId, typeof(DO.Order));
+
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
+
             var status = CalculateOrderStatus(orderId);
-            var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.OrderId == orderId)).OrderBy(d => d.Id).ToList();
+
+            var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.OrderId == orderId).ToList())
+                .OrderBy(d => d.Id).ToList();
 
             var deliveryList = from d in deliveries
                                let courier = WrapDal(() => s_dal.Courier.Read(d.CourierId))
@@ -177,13 +198,11 @@ internal static class OrderManager
 
             double airDistance = 0;
             if (config.Latitude.HasValue && config.Longitude.HasValue)
-            {
                 airDistance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, doOrder.Latitude, doOrder.Longitude);
-            }
-            
+
             var activeDelivery = deliveries.FirstOrDefault(d => !d.TimeEndOfDelivery.HasValue);
             DateTime expectedDeliveryTime;
-            
+
             if (activeDelivery != null && activeDelivery.Distance.HasValue)
             {
                 var courier = WrapDal(() => s_dal.Courier.Read(activeDelivery.CourierId));
@@ -195,15 +214,11 @@ internal static class OrderManager
                         double hours = activeDelivery.Distance.Value / avgSpeed;
 
                         if (hours > 0 && hours < 8760)
-                        {
                             expectedDeliveryTime = activeDelivery.TimeStartOfDelivery.AddHours(hours);
-                        }
                         else
-                        {
                             expectedDeliveryTime = (DateTime.MaxValue - doOrder.CreationTime > config.OrderTakingTime)
                                 ? doOrder.CreationTime + config.OrderTakingTime
                                 : DateTime.MaxValue;
-                        }
                     }
                     else
                     {
@@ -225,15 +240,17 @@ internal static class OrderManager
                     ? doOrder.CreationTime + config.OrderTakingTime
                     : DateTime.MaxValue;
             }
-            
+
             var maxDeliveryTime = (DateTime.MaxValue - doOrder.CreationTime > config.OrderTakingTime)
                 ? doOrder.CreationTime + config.OrderTakingTime
                 : DateTime.MaxValue;
+
             var latestDelivery = deliveries.LastOrDefault();
             var scheduleStatus = CalculateScheduleStatus(doOrder.CreationTime, latestDelivery?.TimeEndOfDelivery, status, clock);
+
             var remaining = (status == BO.OrderStatus.Open || status == BO.OrderStatus.InTreatment) ? maxDeliveryTime - clock : TimeSpan.Zero;
             if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
-            
+
             return new BO.Order
             {
                 Id = doOrder.Id,
@@ -269,14 +286,16 @@ internal static class OrderManager
         {
             var existingOrder = WrapDal(() => s_dal.Order.Read(order.Id))
                 ?? throw new BlDoesNotExistException(order.Id, typeof(DO.Order));
+
             var status = CalculateOrderStatus(order.Id);
             if (status != BO.OrderStatus.Open)
                 throw new BlOrderCannotBeUpdatedException($"Order {order.Id} cannot be updated - status is {status}");
+
             if (string.IsNullOrWhiteSpace(order.CustomerName))
                 throw new BlInvalidArgumentException("Customer name is required");
             if (!CourierManager.IsValidPhone(order.CustomerPhone))
                 throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
-            
+
             double lat, lon;
             if (existingOrder.OrderAddress != order.Address)
             {
@@ -296,7 +315,7 @@ internal static class OrderManager
                 lat = existingOrder.Latitude;
                 lon = existingOrder.Longitude;
             }
-            
+
             var updatedOrder = existingOrder with
             {
                 TypeOfOrder = (DO.DeliveryType)order.OrderType,
@@ -310,15 +329,17 @@ internal static class OrderManager
                 Weight = order.Weight,
                 IsFragile = order.IsFragile
             };
+
             WrapDal(() => s_dal.Order.Update(updatedOrder));
-            
-            Observers.NotifyItemUpdated(order.Id);
-            Observers.NotifyListUpdated();
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
         {
             throw MapDalException(ex);
         }
+        
+        // Notify observers outside lock - stage 7
+        Observers.NotifyItemUpdated(order.Id);
+        Observers.NotifyListUpdated();
     }
 
     internal static void CancelOrder(int orderId)
@@ -327,12 +348,17 @@ internal static class OrderManager
         {
             var order = WrapDal(() => s_dal.Order.Read(orderId))
                 ?? throw new BlDoesNotExistException(orderId, typeof(DO.Order));
+
             var status = CalculateOrderStatus(orderId);
             if (status != BO.OrderStatus.Open && status != BO.OrderStatus.InTreatment)
                 throw new BlInvalidOperationException($"Order {orderId} cannot be cancelled - status is {status}");
+
             var clock = AdminManager.GetConfig().Clock;
-            var activeDelivery = WrapDal(() => s_dal.Delivery.ReadAll(d => d.OrderId == orderId && !d.TimeEndOfDelivery.HasValue)).FirstOrDefault();
-            
+
+            var activeDelivery = WrapDal(() => s_dal.Delivery
+                    .ReadAll(d => d.OrderId == orderId && !d.TimeEndOfDelivery.HasValue).ToList())
+                .FirstOrDefault();
+
             if (activeDelivery != null)
             {
                 var cancelled = activeDelivery with { TimeEndOfDelivery = clock, StatusOfTheEndDelivery = DO.DeliveryStatus.Cancelled };
@@ -352,14 +378,15 @@ internal static class OrderManager
                 };
                 WrapDal(() => s_dal.Delivery.Create(cancellationDelivery));
             }
-            
-            Observers.NotifyItemUpdated(orderId);
-            Observers.NotifyListUpdated();
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
         {
             throw MapDalException(ex);
         }
+        
+        // Notify observers outside lock - stage 7
+        Observers.NotifyItemUpdated(orderId);
+        Observers.NotifyListUpdated();
     }
 
     #endregion
@@ -370,10 +397,10 @@ internal static class OrderManager
     {
         try
         {
-            var orders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
+            var orders = WrapDal(() => s_dal.Order.ReadAll().ToList());
             var clock = AdminManager.GetConfig().Clock;
-            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
-            
+            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll().ToList());
+
             var summaryQuery = from o in orders
                                let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
                                let latest = deliveries.OrderByDescending(d => d.Id).FirstOrDefault()
@@ -396,8 +423,9 @@ internal static class OrderManager
         {
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
-            var orders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
-            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
+
+            var orders = WrapDal(() => s_dal.Order.ReadAll().ToList());
+            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll().ToList());
 
             var baseQuery = from o in orders
                             let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
@@ -426,6 +454,7 @@ internal static class OrderManager
                                 CompletionTime = completionTime,
                                 TotalDeliveries = deliveries.Count
                             };
+
             var materialized = baseQuery.ToList();
 
             if (filterProperty.HasValue && filterValue != null)
@@ -466,6 +495,7 @@ internal static class OrderManager
                 }).ThenByDescending(o => o.OrderId),
                 _ => materialized.OrderBy(o => o.OrderStatus)
             };
+
             return sorted.ToList();
         }
         catch (Exception ex) when (ex is DalInvalidArgumentException)
@@ -485,12 +515,15 @@ internal static class OrderManager
             var courier = WrapDal(() => s_dal.Courier.Read(courierId))
                 ?? throw new BlDoesNotExistException(courierId, typeof(DO.Courier));
             if (!courier.Active) throw new BlAuthorizationException($"Courier {courierId} is not active");
-            
-            var hasActive = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courierId && !d.TimeEndOfDelivery.HasValue)).Any();
+
+            var hasActive = WrapDal(() => s_dal.Delivery
+                    .ReadAll(d => d.CourierId == courierId && !d.TimeEndOfDelivery.HasValue).ToList())
+                .Any();
             if (hasActive) throw new BlCourierBusyException($"Courier {courierId} already has an active delivery");
-            
+
             var order = WrapDal(() => s_dal.Order.Read(orderId))
                 ?? throw new BlDoesNotExistException(orderId, typeof(DO.Order));
+
             var status = CalculateOrderStatus(orderId);
             if (status != BO.OrderStatus.Open) throw new BlOrderNotAvailableException($"Order {orderId} is not available - status is {status}");
 
@@ -553,26 +586,32 @@ internal static class OrderManager
                 StatusOfTheEndDelivery = DO.DeliveryStatus.Created,
                 TimeEndOfDelivery = null
             };
+
             WrapDal(() => s_dal.Delivery.Create(delivery));
-            
-            Observers.NotifyItemUpdated(orderId);
-            Observers.NotifyListUpdated();
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException or DalAlreadyExistsException)
         {
             throw MapDalException(ex);
         }
+        
+        // Notify observers outside lock - stage 7
+        Observers.NotifyItemUpdated(orderId);
+        Observers.NotifyListUpdated();
     }
 
     internal static void FinishDelivery(int deliveryId, BO.DeliveryFinishType finishType)
     {
+        int affectedOrderId;
+        
         try
         {
             var delivery = WrapDal(() => s_dal.Delivery.Read(deliveryId))
                 ?? throw new BlDoesNotExistException(deliveryId, typeof(DO.Delivery));
             if (delivery.TimeEndOfDelivery.HasValue)
                 throw new BlInvalidOperationException($"Delivery {deliveryId} is already finished");
-            
+
+            affectedOrderId = delivery.OrderId;
+
             var status = finishType switch
             {
                 BO.DeliveryFinishType.Supplied => DO.DeliveryStatus.Delivered,
@@ -582,17 +621,20 @@ internal static class OrderManager
                 BO.DeliveryFinishType.Failed => DO.DeliveryStatus.Failed,
                 _ => DO.DeliveryStatus.Failed
             };
+
             var clock = AdminManager.GetConfig().Clock;
             var updated = delivery with { TimeEndOfDelivery = clock, StatusOfTheEndDelivery = status };
+
             WrapDal(() => s_dal.Delivery.Update(updated));
-            
-            Observers.NotifyItemUpdated(delivery.OrderId);
-            Observers.NotifyListUpdated();
         }
         catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
         {
             throw MapDalException(ex);
         }
+        
+        // Notify observers outside lock - stage 7
+        Observers.NotifyItemUpdated(affectedOrderId);
+        Observers.NotifyListUpdated();
     }
 
     #endregion
@@ -617,14 +659,8 @@ internal static class OrderManager
         if (string.IsNullOrWhiteSpace(fromAddress) || string.IsNullOrWhiteSpace(toAddress))
             return null;
 
-        try
-        {
-            return Tools.GetDistance(fromAddress!, toAddress!, deliveryType);
-        }
-        catch
-        {
-            return null;
-        }
+        try { return Tools.GetDistance(fromAddress!, toAddress!, deliveryType); }
+        catch { return null; }
     }
 
     internal static BO.OrderInProgress GetOrderInProgress(int deliveryId)
@@ -651,15 +687,14 @@ internal static class OrderManager
                 {
                     double hours = delivery.Distance.Value / avgSpeed;
                     if (hours > 0 && hours < 8760)
-                    {
                         expected = delivery.TimeStartOfDelivery.AddHours(hours);
-                    }
                 }
             }
 
             var maxDeliveryTime = (DateTime.MaxValue - order.CreationTime > config.OrderTakingTime)
                 ? order.CreationTime + config.OrderTakingTime
                 : DateTime.MaxValue;
+
             var scheduleStatus = CalculateScheduleStatus(order.CreationTime, null, BO.OrderStatus.InTreatment, clock);
             var remaining = maxDeliveryTime - clock;
             if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
@@ -694,10 +729,13 @@ internal static class OrderManager
     {
         try
         {
-            var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courierId && d.TimeEndOfDelivery.HasValue)).ToList();
+            var deliveries = WrapDal(() => s_dal.Delivery
+                .ReadAll(d => d.CourierId == courierId && d.TimeEndOfDelivery.HasValue).ToList());
 
             var orderIds = deliveries.Select(d => d.OrderId).Distinct().ToList();
-            var allOrders = WrapDal(() => s_dal.Order.ReadAll()).Where(o => orderIds.Contains(o.Id)).ToList();
+
+            var allOrders = WrapDal(() => s_dal.Order.ReadAll().ToList())
+                .Where(o => orderIds.Contains(o.Id)).ToList();
 
             var baseQuery = from d in deliveries
                             let order = allOrders.FirstOrDefault(o => o.Id == d.OrderId)
@@ -735,6 +773,7 @@ internal static class OrderManager
                 BO.ClosedDeliverySortProperty.ActualDistance => list.OrderBy(d => d.ActualDistance ?? 0),
                 _ => list.OrderByDescending(d => d.DeliveryId)
             };
+
             return sorted.ToList();
         }
         catch (Exception ex) when (ex is DalInvalidArgumentException)
@@ -749,11 +788,12 @@ internal static class OrderManager
         {
             var courier = WrapDal(() => s_dal.Courier.Read(courierId))
                 ?? throw new BlDoesNotExistException(courierId, typeof(DO.Courier));
+
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
 
-            var allOrders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
-            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
+            var allOrders = WrapDal(() => s_dal.Order.ReadAll().ToList());
+            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll().ToList());
 
             var openOrders = allOrders.Where(o =>
             {
@@ -774,7 +814,6 @@ internal static class OrderManager
                             let maxDeliveryTime = (DateTime.MaxValue - o.CreationTime > config.OrderTakingTime)
                                 ? o.CreationTime + config.OrderTakingTime
                                 : DateTime.MaxValue
-                            let orderDeliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
                             let scheduleStatus = CalculateScheduleStatus(o.CreationTime, null, BO.OrderStatus.Open, clock)
                             let remaining = maxDeliveryTime - clock < TimeSpan.Zero ? TimeSpan.Zero : maxDeliveryTime - clock
                             select new BO.OpenOrderInList
@@ -793,6 +832,7 @@ internal static class OrderManager
                                 RemainingTime = remaining,
                                 MaxDeliveryTime = maxDeliveryTime
                             };
+
             var list = projected.ToList();
 
             if (orderTypeFilter.HasValue)
@@ -809,6 +849,7 @@ internal static class OrderManager
                 BO.OpenOrderSortProperty.RemainingTime => list.OrderBy(o => o.RemainingTime),
                 _ => list.OrderBy(o => o.RemainingTime)
             };
+
             return sorted.ToList();
         }
         catch (Exception ex) when (ex is DalInvalidArgumentException or DalDoesNotExistException)
@@ -823,13 +864,15 @@ internal static class OrderManager
 
     internal static void PeriodicOrdersUpdate(DateTime oldClock, DateTime newClock)
     {
+        bool anyUpdated = false;
+        var updatedOrderIds = new HashSet<int>();
+        
         try
         {
             var config = AdminManager.GetConfig();
-            bool anyUpdated = false;
 
-            var allOrders = WrapDal(() => s_dal.Order.ReadAll()).ToList();
-            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
+            var allOrders = WrapDal(() => s_dal.Order.ReadAll().ToList());
+            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll().ToList());
 
             var activeOrders = from o in allOrders
                                let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
@@ -849,12 +892,19 @@ internal static class OrderManager
                 {
                     System.Diagnostics.Debug.WriteLine(
                         $"Order #{item.Order.Id} schedule status changed: {oldScheduleStatus} ? {newScheduleStatus}");
-                    
+
                     anyUpdated = true;
-                    Observers.NotifyItemUpdated(item.Order.Id);
+                    
+                    // Update DAL to trigger persistence/notification flow even if data is same
+                    lock (AdminManager.BlMutex)
+                    {
+                        s_dal.Order.Update(item.Order);
+                    }
+
+                    updatedOrderIds.Add(item.Order.Id);
                 }
 
-                if (newScheduleStatus == ScheduleStatus.Late &&
+                if (newScheduleStatus == BO.ScheduleStatus.Late &&
                     item.Status == BO.OrderStatus.Open &&
                     newClock > maxDeliveryTime.AddHours(24))
                 {
@@ -862,15 +912,19 @@ internal static class OrderManager
                         $"Order #{item.Order.Id} is severely overdue (24+ hours late).");
                 }
             }
-            
-            if (anyUpdated)
-                Observers.NotifyListUpdated();
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(
                 $"Error in PeriodicOrdersUpdate: {ex.GetType().Name}: {ex.Message}");
         }
+        
+        // Notify observers outside lock - stage 7
+        foreach (var id in updatedOrderIds)
+            Observers.NotifyItemUpdated(id);
+
+        if (anyUpdated)
+            Observers.NotifyListUpdated();
     }
 
     #endregion

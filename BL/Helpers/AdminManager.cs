@@ -66,7 +66,6 @@ internal static class AdminManager
     /// <summary>
     /// Method to update application's clock from any BL class as may be required.
     /// Thread-safe via lock mechanism.
-    /// ✅ FIX: Validates that clock doesn't go backwards and triggers periodic updates
     /// </summary>
     /// <param name="newClock">updated clock value</param>
     /// <exception cref="BlInvalidArgumentException">Thrown when newClock is invalid (goes backwards or unreasonable)</exception>
@@ -78,7 +77,6 @@ internal static class AdminManager
         {
             oldClock = s_dal.Config.Clock;
             
-            // ✅ FIX: Prevent time from going backwards
             if (newClock < oldClock)
             {
                 throw new BlInvalidArgumentException(
@@ -86,7 +84,6 @@ internal static class AdminManager
                     $"Attempted: {newClock:yyyy-MM-dd HH:mm:ss}");
             }
             
-            // ✅ FIX: Validate reasonable time ranges (within 100 years forward)
             var maxAllowedTime = oldClock.AddYears(100);
             if (newClock > maxAllowedTime)
             {
@@ -95,7 +92,6 @@ internal static class AdminManager
                     $"Attempted: {newClock:yyyy-MM-dd HH:mm:ss}");
             }
             
-            // ✅ FIX: Warn if clock jumps more than 1 year
             var oneYearFromNow = oldClock.AddYears(1);
             if (newClock > oneYearFromNow)
             {
@@ -107,10 +103,15 @@ internal static class AdminManager
             s_dal.Config.Clock = newClock;
         }
         
+        // Stage 7 - Periodic updates via asynchronous tasks
+        if (_periodicTask is null || _periodicTask.IsCompleted)
+            _periodicTask = Task.Run(() =>
+            {
                 CourierManager.UpdateCourierActivity();
+                OrderManager.PeriodicOrdersUpdate(oldClock, newClock);
+            });
         
-        OrderManager.PeriodicOrdersUpdate(oldClock, newClock);
-                ClockUpdatedObservers?.Invoke();
+        ClockUpdatedObservers?.Invoke();
     }
 
     /// <summary>
@@ -333,6 +334,10 @@ internal static class AdminManager
             UpdateClock(Now);
             SetConfig(GetConfig());
         }
+
+        // Notify UI observers that lists changed (orders/couriers) after DB reset
+        CourierManager.Observers.NotifyListUpdated();
+        OrderManager.Observers.NotifyListUpdated();
     }
 
     internal static void InitializeDB()
@@ -343,6 +348,10 @@ internal static class AdminManager
             UpdateClock(Now);
             SetConfig(GetConfig());
         }
+
+        // Notify UI observers that lists changed (orders/couriers) after initialization
+        CourierManager.Observers.NotifyListUpdated();
+        OrderManager.Observers.NotifyListUpdated();
     }
 
     #region Stage 7 base
@@ -373,6 +382,27 @@ internal static class AdminManager
     private static Task? _simulateTask = null;
 
     /// <summary>
+    /// Task holder for periodic updates (Stage 7).
+    /// </summary>
+    private static Task? _periodicTask = null;
+
+    /// <summary>
+    /// Shared random instance for simulator (thread-safe in .NET 6+)
+    /// </summary>
+    private static readonly Random s_rand = Random.Shared;
+
+    /// <summary>
+    /// Event for simulator state changes (Stage 7 - UI updates)
+    /// </summary>
+    internal static event Action? SimulatorStateChanged;
+
+    /// <summary>
+    /// Gets whether the simulator is currently running.
+    /// Used by UI to disable admin operations during simulation.
+    /// </summary>
+    internal static bool IsSimulatorRunning => s_thread is not null;
+
+    /// <summary>
     /// Throws a temporary-availability exception if the simulator is running.
     /// Can be called from BL operations that must not run in parallel with the simulator.
     /// </summary>
@@ -386,13 +416,19 @@ internal static class AdminManager
     [MethodImpl(MethodImplOptions.Synchronized)]
     internal static void Start(int interval)
     {
-        if (s_thread is null)
-        {
-            s_interval = interval;
-            s_stop = false;
-            s_thread = new(clockRunner) { Name = "ClockRunner" };
-            s_thread.Start();
-        }
+        if (s_thread is not null)
+            throw new InvalidOperationException("Simulator is already running");
+
+        if (interval <= 0)
+            throw new ArgumentException("Interval must be positive", nameof(interval));
+
+        s_interval = interval;
+        s_stop = false;
+        s_thread = new(clockRunner) { Name = "ClockRunner" };
+        s_thread.Start();
+        
+        // Notify UI that simulator started
+        SimulatorStateChanged?.Invoke();
     }
 
     [MethodImpl(MethodImplOptions.Synchronized)]
@@ -404,6 +440,9 @@ internal static class AdminManager
             s_thread.Interrupt();
             s_thread.Name = "ClockRunner stopped";
             s_thread = null;
+            
+            // Notify UI that simulator stopped
+            SimulatorStateChanged?.Invoke();
         }
     }
 
@@ -417,10 +456,9 @@ internal static class AdminManager
         {
             UpdateClock(Now.AddMinutes(s_interval));
 
-            // TODO: Stage 7 - add calls here to any logic simulation that is required
-            // Example: Courier activity simulation
-            // if (_simulateTask is null || _simulateTask.IsCompleted)
-            //     _simulateTask = Task.Run(() => CourierManager.SimulateCourierActivity());
+            // Stage 7 - Delivery simulation logic
+            if (_simulateTask is null || _simulateTask.IsCompleted)
+                _simulateTask = Task.Run(() => SimulateDeliveryAssignments());
 
             try
             {
@@ -432,5 +470,263 @@ internal static class AdminManager
         }
     }
 
+    /// <summary>
+    /// Simulates automatic delivery assignments (Stage 7).
+    /// Attempts to automatically assign open orders to available couriers.
+    /// Also handles busy couriers - finishing or cancelling their active deliveries.
+    /// </summary>
+    internal static void SimulateDeliveryAssignments()
+    {
+        try
+        {
+            List<DO.Courier> couriers;
+            List<DO.Delivery> deliveries;
+            DateTime currentClock;
+            double avgSpeedCar, avgSpeedBike, avgSpeedBicycle, avgSpeedOnFoot;
+
+            // 1) Single DAL snapshot under short lock - read ALL needed data at once
+            lock (BlMutex)
+            {
+                couriers = s_dal.Courier.ReadAll(c => c.Active).ToList();
+                deliveries = s_dal.Delivery.ReadAll().ToList();
+                currentClock = s_dal.Config.Clock;
+                avgSpeedCar = s_dal.Config.AvgSpeedCar;
+                avgSpeedBike = s_dal.Config.AvgSpeedBike;
+                avgSpeedBicycle = s_dal.Config.AvgSpeedBicycle;
+                avgSpeedOnFoot = s_dal.Config.AvgSpeedOnFoot;
+            }
+
+            var couriersToNotify = new List<int>();
+            var ordersToNotify = new List<int>();
+            var deliveriesToFinish = new List<(int deliveryId, BO.DeliveryFinishType finishType)>();
+
+            // 2) Handle busy couriers (those with active deliveries)
+            var busyCouriers = couriers
+                .Where(c => deliveries.Any(d => d.CourierId == c.Id && !d.TimeEndOfDelivery.HasValue))
+                .ToList();
+
+            foreach (var courier in busyCouriers)
+            {
+                var activeDelivery = deliveries.FirstOrDefault(d => d.CourierId == courier.Id && !d.TimeEndOfDelivery.HasValue);
+                if (activeDelivery == null) continue;
+
+                // Calculate if enough time has passed for delivery
+                bool enoughTimePassed = false;
+                if (activeDelivery.Distance.HasValue && activeDelivery.Distance.Value > 0)
+                {
+                    // Get average speed based on courier's vehicle type (using pre-read config)
+                    double avgSpeed = (BO.DeliveryType)courier.TypeOfVehicle switch
+                    {
+                        BO.DeliveryType.Car => avgSpeedCar,
+                        BO.DeliveryType.Motorcycle => avgSpeedBike,
+                        BO.DeliveryType.Bicycle => avgSpeedBicycle,
+                        BO.DeliveryType.Foot => avgSpeedOnFoot,
+                        _ => avgSpeedCar
+                    };
+
+                    // Calculate expected delivery time: Distance / Speed (in hours) + random factor (0-20%)
+                    double baseHours = activeDelivery.Distance.Value / avgSpeed;
+                    double randomFactor = 1.0 + (s_rand.NextDouble() * 0.2); // 100%-120% of base time
+                    double expectedHours = baseHours * randomFactor;
+
+                    var expectedTime = activeDelivery.TimeStartOfDelivery.AddHours(expectedHours);
+                    enoughTimePassed = currentClock >= expectedTime;
+                }
+                else
+                {
+                    // If no distance info, assume 30 minutes minimum
+                    enoughTimePassed = (currentClock - activeDelivery.TimeStartOfDelivery).TotalMinutes >= 30;
+                }
+
+                if (enoughTimePassed)
+                {
+                    // Enough time passed - finish delivery (80% success, 20% failure)
+                    var finishType = s_rand.NextDouble() < 0.8 
+                        ? BO.DeliveryFinishType.Supplied 
+                        : BO.DeliveryFinishType.CustomerNotFound;
+
+                    deliveriesToFinish.Add((activeDelivery.Id, finishType));
+                    couriersToNotify.Add(courier.Id);
+                    ordersToNotify.Add(activeDelivery.OrderId);
+                }
+                else
+                {
+                    // Not enough time passed - cancel with 10% probability
+                    if (s_rand.NextDouble() < 0.10)
+                    {
+                        deliveriesToFinish.Add((activeDelivery.Id, BO.DeliveryFinishType.Cancelled));
+                        couriersToNotify.Add(courier.Id);
+                        ordersToNotify.Add(activeDelivery.OrderId);
+                    }
+                }
+            }
+
+            // Execute all finish/cancel operations
+            foreach (var (deliveryId, finishType) in deliveriesToFinish)
+            {
+                try
+                {
+                    lock (BlMutex)
+                    {
+                        OrderManager.FinishDelivery(deliveryId, finishType);
+                    }
+
+                    System.Diagnostics.Debug.WriteLine(
+                        finishType == BO.DeliveryFinishType.Cancelled
+                            ? $"❌ Simulator: Cancelled delivery #{deliveryId}"
+                            : $"✅ Simulator: Finished delivery #{deliveryId} - {finishType}");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        $"⚠️ Simulator: Failed to finish/cancel delivery #{deliveryId}: {ex.Message}");
+                }
+            }
+
+            // 3) Find couriers without active deliveries (work on in-memory lists)
+            // Re-read deliveries after potential updates
+            lock (BlMutex)
+            {
+                deliveries = s_dal.Delivery.ReadAll().ToList();
+            }
+
+            var availableCouriers = couriers
+                .Where(c => !deliveries.Any(d => d.CourierId == c.Id && !d.TimeEndOfDelivery.HasValue))
+                .ToList();
+
+            if (!availableCouriers.Any())
+            {
+                // Notify observers and return if no available couriers
+                NotifyObservers(couriersToNotify, ordersToNotify);
+                return;
+            }
+
+            // 4) Try to assign each available courier one order (with 20% probability)
+            foreach (var courier in availableCouriers)
+            {
+                // Probability check: only 20% chance to attempt assignment
+                if (s_rand.NextDouble() > 0.20)
+                    continue;
+
+                // Use existing BL method to get available orders for this courier
+                // This ensures the same logic/constraints as the UI
+                IEnumerable<BO.OpenOrderInList> availableOrders;
+                
+                try
+                {
+                    lock (BlMutex)
+                    {
+                        availableOrders = OrderManager.GetOpenOrders(courier.Id, null, null).ToList();
+                    }
+                }
+                catch
+                {
+                    // If we can't get orders for this courier, skip to next
+                    continue;
+                }
+
+                var ordersList = availableOrders.ToList();
+                if (!ordersList.Any())
+                    continue;
+
+                // Try up to 5 random orders to find a suitable match
+                const int maxAttempts = 5;
+                BO.OpenOrderInList? selectedOrder = null;
+
+                for (int attempt = 0; attempt < maxAttempts && ordersList.Any(); attempt++)
+                {
+                    var order = ordersList[s_rand.Next(ordersList.Count)];
+
+                    // Check if order is still available (wasn't just assigned)
+                    // Read deliveries inside lock, calculate status outside
+                    List<DO.Delivery> latestDeliveries;
+                    lock (BlMutex)
+                    {
+                        latestDeliveries = s_dal.Delivery.ReadAll(d => d.OrderId == order.OrderId).ToList();
+                    }
+                    
+                    var status = OrderManager.CalculateOrderStatus(latestDeliveries);
+                    bool stillAvailable = (status == BO.OrderStatus.Open);
+
+                    if (!stillAvailable)
+                    {
+                        ordersList.Remove(order);
+                        continue;
+                    }
+
+                    // Found a suitable order
+                    selectedOrder = order;
+                    break;
+                }
+
+                if (selectedOrder == null)
+                    continue;
+
+                // Create delivery under short lock to protect DAL
+                try
+                {
+                    lock (BlMutex)
+                    {
+                        // Double-check order is still available before creating delivery
+                        var checkDeliveries = s_dal.Delivery.ReadAll(d => d.OrderId == selectedOrder.OrderId).ToList();
+                        var checkStatus = OrderManager.CalculateOrderStatus(checkDeliveries);
+                        
+                        if (checkStatus != BO.OrderStatus.Open)
+                            continue;
+
+                        var config = s_dal.Config;
+                        var delivery = new DO.Delivery
+                        {
+                            OrderId = selectedOrder.OrderId,
+                            CourierId = courier.Id,
+                            TypeOfDelivery = (DO.DeliveryType)selectedOrder.OrderType,
+                            TimeStartOfDelivery = config.Clock,
+                            Distance = selectedOrder.ActualDistance,
+                            StatusOfTheEndDelivery = DO.DeliveryStatus.Created,
+                            TimeEndOfDelivery = null
+                        };
+
+                        s_dal.Delivery.Create(delivery);
+                    }
+
+                    couriersToNotify.Add(courier.Id);
+                    ordersToNotify.Add(selectedOrder.OrderId);
+
+                    System.Diagnostics.Debug.WriteLine($"🚚 Simulator: Assigned Order #{selectedOrder.OrderId} to Courier #{courier.Id}");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"⚠️ Simulator: Failed to assign order #{selectedOrder.OrderId}: {ex.Message}");
+                }
+            }
+
+            // 5) Notify observers outside locks
+            NotifyObservers(couriersToNotify, ordersToNotify);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"⚠️ Simulator error: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Helper method to notify observers about updated couriers and orders.
+    /// Called outside locks to prevent deadlocks.
+    /// </summary>
+    private static void NotifyObservers(List<int> couriersToNotify, List<int> ordersToNotify)
+    {
+        foreach (var id in couriersToNotify)
+            CourierManager.Observers.NotifyItemUpdated(id);
+
+        foreach (var id in ordersToNotify)
+            OrderManager.Observers.NotifyItemUpdated(id);
+
+        // Notify list observers if any items in either list were updated
+        if (couriersToNotify.Any() || ordersToNotify.Any())
+        {
+            CourierManager.Observers.NotifyListUpdated();
+            OrderManager.Observers.NotifyListUpdated();
+        }
+    }
     #endregion Stage 7 base
 }

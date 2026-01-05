@@ -15,6 +15,9 @@ public partial class CourierListWindow : Window
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
     private static CourierListWindow? s_instance;
 
+    // Stage 7 - ObserverMutex for list observer
+    private readonly Helpers.ObserverMutex _listMutex = new();
+
     #region Dependency Properties
 
     /// <summary>
@@ -173,35 +176,28 @@ public partial class CourierListWindow : Window
     /// </summary>
     private void LoadCourierList()
     {
-        try
+        if (_listMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
+
+        Dispatcher.BeginInvoke(async () =>
         {
-            var couriers = s_bl.Courier.GetCourierList(AppConstants.TEMP_ADMIN_ID, null);
-
-            if (FilterDeliveryType.HasValue)
+            try
             {
-                couriers = couriers.Where(c => c.DeliveryType == FilterDeliveryType.Value);
-            }
+                var couriers = s_bl.Courier.GetCourierList(AppConstants.TEMP_ADMIN_ID, null);
 
-            if (FilterIsActive.HasValue)
-            {
-                couriers = couriers.Where(c => c.IsActive == FilterIsActive.Value);
-            }
+                if (FilterDeliveryType.HasValue)
+                {
+                    couriers = couriers.Where(c => c.DeliveryType == FilterDeliveryType.Value);
+                }
 
-            if (Dispatcher.CheckAccess())
-            {
+                if (FilterIsActive.HasValue)
+                {
+                    couriers = couriers.Where(c => c.IsActive == FilterIsActive.Value);
+                }
+
                 CourierList = couriers;
             }
-            else
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    CourierList = couriers;
-                });
-            }
-        }
-        catch (BO.BlException)
-        {
-            if (Dispatcher.CheckAccess())
+            catch (BO.BlException)
             {
                 MessageBox.Show(
                     "An error occurred while loading the courier list. Please try again.",
@@ -209,41 +205,18 @@ public partial class CourierListWindow : Window
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
-            else
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    MessageBox.Show(
-                        "An error occurred while loading the courier list. Please try again.",
-                        "Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                });
-            }
-        }
-        catch (Exception)
-        {
-            const string message = "An unexpected system error occurred while loading the courier list.";
-            if (Dispatcher.CheckAccess())
+            catch (Exception)
             {
                 MessageBox.Show(
-                    message,
+                    "An unexpected system error occurred while loading the courier list.",
                     "System Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
-            else
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    MessageBox.Show(
-                        message,
-                        "System Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                });
-            }
-        }
+
+            if (await _listMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                LoadCourierList();
+        });
     }
 
     private static void OnFilterPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.ComponentModel;
 using System.Windows.Media;
 
 namespace PL.Admin;
@@ -17,6 +17,12 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 {
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
     private static AdminMainWindow? s_instance;
+
+    // Stage 7 - ObserverMutex for each observer
+    private readonly Helpers.ObserverMutex _configMutex = new();
+    private readonly Helpers.ObserverMutex _clockMutex = new();
+    private readonly Helpers.ObserverMutex _simulatorStateMutex = new();
+    private readonly Helpers.ObserverMutex _orderSummaryMutex = new();
 
     #region INotifyPropertyChanged
 
@@ -55,31 +61,47 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
     public static readonly DependencyProperty OrderSummaryProperty =
         DependencyProperty.Register("OrderSummary", typeof(IEnumerable<OrderStatusSummary>), typeof(AdminMainWindow));
 
-    #endregion
-
-    #region Regular Properties
-
     /// <summary>
     /// Simulator interval in minutes.
     /// </summary>
-    public int SimulatorInterval { get; set; } = 1;
+    public int SimulatorInterval
+    {
+        get { return (int)GetValue(SimulatorIntervalProperty); }
+        set { SetValue(SimulatorIntervalProperty, value); }
+    }
+
+    public static readonly DependencyProperty SimulatorIntervalProperty =
+        DependencyProperty.Register("SimulatorInterval", typeof(int), typeof(AdminMainWindow), new PropertyMetadata(1));
 
     /// <summary>
     /// Indicates if simulator is currently running.
     /// </summary>
-    private bool _isSimulatorRunning;
     public bool IsSimulatorRunning
     {
-        get => _isSimulatorRunning;
-        set
+        get { return (bool)GetValue(IsSimulatorRunningProperty); }
+        set { SetValue(IsSimulatorRunningProperty, value); }
+    }
+
+    public static readonly DependencyProperty IsSimulatorRunningProperty =
+        DependencyProperty.Register("IsSimulatorRunning", typeof(bool), typeof(AdminMainWindow), 
+            new PropertyMetadata(false, OnIsSimulatorRunningChanged));
+
+    private static void OnIsSimulatorRunningChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is AdminMainWindow window)
         {
-            _isSimulatorRunning = value;
-            OnPropertyChanged(nameof(IsSimulatorRunning));
-            OnPropertyChanged(nameof(SimulatorButtonContent));
+            window.OnPropertyChanged(nameof(SimulatorButtonContent));
         }
     }
 
+    /// <summary>
+    /// Button content text based on simulator state.
+    /// </summary>
     public string SimulatorButtonContent => IsSimulatorRunning ? "? Stop Simulator" : "? Start Simulator";
+
+    #endregion
+
+    #region Regular Properties
 
     /// <summary>
     /// Currently selected order summary item.
@@ -122,6 +144,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
         InitializeComponent();
         LoadConfig();
         LoadOrderSummary();
+        UpdateSimulatorState();
 
         Loaded += AdminMainWindow_Loaded;
         Closed += AdminMainWindow_Closed;
@@ -134,6 +157,19 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
     private void AdminMainWindow_Closed(object? sender, EventArgs e)
     {
+        // Ensure simulator is stopped when window closes
+        if (IsSimulatorRunning)
+        {
+            try
+            {
+                s_bl.Admin.StopSimulator();
+            }
+            catch
+            {
+                // Suppress errors during shutdown
+            }
+        }
+
         UnregisterObservers();
         s_instance = null;
     }
@@ -146,7 +182,8 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
         {
             s_bl.Admin.AddConfigObserver(LoadConfig);
             s_bl.Admin.AddClockObserver(LoadConfig);
-            s_bl.Order.AddObserver(LoadOrderSummary);
+            s_bl.Admin.AddSimulatorStateObserver(UpdateSimulatorState);
+            s_bl.Order.AddObserver(LoadOrderSummary); // Register for order list changes
         }
         catch
         {
@@ -160,7 +197,8 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
         {
             s_bl.Admin.RemoveConfigObserver(LoadConfig);
             s_bl.Admin.RemoveClockObserver(LoadConfig);
-            s_bl.Order.RemoveObserver(LoadOrderSummary);
+            s_bl.Admin.RemoveSimulatorStateObserver(UpdateSimulatorState);
+            s_bl.Order.RemoveObserver(LoadOrderSummary); // Unregister from order list changes
         }
         catch
         {
@@ -177,25 +215,26 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
     /// </summary>
     private void LoadConfig()
     {
-        try
+        // Note: Both config and clock observers call this method,
+        // so we use ONE mutex to handle both
+        if (_configMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
+
+        Dispatcher.BeginInvoke(async () =>
         {
-            if (Dispatcher.CheckAccess())
+            try
             {
                 Config = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
             }
-            else
+            catch (BO.BlException)
             {
-                Dispatcher.Invoke(() =>
-                {
-                    Config = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
-                });
+                ShowError("Configuration Load Failed", 
+                    "Unable to load system configuration. Please restart the application.");
             }
-        }
-        catch (BO.BlException)
-        {
-            ShowError("Configuration Load Failed", 
-                "Unable to load system configuration. Please restart the application.");
-        }
+
+            if (await _configMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                LoadConfig();
+        });
     }
 
     /// <summary>
@@ -203,37 +242,57 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
     /// </summary>
     private void LoadOrderSummary()
     {
-        try
+        if (_orderSummaryMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
+
+        Dispatcher.BeginInvoke(async () =>
         {
-            var orders = s_bl.Order.GetOrderList(AppConstants.TEMP_ADMIN_ID);
-            var config = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
-
-            var summary = from order in orders
-                          group order by new { order.OrderStatus, order.ScheduleStatus } into g
-                          select new OrderStatusSummary
-                          {
-                              OrderStatus = g.Key.OrderStatus,
-                              ScheduleStatus = g.Key.ScheduleStatus,
-                              Count = g.Count()
-                          };
-
-            if (Dispatcher.CheckAccess())
+            try
             {
+                var orders = s_bl.Order.GetOrderList(AppConstants.TEMP_ADMIN_ID);
+                var config = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
+
+                var summary = from order in orders
+                              group order by new { order.OrderStatus, order.ScheduleStatus } into g
+                              select new OrderStatusSummary
+                              {
+                                  OrderStatus = g.Key.OrderStatus,
+                                  ScheduleStatus = g.Key.ScheduleStatus,
+                                  Count = g.Count()
+                              };
+
                 OrderSummary = summary.ToList();
             }
-            else
+            catch (BO.BlException)
             {
-                Dispatcher.Invoke(() =>
-                {
-                    OrderSummary = summary.ToList();
-                });
+                ShowError("Summary Load Failed", 
+                    "Unable to load order summary. The data will refresh automatically when available.");
             }
-        }
-        catch (BO.BlException)
+
+            if (await _orderSummaryMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                LoadOrderSummary();
+        });
+    }
+
+    private void UpdateSimulatorState()
+    {
+        if (_simulatorStateMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
+
+        Dispatcher.BeginInvoke(async () =>
         {
-            ShowError("Summary Load Failed", 
-                "Unable to load order summary. The data will refresh automatically when available.");
-        }
+            try
+            {
+                IsSimulatorRunning = s_bl.Admin.IsSimulatorRunning();
+            }
+            catch
+            {
+                // Suppress errors during update
+            }
+
+            if (await _simulatorStateMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                UpdateSimulatorState();
+        });
     }
 
     #endregion
@@ -242,8 +301,18 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
     private void ResetDB_Click(object sender, RoutedEventArgs e)
     {
+        if (IsSimulatorRunning)
+        {
+            MessageBox.Show(
+                "Cannot reset database while simulator is running. Please stop the simulator first.",
+                "Operation Not Available",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
         var result = MessageBox.Show(
-            "This will DELETE ALL DATA from the database.\n\nAre you absolutely sure?",
+            "This will DELETE ALL DATA from the database.\n\nAre you sure you want to continue?",
             "Confirm Database Reset",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
@@ -255,22 +324,32 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
         {
             s_bl.Admin.ResetDB(AppConstants.TEMP_ADMIN_ID);
             MessageBox.Show(
-                "Database reset successfully.",
+                "Database has been reset successfully.",
                 "Success",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
         catch (BO.BlException)
         {
-            ShowError("Database Reset Failed", 
+            ShowError("Failed to Reset Database", 
                 "An error occurred while resetting the database. Please try again or contact support.");
         }
     }
 
     private void InitDB_Click(object sender, RoutedEventArgs e)
     {
+        if (IsSimulatorRunning)
+        {
+            MessageBox.Show(
+                "Cannot initialize database while simulator is running. Please stop the simulator first.",
+                "Operation Not Available",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
         var result = MessageBox.Show(
-            "This will initialize the database with sample data.\n\nContinue?",
+            "This will initialize the database with sample data.\n\nAre you sure you want to continue?",
             "Confirm Database Initialization",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
@@ -282,14 +361,14 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
         {
             s_bl.Admin.InitializeDB(AppConstants.TEMP_ADMIN_ID);
             MessageBox.Show(
-                "Database initialized successfully.",
+                "Database has been initialized successfully.",
                 "Success",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
         catch (BO.BlException)
         {
-            ShowError("Database Initialization Failed", 
+            ShowError("Failed to Initialize Database", 
                 "An error occurred while initializing the database. Please try again or contact support.");
         }
     }
@@ -300,59 +379,114 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
     private void ResetClock_Click(object sender, RoutedEventArgs e)
     {
+        if (IsSimulatorRunning)
+        {
+            MessageBox.Show(
+                "Cannot reset clock while simulator is running. Please stop the simulator first.",
+                "Operation Not Available",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
         try
         {
-            var newConfig = Config;
-            newConfig.Clock = DateTime.Now;
+            var newConfig = new BO.Config
+            {
+                Clock = DateTime.Now,
+                ManagerId = Config.ManagerId,
+                ManagerPassword = Config.ManagerPassword,
+                CompanyAddress = Config.CompanyAddress,
+                Latitude = Config.Latitude,
+                Longitude = Config.Longitude,
+                MaxDeliveryDistance = Config.MaxDeliveryDistance,
+                AvgSpeedCar = Config.AvgSpeedCar,
+                AvgSpeedBike = Config.AvgSpeedBike,
+                AvgSpeedBicycle = Config.AvgSpeedBicycle,
+                AvgSpeedOnFoot = Config.AvgSpeedOnFoot,
+                OrderTakingTime = Config.OrderTakingTime,
+                RiskRange = Config.RiskRange,
+                Inactivity = Config.Inactivity
+            };
             s_bl.Admin.SetConfig(AppConstants.TEMP_ADMIN_ID, newConfig);
             MessageBox.Show(
-                "Clock reset to current time.",
+                "Clock has been reset to current time.",
                 "Success",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
         catch (BO.BlException)
         {
-            ShowError("Clock Reset Failed", 
+            ShowError("Failed to Reset Clock", 
                 "Unable to reset the system clock. Please try again.");
         }
     }
 
     private void AdvanceMinutes_Click(object sender, RoutedEventArgs e)
     {
+        if (IsSimulatorRunning)
+        {
+            MessageBox.Show(
+                "Cannot advance clock manually while simulator is running. Please stop the simulator first.",
+                "Operation Not Available",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
         try
         {
             s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, BO.TimeUnit.Minute);
         }
         catch (BO.BlException)
         {
-            ShowError("Clock Update Failed", 
+            ShowError("Failed to Advance Clock", 
                 "Unable to advance the system clock. Please check configuration and try again.");
         }
     }
 
     private void AdvanceHours_Click(object sender, RoutedEventArgs e)
     {
+        if (IsSimulatorRunning)
+        {
+            MessageBox.Show(
+                "Cannot advance clock manually while simulator is running. Please stop the simulator first.",
+                "Operation Not Available",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
         try
         {
             s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, BO.TimeUnit.Hour);
         }
         catch (BO.BlException)
         {
-            ShowError("Clock Update Failed", 
+            ShowError("Failed to Advance Clock", 
                 "Unable to advance the system clock. Please check configuration and try again.");
         }
     }
 
     private void AdvanceDays_Click(object sender, RoutedEventArgs e)
     {
+        if (IsSimulatorRunning)
+        {
+            MessageBox.Show(
+                "Cannot advance clock manually while simulator is running. Please stop the simulator first.",
+                "Operation Not Available",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
         try
         {
             s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, BO.TimeUnit.Day);
         }
         catch (BO.BlException)
         {
-            ShowError("Clock Update Failed", 
+            ShowError("Failed to Advance Clock", 
                 "Unable to advance the system clock. Please check configuration and try again.");
         }
     }
@@ -404,48 +538,44 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
     private void ToggleSimulator_Click(object sender, RoutedEventArgs e)
     {
-        // Check for validation errors in simulator interval
-        var validationErrors = GetValidationErrors(this);
-        if (validationErrors.Any())
-        {
-            string errorMessage = "Cannot start simulator due to validation errors:\n\n" +
-                                  string.Join("\n", validationErrors);
-            MessageBox.Show(
-                errorMessage,
-                "Validation Error",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
-            return;
-        }
-
         try
         {
             if (IsSimulatorRunning)
             {
-                // Stop simulator (will be implemented in Stage 7)
-                IsSimulatorRunning = false;
+                s_bl.Admin.StopSimulator();
                 MessageBox.Show(
-                    "Simulator stopped.",
+                    "Simulator stopped successfully.",
                     "Simulator",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
             else
             {
-                // Start simulator (will be implemented in Stage 7)
-                IsSimulatorRunning = true;
+                if (SimulatorInterval <= 0)
+                {
+                    MessageBox.Show(
+                        "Please enter a valid interval (positive number).",
+                        "Invalid Interval",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
+
+                s_bl.Admin.StartSimulator(SimulatorInterval);
                 MessageBox.Show(
-                    $"Simulator started with interval: {SimulatorInterval} minute(s).",
+                    $"Simulator started with interval of {SimulatorInterval} minute(s).",
                     "Simulator",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
         }
-        catch (Exception)
+        catch (BO.BlInvalidOperationException ex)
         {
-            ShowError("Simulator Error", 
-                "An error occurred while controlling the simulator. Please try again.");
-            IsSimulatorRunning = false;
+            ShowError("Simulator Error", ex.Message);
+        }
+        catch (BO.BlException ex)
+        {
+            ShowError("Simulator Error", $"Failed to toggle simulator: {ex.Message}");
         }
     }
 

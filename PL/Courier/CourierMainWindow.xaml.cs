@@ -16,6 +16,11 @@ public partial class CourierMainWindow : Window, INotifyPropertyChanged
     private readonly int _courierId;
     private System.Threading.Timer? _clockTimer;
 
+    // Stage 7 - ObserverMutex for each observer
+    private readonly Helpers.ObserverMutex _courierDetailsMutex = new();
+    private readonly Helpers.ObserverMutex _availableOrdersMutex = new();
+    private readonly Helpers.ObserverMutex _clockMutex = new();
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private void OnPropertyChanged(string propertyName) =>
@@ -162,14 +167,23 @@ public partial class CourierMainWindow : Window, INotifyPropertyChanged
 
     private void UpdateCurrentTime()
     {
-        try
+        if (_clockMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
+
+        Dispatcher.BeginInvoke(async () =>
         {
-            CurrentTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
-        }
-        catch
-        {
-            // Suppress errors during update
-        }
+            try
+            {
+                CurrentTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
+            }
+            catch
+            {
+                // Suppress errors during update
+            }
+
+            if (await _clockMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                UpdateCurrentTime();
+        });
     }
 
     #endregion
@@ -178,46 +192,48 @@ public partial class CourierMainWindow : Window, INotifyPropertyChanged
 
     private void LoadCourierDetails()
     {
-        try
-        {
-            var courier = s_bl.Courier.GetCourierDetails(_courierId, _courierId);
+        if (_courierDetailsMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
 
-            if (Dispatcher.CheckAccess())
+        Dispatcher.BeginInvoke(async () =>
+        {
+            try
             {
+                var courier = s_bl.Courier.GetCourierDetails(_courierId, _courierId);
                 CourierDetails = courier;
             }
-            else
+            catch (BO.BlException)
             {
-                Dispatcher.Invoke(() => CourierDetails = courier);
+                ShowError("Failed to Load Courier Details",
+                    "Unable to load your courier information. Please try restarting the application.");
             }
-        }
-        catch (BO.BlException)
-        {
-            ShowError("Failed to Load Courier Details",
-                "Unable to load your courier information. Please try restarting the application.");
-        }
+
+            if (await _courierDetailsMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                LoadCourierDetails();
+        });
     }
 
     private void LoadAvailableOrders()
     {
-        try
-        {
-            var orders = s_bl.Order.GetOpenOrdersForCourier(_courierId);
+        if (_availableOrdersMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
 
-            if (Dispatcher.CheckAccess())
+        Dispatcher.BeginInvoke(async () =>
+        {
+            try
             {
+                var orders = s_bl.Order.GetOpenOrdersForCourier(_courierId);
                 AvailableOrders = orders;
             }
-            else
+            catch (BO.BlException)
             {
-                Dispatcher.Invoke(() => AvailableOrders = orders);
+                ShowError("Failed to Load Available Orders",
+                    "Unable to load available orders. Please try refreshing.");
             }
-        }
-        catch (BO.BlException)
-        {
-            ShowError("Failed to Load Available Orders",
-                "Unable to load available orders. Please try refreshing.");
-        }
+
+            if (await _availableOrdersMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                LoadAvailableOrders();
+        });
     }
 
     #endregion

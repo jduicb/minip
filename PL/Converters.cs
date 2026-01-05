@@ -49,6 +49,46 @@ public class BoolToYesNoConverter : IValueConverter
 }
 
 /// <summary>
+/// Inverts a boolean value.
+/// </summary>
+public class InverseBoolConverter : IValueConverter
+{
+    /// <summary>
+    /// Inverts a boolean value.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Inverted boolean value.
+    /// </returns>
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is bool boolValue)
+            return !boolValue;
+        return true;
+    }
+
+    /// <summary>
+    /// Inverts a boolean value back.
+    /// </summary>
+    /// <param name="value">Source value.</param>
+    /// <param name="targetType">Target type.</param>
+    /// <param name="parameter">Optional parameter.</param>
+    /// <param name="culture">Culture info.</param>
+    /// <returns>
+    /// Inverted boolean value.
+    /// </returns>
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is bool boolValue)
+            return !boolValue;
+        return true;
+    }
+}
+
+/// <summary>
 /// Converts an id value to a visibility value.
 /// </summary>
 public class IdToVisibilityConverter : IValueConverter

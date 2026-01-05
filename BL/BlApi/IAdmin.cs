@@ -103,4 +103,40 @@ public interface IAdmin
     void RemoveClockObserver(Action clockObserver);
 
     #endregion Stage 5
+
+    #region Stage 7 - Simulator Methods
+
+    /// <summary>
+    /// Starts the delivery simulator with specified time interval.
+    /// The simulator advances the system clock and triggers automatic delivery assignments.
+    /// </summary>
+    /// <param name="interval">Clock update interval in minutes.</param>
+    /// <exception cref="BO.BlInvalidOperationException">Thrown when simulator is already running.</exception>
+    void StartSimulator(int interval); //stage 7
+
+    /// <summary>
+    /// Stops the running delivery simulator.
+    /// </summary>
+    void StopSimulator(); //stage 7
+
+    /// <summary>
+    /// Gets whether the simulator is currently running.
+    /// Used by UI to disable admin operations during simulation.
+    /// </summary>
+    /// <returns>True if simulator is running, false otherwise.</returns>
+    bool IsSimulatorRunning(); //stage 7
+
+    /// <summary>
+    /// Registers an observer for changes in simulator state (start/stop).
+    /// </summary>
+    /// <param name="observer">Observer method to be called when simulator state changes.</param>
+    void AddSimulatorStateObserver(Action observer); //stage 7
+
+    /// <summary>
+    /// Unregisters an observer for changes in simulator state.
+    /// </summary>
+    /// <param name="observer">Observer method to be removed.</param>
+    void RemoveSimulatorStateObserver(Action observer); //stage 7
+
+    #endregion Stage 7
 }

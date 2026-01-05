@@ -73,6 +73,8 @@ internal class CourierImplementation : ICourier
     /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found.</exception>
     public void UpdateCourier(int requesterId, BO.Courier courierToUpdate)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         // Admin or the courier themselves can update
         // However, only admin can change IsActive status
         bool isAdmin = AdminManager.IsAdmin(requesterId);
@@ -102,6 +104,8 @@ internal class CourierImplementation : ICourier
     /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found.</exception>
     public void DeleteCourier(int requesterId, int courierId)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         AdminManager.VerifyAdmin(requesterId);
         CourierManager.DeleteCourier(courierId);
     }
@@ -116,6 +120,8 @@ internal class CourierImplementation : ICourier
     /// <exception cref="BO.BlAlreadyExistsException">Thrown when courier ID already exists.</exception>
     public void AddCourier(int requesterId, BO.Courier newCourier)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         AdminManager.VerifyAdmin(requesterId);
         CourierManager.CreateCourier(newCourier);
     }

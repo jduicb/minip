@@ -16,6 +16,10 @@ public partial class CourierHistoryWindow : Window, INotifyPropertyChanged
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
     private readonly int _courierId;
 
+    // Stage 7 - ObserverMutex for each observer
+    private readonly Helpers.ObserverMutex _deliveryHistoryMutex = new();
+    private readonly Helpers.ObserverMutex _courierNameMutex = new();
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private void OnPropertyChanged(string propertyName) =>
@@ -158,37 +162,26 @@ public partial class CourierHistoryWindow : Window, INotifyPropertyChanged
     /// </summary>
     private void LoadCourierName()
     {
-        try
+        if (_courierNameMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
+
+        Dispatcher.BeginInvoke(async () =>
         {
-            var courier = s_bl.Courier.GetCourierDetails(_courierId, _courierId);
-            
-            if (Dispatcher.CheckAccess())
+            try
             {
+                var courier = s_bl.Courier.GetCourierDetails(_courierId, _courierId);
                 CourierName = courier.FullName;
             }
-            else
-            {
-                Dispatcher.Invoke(() => CourierName = courier.FullName);
-            }
-        }
-        catch (BO.BlException)
-        {
-            var message = "Unable to retrieve courier details from the system.";
-
-            if (Dispatcher.CheckAccess())
+            catch (BO.BlException)
             {
                 CourierName = "Unknown Courier";
-                MessageBox.Show(message, "Data Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Unable to retrieve courier details from the system.", 
+                    "Data Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-            else
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    CourierName = "Unknown Courier";
-                    MessageBox.Show(message, "Data Error", MessageBoxButton.OK, MessageBoxImage.Warning);
-                });
-            }
-        }
+
+            if (await _courierNameMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                LoadCourierName();
+        });
     }
 
     /// <summary>
@@ -196,74 +189,43 @@ public partial class CourierHistoryWindow : Window, INotifyPropertyChanged
     /// </summary>
     private void LoadDeliveryHistory()
     {
-        try
-        {
-            var history = s_bl.Order.GetClosedDeliveriesForCourier(
-                _courierId, 
-                _courierId, 
-                SelectedOrderType,
-                BO.ClosedDeliverySortProperty.StartTime);
+        if (_deliveryHistoryMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
 
-            if (Dispatcher.CheckAccess())
+        Dispatcher.BeginInvoke(async () =>
+        {
+            try
             {
+                var history = s_bl.Order.GetClosedDeliveriesForCourier(
+                    _courierId, 
+                    _courierId, 
+                    SelectedOrderType,
+                    BO.ClosedDeliverySortProperty.StartTime);
+
                 DeliveryHistory = history;
             }
-            else
-            {
-                Dispatcher.Invoke(() => DeliveryHistory = history);
-            }
-        }
-        catch (BO.BlAuthorizationException)
-        {
-            var message = "Access denied. You do not have permission to view this delivery history.";
-            if (Dispatcher.CheckAccess())
+            catch (BO.BlAuthorizationException)
             {
                 DeliveryHistory = Enumerable.Empty<BO.ClosedDeliveryInList>();
-                MessageBox.Show(message, "Authorization Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Access denied. You do not have permission to view this delivery history.", 
+                    "Authorization Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-            else
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    DeliveryHistory = Enumerable.Empty<BO.ClosedDeliveryInList>();
-                    MessageBox.Show(message, "Authorization Error", MessageBoxButton.OK, MessageBoxImage.Warning);
-                });
-            }
-        }
-        catch (BO.BlDoesNotExistException)
-        {
-            var message = "The specified courier profile could not be found.";
-            if (Dispatcher.CheckAccess())
+            catch (BO.BlDoesNotExistException)
             {
                 DeliveryHistory = Enumerable.Empty<BO.ClosedDeliveryInList>();
-                MessageBox.Show(message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("The specified courier profile could not be found.", 
+                    "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-            else
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    DeliveryHistory = Enumerable.Empty<BO.ClosedDeliveryInList>();
-                    MessageBox.Show(message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                });
-            }
-        }
-        catch (BO.BlException)
-        {
-            var message = "An error occurred while loading the delivery history list. Please try again later.";
-            if (Dispatcher.CheckAccess())
+            catch (BO.BlException)
             {
                 DeliveryHistory = Enumerable.Empty<BO.ClosedDeliveryInList>();
-                MessageBox.Show(message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("An error occurred while loading the delivery history list. Please try again later.", 
+                    "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-            else
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    DeliveryHistory = Enumerable.Empty<BO.ClosedDeliveryInList>();
-                    MessageBox.Show(message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                });
-            }
-        }
+
+            if (await _deliveryHistoryMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                LoadDeliveryHistory();
+        });
     }
 
     /// <summary>

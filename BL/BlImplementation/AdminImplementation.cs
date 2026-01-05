@@ -18,6 +18,8 @@ internal class AdminImplementation : IAdmin
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
     public void ResetDB(int requesterId)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         AdminManager.VerifyAdmin(requesterId);
         AdminManager.ResetDB();
     }
@@ -31,6 +33,8 @@ internal class AdminImplementation : IAdmin
     /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
     public void InitializeDB(int requesterId)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         AdminManager.VerifyAdmin(requesterId);
         AdminManager.InitializeDB();
     }
@@ -58,6 +62,8 @@ internal class AdminImplementation : IAdmin
     /// <exception cref="BO.BlInvalidArgumentException">Thrown when timeUnit is invalid</exception>
     public void AdvanceClock(int requesterId, BO.TimeUnit timeUnit)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         AdminManager.VerifyAdmin(requesterId);
         
         var newClock = timeUnit switch
@@ -95,6 +101,8 @@ internal class AdminImplementation : IAdmin
     /// <exception cref="BO.BlInvalidArgumentException">Thrown when configuration values are invalid</exception>
     public void SetConfig(int requesterId, BO.Config config)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         AdminManager.VerifyAdmin(requesterId);
         ValidateConfig(config);
         AdminManager.SetConfig(config);
@@ -171,6 +179,8 @@ internal class AdminImplementation : IAdmin
     /// <exception cref="BO.BlInvalidAddressException">Thrown when company address cannot be geocoded</exception>
     public void SetConfigVariable(int requesterId, BO.ConfigVariable configVarName, object value)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         AdminManager.VerifyAdmin(requesterId);
         
         var config = AdminManager.GetConfig();
@@ -258,4 +268,64 @@ internal class AdminImplementation : IAdmin
         AdminManager.ConfigUpdatedObservers -= configObserver;
 
     #endregion Stage 5
+
+    #region Stage 7 - Simulator Methods
+
+    /// <summary>
+    /// Starts the delivery simulator with specified time interval.
+    /// </summary>
+    /// <param name="interval">Clock update interval in minutes.</param>
+    /// <exception cref="BO.BlInvalidOperationException">Thrown when simulator is already running.</exception>
+    public void StartSimulator(int interval)
+    {
+        try
+        {
+            AdminManager.Start(interval);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new BO.BlInvalidOperationException(ex.Message, ex);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new BO.BlInvalidArgumentException(ex.Message, ex);
+        }
+    }
+
+    /// <summary>
+    /// Stops the running delivery simulator.
+    /// </summary>
+    public void StopSimulator()
+    {
+        AdminManager.Stop();
+    }
+
+    /// <summary>
+    /// Gets whether the simulator is currently running.
+    /// </summary>
+    /// <returns>True if simulator is running, false otherwise.</returns>
+    public bool IsSimulatorRunning()
+    {
+        return AdminManager.IsSimulatorRunning;
+    }
+
+    /// <summary>
+    /// Registers an observer for simulator state changes.
+    /// </summary>
+    /// <param name="observer">Observer method to be called when simulator state changes.</param>
+    public void AddSimulatorStateObserver(Action observer)
+    {
+        AdminManager.SimulatorStateChanged += observer;
+    }
+
+    /// <summary>
+    /// Unregisters an observer for simulator state changes.
+    /// </summary>
+    /// <param name="observer">Observer method to be removed.</param>
+    public void RemoveSimulatorStateObserver(Action observer)
+    {
+        AdminManager.SimulatorStateChanged -= observer;
+    }
+
+    #endregion Stage 7
 }

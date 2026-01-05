@@ -11,6 +11,10 @@ namespace PL
     {
         private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
 
+        // Stage 7 - ObserverMutex for each observer
+        private readonly Helpers.ObserverMutex _clockMutex = new();
+        private readonly Helpers.ObserverMutex _configMutex = new();
+
         #region Dependency Properties
 
         /// <summary>
@@ -111,40 +115,37 @@ namespace PL
         /// </summary>
         private void LoadConfiguration()
         {
-            try
-            {
-                var config = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
+            if (_configMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
 
-                if (Dispatcher.CheckAccess())
+            Dispatcher.BeginInvoke(async () =>
+            {
+                try
                 {
+                    var config = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
                     Configuration = config;
                     CurrentTime = config.Clock;
                 }
-                else
+                catch (BO.BlException)
                 {
-                    Dispatcher.Invoke(() =>
-                    {
-                        Configuration = config;
-                        CurrentTime = config.Clock;
-                    });
+                    MessageBox.Show(
+                        "An error occurred while loading configuration data. Please try again.",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
                 }
-            }
-            catch (BO.BlException)
-            {
-                MessageBox.Show(
-                    "An error occurred while loading configuration data. Please try again.",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
-            catch (Exception)
-            {
-                MessageBox.Show(
-                    "An unexpected system error occurred while loading configuration data.",
-                    "System Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
+                catch (Exception)
+                {
+                    MessageBox.Show(
+                        "An unexpected system error occurred while loading configuration data.",
+                        "System Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                }
+
+                if (await _configMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    LoadConfiguration();
+            });
         }
 
         /// <summary>
@@ -152,23 +153,24 @@ namespace PL
         /// </summary>
         private void UpdateCurrentTime()
         {
-            try
-            {
-                var clock = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
+            if (_clockMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
 
-                if (Dispatcher.CheckAccess())
+            Dispatcher.BeginInvoke(async () =>
+            {
+                try
                 {
+                    var clock = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
                     CurrentTime = clock;
                 }
-                else
+                catch
                 {
-                    Dispatcher.Invoke(() => CurrentTime = clock);
+                    // Suppress errors during update
                 }
-            }
-            catch
-            {
-                // Suppress errors during update
-            }
+
+                if (await _clockMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    UpdateCurrentTime();
+            });
         }
 
         #endregion

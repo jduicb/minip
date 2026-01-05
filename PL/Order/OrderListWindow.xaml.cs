@@ -14,6 +14,9 @@ public partial class OrderListWindow : Window
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
     private static OrderListWindow? s_instance;
 
+    // Stage 7 - ObserverMutex for list observer
+    private readonly Helpers.ObserverMutex _listMutex = new();
+
     #region Dependency Properties
 
     /// <summary>
@@ -211,40 +214,33 @@ public partial class OrderListWindow : Window
     /// </summary>
     private void LoadOrderList()
     {
-        try
+        if (_listMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
+
+        Dispatcher.BeginInvoke(async () =>
         {
-            var orders = s_bl.Order.GetOrderList(AppConstants.TEMP_ADMIN_ID);
-
-            if (SelectedOrderStatus.HasValue)
+            try
             {
-                orders = orders.Where(o => o.OrderStatus == SelectedOrderStatus.Value);
-            }
+                var orders = s_bl.Order.GetOrderList(AppConstants.TEMP_ADMIN_ID);
 
-            if (SelectedOrderType.HasValue)
-            {
-                orders = orders.Where(o => o.OrderType == SelectedOrderType.Value);
-            }
+                if (SelectedOrderStatus.HasValue)
+                {
+                    orders = orders.Where(o => o.OrderStatus == SelectedOrderStatus.Value);
+                }
 
-            if (SelectedScheduleStatus.HasValue)
-            {
-                orders = orders.Where(o => o.ScheduleStatus == SelectedScheduleStatus.Value);
-            }
+                if (SelectedOrderType.HasValue)
+                {
+                    orders = orders.Where(o => o.OrderType == SelectedOrderType.Value);
+                }
 
-            if (Dispatcher.CheckAccess())
-            {
+                if (SelectedScheduleStatus.HasValue)
+                {
+                    orders = orders.Where(o => o.ScheduleStatus == SelectedScheduleStatus.Value);
+                }
+
                 OrderList = orders;
             }
-            else
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    OrderList = orders;
-                });
-            }
-        }
-        catch (BO.BlException)
-        {
-            if (Dispatcher.CheckAccess())
+            catch (BO.BlException)
             {
                 MessageBox.Show(
                     "An error occurred while loading the order list. Please try again.",
@@ -252,18 +248,10 @@ public partial class OrderListWindow : Window
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
-            else
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    MessageBox.Show(
-                        "An error occurred while loading the order list. Please try again.",
-                        "Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                });
-            }
-        }
+
+            if (await _listMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                LoadOrderList();
+        });
     }
 
     /// <summary>

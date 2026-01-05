@@ -72,6 +72,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlDoesNotExistException">Thrown when order is not found.</exception>
     public void UpdateOrder(int requesterId, BO.Order orderToUpdate)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         AdminManager.VerifyAdmin(requesterId);
         OrderManager.UpdateOrder(orderToUpdate);
     }
@@ -86,6 +88,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlDoesNotExistException">Thrown when order is not found.</exception>
     public void CancelOrder(int requesterId, int orderId)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         AdminManager.VerifyAdmin(requesterId);
         OrderManager.CancelOrder(orderId);
     }
@@ -98,6 +102,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlOperationNotSupportedException">Always thrown.</exception>
     public void DeleteOrder(int requesterId, int orderId)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         throw new BO.BlOperationNotSupportedException("Orders cannot be deleted from the system");
     }
 
@@ -111,6 +117,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlInvalidAddressException">Thrown when address geocoding fails.</exception>
     public void AddOrder(int requesterId, BO.Order newOrder)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         AdminManager.VerifyAdmin(requesterId);
         OrderManager.CreateOrder(newOrder);
     }
@@ -126,6 +134,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlDoesNotExistException">Thrown when delivery is not found.</exception>
     public void FinishDelivery(int requesterId, int deliveryId, BO.DeliveryFinishType finishType)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         // Get the delivery to verify the courier
         var dal = DalApi.Factory.Get;
         var delivery = dal.Delivery.Read(deliveryId)
@@ -150,6 +160,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="BO.BlDoesNotExistException">Thrown when order or courier is not found.</exception>
     public void SelectOrderForDelivery(int requesterId, int orderId)
     {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
         // Verify that requester is a valid courier (not admin)
         var dal = DalApi.Factory.Get;
         var courier = dal.Courier.Read(requesterId);

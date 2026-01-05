@@ -11,6 +11,9 @@ public partial class OrderWindow : Window
     private static readonly BlApi.IBl s_bl = BlApi.Factory.Get;
     private readonly int _orderId;
 
+    // Stage 7 - ObserverMutex for order observer
+    private readonly Helpers.ObserverMutex _orderMutex = new();
+
     #region Dependency Properties
 
     /// <summary>
@@ -145,24 +148,25 @@ public partial class OrderWindow : Window
     /// </summary>
     private void OrderObserver()
     {
-        try
-        {
-            if (CurrentOrder is null) return;
-            var updated = s_bl.Order.GetOrderDetails(AppConstants.TEMP_ADMIN_ID, CurrentOrder.Id);
+        if (_orderMutex.CheckAndSetLoadInProgressOrRestartRequired())
+            return;
 
-            if (Dispatcher.CheckAccess())
+        Dispatcher.BeginInvoke(async () =>
+        {
+            try
             {
+                if (CurrentOrder is null) return;
+                var updated = s_bl.Order.GetOrderDetails(AppConstants.TEMP_ADMIN_ID, CurrentOrder.Id);
                 CurrentOrder = updated;
             }
-            else
+            catch
             {
-                Dispatcher.Invoke(() => CurrentOrder = updated);
+                // Suppress errors during update
             }
-        }
-        catch
-        {
-            // Suppress errors during update
-        }
+
+            if (await _orderMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                OrderObserver();
+        });
     }
 
     #endregion
