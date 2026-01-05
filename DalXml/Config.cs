@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 
 namespace Dal
 {
@@ -22,20 +23,20 @@ namespace Dal
         // (.3) running IDs: get = read+increase+save, set = save only
         internal static int NextOrderId
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetAndIncreaseConfigIntVal(DataConfigFile, "NextOrderId");
-            private set => XMLTools.SetConfigIntVal(DataConfigFile, "NextOrderId", value);
         }
 
         internal static int NextDeliveryId
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetAndIncreaseConfigIntVal(DataConfigFile, "NextDeliveryId");
-            private set => XMLTools.SetConfigIntVal(DataConfigFile, "NextDeliveryId", value);
         }
 
         internal static int NextCourierId
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetAndIncreaseConfigIntVal(DataConfigFile, "NextCourierId");
-            private set => XMLTools.SetConfigIntVal(DataConfigFile, "NextCourierId", value);
         }
 
         // (.4) non-counter configuration properties (XML-backed)
@@ -43,13 +44,16 @@ namespace Dal
         // General clock
         internal static DateTime Clock
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigDateVal(DataConfigFile, "Clock");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigDateVal(DataConfigFile, "Clock", value);
         }
 
         // Manager credentials
         internal static int ManagerId
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get
             {
                 int id = XMLTools.GetConfigIntVal(DataConfigFile, "ManagerId");
@@ -61,90 +65,116 @@ namespace Dal
                 }
                 return id;
             }
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigIntVal(DataConfigFile, "ManagerId", value);
         }
 
         internal static string ManagerPassword
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigStringVal(DataConfigFile, "ManagerPassword");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigStringVal(DataConfigFile, "ManagerPassword", value);
         }
 
         // Company location (nullable)
         internal static string? CompanyAddress
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigNullableStringVal(DataConfigFile, "CompanyAddress");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigNullableStringVal(DataConfigFile, "CompanyAddress", value);
         }
 
         internal static double? Latitude
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigNullableDoubleVal(DataConfigFile, "Latitude");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigNullableDoubleVal(DataConfigFile, "Latitude", value);
         }
 
         internal static double? Longitude
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigNullableDoubleVal(DataConfigFile, "Longitude");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigNullableDoubleVal(DataConfigFile, "Longitude", value);
         }
 
         internal static double? MaxDeliveryDistance
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigNullableDoubleVal(DataConfigFile, "MaxDeliveryDistance");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigNullableDoubleVal(DataConfigFile, "MaxDeliveryDistance", value);
         }
 
         // Average speeds (km/h)
         internal static double AvgSpeedCar
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigDoubleVal(DataConfigFile, "AvgSpeedCar");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigDoubleVal(DataConfigFile, "AvgSpeedCar", value);
         }
 
         internal static double AvgSpeedBike
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigDoubleVal(DataConfigFile, "AvgSpeedBike");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigDoubleVal(DataConfigFile, "AvgSpeedBike", value);
         }
 
         internal static double AvgSpeedBicycle
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigDoubleVal(DataConfigFile, "AvgSpeedBicycle");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigDoubleVal(DataConfigFile, "AvgSpeedBicycle", value);
         }
 
         internal static double AvgSpeedOnFoot
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigDoubleVal(DataConfigFile, "AvgSpeedOnFoot");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigDoubleVal(DataConfigFile, "AvgSpeedOnFoot", value);
         }
 
         // Time windows (use "hh:mm:ss" in XML)
         internal static TimeSpan OrderTakingTime
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigTimeSpanVal(DataConfigFile, "OrderTakingTime");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigTimeSpanVal(DataConfigFile, "OrderTakingTime", value);
         }
 
         internal static TimeSpan RiskRange
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigTimeSpanVal(DataConfigFile, "RiskRange");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigTimeSpanVal(DataConfigFile, "RiskRange", value);
         }
 
         internal static TimeSpan Inactivity
         {
+            [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetConfigTimeSpanVal(DataConfigFile, "Inactivity");
+            [MethodImpl(MethodImplOptions.Synchronized)]
             set => XMLTools.SetConfigTimeSpanVal(DataConfigFile, "Inactivity", value);
         }
 
+        [MethodImpl(MethodImplOptions.Synchronized)]
         internal static void Reset()
         {
             // counters
-            NextOrderId = StartOrderId;
-            NextDeliveryId = StartDeliveryId;
-            NextCourierId = StartCourierId;
+            XMLTools.SetConfigIntVal(DataConfigFile, "NextOrderId", StartOrderId);
+            XMLTools.SetConfigIntVal(DataConfigFile, "NextDeliveryId", StartDeliveryId);
+            XMLTools.SetConfigIntVal(DataConfigFile, "NextCourierId", StartCourierId);
 
             // general defaults
             Clock = DateTime.Now;

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.ComponentModel;
+using System.Windows.Media;
 
 namespace PL.Admin;
 
@@ -362,6 +363,20 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
     private void SaveConfig_Click(object sender, RoutedEventArgs e)
     {
+        // Check for validation errors before saving
+        var validationErrors = GetValidationErrors(this);
+        if (validationErrors.Any())
+        {
+            string errorMessage = "Please correct the following validation errors:\n\n" +
+                                  string.Join("\n", validationErrors);
+            MessageBox.Show(
+                errorMessage,
+                "Validation Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            return;
+        }
+
         try
         {
             s_bl.Admin.SetConfig(AppConstants.TEMP_ADMIN_ID, Config);
@@ -389,6 +404,20 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
     private void ToggleSimulator_Click(object sender, RoutedEventArgs e)
     {
+        // Check for validation errors in simulator interval
+        var validationErrors = GetValidationErrors(this);
+        if (validationErrors.Any())
+        {
+            string errorMessage = "Cannot start simulator due to validation errors:\n\n" +
+                                  string.Join("\n", validationErrors);
+            MessageBox.Show(
+                errorMessage,
+                "Validation Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            return;
+        }
+
         try
         {
             if (IsSimulatorRunning)
@@ -465,7 +494,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
                 SelectedOrderSummary.OrderStatus,
                 SelectedOrderSummary.ScheduleStatus);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             ShowError("Failed to Open Filtered Orders", 
                 "An error occurred while opening the order list. Please try again.");
@@ -489,6 +518,75 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
                 MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error);
             });
         }
+    }
+
+    /// <summary>
+    /// Recursively checks if any element in the visual tree has validation errors.
+    /// </summary>
+    private static bool HasValidationErrors(DependencyObject obj)
+    {
+        if (obj == null)
+            return false;
+
+        // Check if current element has validation errors
+        if (Validation.GetHasError(obj))
+            return true;
+
+        // Check all children
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(obj); i++)
+        {
+            var child = VisualTreeHelper.GetChild(obj, i);
+            if (HasValidationErrors(child))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Collects all validation error messages from the visual tree.
+    /// </summary>
+    private static List<string> GetValidationErrors(DependencyObject obj)
+    {
+        var errors = new List<string>();
+        
+        if (obj == null)
+            return errors;
+
+        // Check if current element has validation errors
+        if (Validation.GetHasError(obj))
+        {
+            var validationErrors = Validation.GetErrors(obj);
+            foreach (ValidationError error in validationErrors)
+            {
+                // Try to get the property name from the binding
+                string propertyName = "Unknown field";
+                if (obj is FrameworkElement element)
+                {
+                    // Try to get a more user-friendly name
+                    if (element.Parent is StackPanel parent)
+                    {
+                        // Look for the TextBlock label above this control
+                        var index = parent.Children.IndexOf(element);
+                        if (index > 0 && parent.Children[index - 1] is TextBlock label)
+                        {
+                            propertyName = label.Text.TrimEnd(':');
+                        }
+                    }
+                }
+
+                errors.Add($"• {propertyName}: {error.ErrorContent}");
+            }
+        }
+
+        // Check all children
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(obj); i++)
+        {
+            var child = VisualTreeHelper.GetChild(obj, i);
+            errors.AddRange(GetValidationErrors(child));
+        }
+
+        return errors;
     }
 
     #endregion

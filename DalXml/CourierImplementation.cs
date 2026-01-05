@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using DalApi;
 using DO;
@@ -58,34 +59,43 @@ NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : null),
 
     // --- CRUD ---
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public int Create(Courier item)
     {
         var items = LoadItems().ToList();
         if (items.Any(x => (int)x.Element("Id")! == item.Id))
             throw new DalAlreadyExistsException(item.Id, typeof(Courier));
 
-        items.Add(Serialize(item));
+        // Assign running ID from Config and persist it
+        int newId = Config.NextCourierId;
+        var entity = item with { Id = newId };
+
+        items.Add(Serialize(entity));
         SaveItems(items);
-        return item.Id;
+        return newId;
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Courier? Read(int id)
     {
         var elem = LoadItems().FirstOrDefault(x => (int)x.Element("Id")! == id);
         return elem is null ? null : Deserialize(elem);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Courier? Read(Func<Courier, bool> filter)
     {
         return LoadItems().Select(Deserialize).FirstOrDefault(filter);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public IEnumerable<Courier> ReadAll(Func<Courier, bool>? predicate = null)
     {
         var seq = LoadItems().Select(Deserialize);
         return predicate is null ? seq.ToList() : seq.Where(predicate).ToList();
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Update(Courier item)
     {
         var items = LoadItems().ToList();
@@ -96,6 +106,7 @@ NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : null),
         SaveItems(items);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Delete(int id)
     {
         var items = LoadItems().ToList();
@@ -104,5 +115,6 @@ NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : null),
         SaveItems(items);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void DeleteAll() => SaveItems(Array.Empty<XElement>());
 }

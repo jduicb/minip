@@ -1,2 +1,267 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Couriers />
+<Couriers>
+  <Courier>
+    <Id>1</Id>
+    <FullName>Courier 1</FullName>
+    <PhoneNumber>050-2129664</PhoneNumber>
+    <Email>courier1@deliveryco.com</Email>
+    <Password>pass1</Password>
+    <Active>true</Active>
+    <MaxDistance>7.8</MaxDistance>
+    <TypeOfVehicle>2</TypeOfVehicle>
+    <StartToWork>2025-06-27T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>3</Id>
+    <FullName>Courier 3</FullName>
+    <PhoneNumber>050-3111295</PhoneNumber>
+    <Email>courier3@deliveryco.com</Email>
+    <Password>pass3</Password>
+    <Active>false</Active>
+    <MaxDistance>40.5</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-10-02T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>4</Id>
+    <FullName>Courier 4</FullName>
+    <PhoneNumber>050-4428726</PhoneNumber>
+    <Email>courier4@deliveryco.com</Email>
+    <Password>pass4</Password>
+    <Active>true</Active>
+    <MaxDistance>11.4</MaxDistance>
+    <TypeOfVehicle>2</TypeOfVehicle>
+    <StartToWork>2025-10-01T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>5</Id>
+    <FullName>Courier 5</FullName>
+    <PhoneNumber>050-8327235</PhoneNumber>
+    <Email>courier5@deliveryco.com</Email>
+    <Password>pass5</Password>
+    <Active>true</Active>
+    <MaxDistance>5.7</MaxDistance>
+    <TypeOfVehicle>2</TypeOfVehicle>
+    <StartToWork>2025-06-07T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>6</Id>
+    <FullName>Courier 6</FullName>
+    <PhoneNumber>050-1811013</PhoneNumber>
+    <Email>courier6@deliveryco.com</Email>
+    <Password>pass6</Password>
+    <Active>true</Active>
+    <MaxDistance>14.6</MaxDistance>
+    <TypeOfVehicle>1</TypeOfVehicle>
+    <StartToWork>2025-04-22T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>7</Id>
+    <FullName>Courier 7</FullName>
+    <PhoneNumber>050-1397324</PhoneNumber>
+    <Email>courier7@deliveryco.com</Email>
+    <Password>pass7</Password>
+    <Active>false</Active>
+    <MaxDistance>6.4</MaxDistance>
+    <TypeOfVehicle>3</TypeOfVehicle>
+    <StartToWork>2025-04-20T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>8</Id>
+    <FullName>Courier 8</FullName>
+    <PhoneNumber>050-7233306</PhoneNumber>
+    <Email>courier8@deliveryco.com</Email>
+    <Password>pass8</Password>
+    <Active>true</Active>
+    <MaxDistance>46.2</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-06-30T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>9</Id>
+    <FullName>Courier 9</FullName>
+    <PhoneNumber>050-3773796</PhoneNumber>
+    <Email>courier9@deliveryco.com</Email>
+    <Password>pass9</Password>
+    <Active>true</Active>
+    <MaxDistance>11.7</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-06-05T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>10</Id>
+    <FullName>Courier 10</FullName>
+    <PhoneNumber>050-5821497</PhoneNumber>
+    <Email>courier10@deliveryco.com</Email>
+    <Password>pass10</Password>
+    <Active>false</Active>
+    <MaxDistance>1</MaxDistance>
+    <TypeOfVehicle>3</TypeOfVehicle>
+    <StartToWork>2025-03-16T18:06:05.4617956+02:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>11</Id>
+    <FullName>Courier 11</FullName>
+    <PhoneNumber>050-2342071</PhoneNumber>
+    <Email>courier11@deliveryco.com</Email>
+    <Password>pass11</Password>
+    <Active>false</Active>
+    <MaxDistance>12.7</MaxDistance>
+    <TypeOfVehicle>2</TypeOfVehicle>
+    <StartToWork>2025-12-25T18:06:05.4617956+02:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>12</Id>
+    <FullName>Courier 12</FullName>
+    <PhoneNumber>050-6638106</PhoneNumber>
+    <Email>courier12@deliveryco.com</Email>
+    <Password>pass12</Password>
+    <Active>true</Active>
+    <MaxDistance>41.3</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-11-23T18:06:05.4617956+02:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>13</Id>
+    <FullName>Courier 13</FullName>
+    <PhoneNumber>050-3606459</PhoneNumber>
+    <Email>courier13@deliveryco.com</Email>
+    <Password>pass13</Password>
+    <Active>true</Active>
+    <MaxDistance>40.9</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-05-13T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>14</Id>
+    <FullName>Courier 14</FullName>
+    <PhoneNumber>050-6441032</PhoneNumber>
+    <Email>courier14@deliveryco.com</Email>
+    <Password>pass14</Password>
+    <Active>true</Active>
+    <MaxDistance>11.8</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-06-30T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>15</Id>
+    <FullName>Courier 15</FullName>
+    <PhoneNumber>050-7359240</PhoneNumber>
+    <Email>courier15@deliveryco.com</Email>
+    <Password>pass15</Password>
+    <Active>true</Active>
+    <MaxDistance>26.8</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-05-20T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>16</Id>
+    <FullName>Courier 16</FullName>
+    <PhoneNumber>050-4286453</PhoneNumber>
+    <Email>courier16@deliveryco.com</Email>
+    <Password>pass16</Password>
+    <Active>true</Active>
+    <MaxDistance>10.5</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-09-28T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>17</Id>
+    <FullName>Courier 17</FullName>
+    <PhoneNumber>050-1638486</PhoneNumber>
+    <Email>courier17@deliveryco.com</Email>
+    <Password>pass17</Password>
+    <Active>true</Active>
+    <MaxDistance>38.7</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-07-19T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>18</Id>
+    <FullName>Courier 18</FullName>
+    <PhoneNumber>050-4952614</PhoneNumber>
+    <Email>courier18@deliveryco.com</Email>
+    <Password>pass18</Password>
+    <Active>false</Active>
+    <MaxDistance>41.9</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-07-01T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>19</Id>
+    <FullName>Courier 19</FullName>
+    <PhoneNumber>050-8459540</PhoneNumber>
+    <Email>courier19@deliveryco.com</Email>
+    <Password>pass19</Password>
+    <Active>true</Active>
+    <MaxDistance>10.3</MaxDistance>
+    <TypeOfVehicle>1</TypeOfVehicle>
+    <StartToWork>2025-12-30T18:06:05.4617956+02:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>20</Id>
+    <FullName>Courier 20</FullName>
+    <PhoneNumber>050-6887287</PhoneNumber>
+    <Email>courier20@deliveryco.com</Email>
+    <Password>pass20</Password>
+    <Active>false</Active>
+    <MaxDistance>12.6</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-12-22T18:06:05.4617956+02:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>21</Id>
+    <FullName>Courier 21</FullName>
+    <PhoneNumber>050-5150743</PhoneNumber>
+    <Email>courier21@deliveryco.com</Email>
+    <Password>pass21</Password>
+    <Active>false</Active>
+    <MaxDistance>10.3</MaxDistance>
+    <TypeOfVehicle>3</TypeOfVehicle>
+    <StartToWork>2025-08-20T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>22</Id>
+    <FullName>Courier 22</FullName>
+    <PhoneNumber>050-4354904</PhoneNumber>
+    <Email>courier22@deliveryco.com</Email>
+    <Password>pass22</Password>
+    <Active>false</Active>
+    <MaxDistance>5.9</MaxDistance>
+    <TypeOfVehicle>2</TypeOfVehicle>
+    <StartToWork>2025-11-13T18:06:05.4617956+02:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>23</Id>
+    <FullName>Courier 23</FullName>
+    <PhoneNumber>050-5791289</PhoneNumber>
+    <Email>courier23@deliveryco.com</Email>
+    <Password>pass23</Password>
+    <Active>false</Active>
+    <MaxDistance>33.8</MaxDistance>
+    <TypeOfVehicle>1</TypeOfVehicle>
+    <StartToWork>2025-08-11T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>24</Id>
+    <FullName>Courier 24</FullName>
+    <PhoneNumber>050-6280649</PhoneNumber>
+    <Email>courier24@deliveryco.com</Email>
+    <Password>pass24</Password>
+    <Active>false</Active>
+    <MaxDistance>37.2</MaxDistance>
+    <TypeOfVehicle>1</TypeOfVehicle>
+    <StartToWork>2025-04-11T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+  <Courier>
+    <Id>25</Id>
+    <FullName>Courier 25</FullName>
+    <PhoneNumber>050-9619107</PhoneNumber>
+    <Email>courier25@deliveryco.com</Email>
+    <Password>pass25</Password>
+    <Active>false</Active>
+    <MaxDistance>45.3</MaxDistance>
+    <TypeOfVehicle>0</TypeOfVehicle>
+    <StartToWork>2025-09-04T18:06:05.4617956+03:00</StartToWork>
+  </Courier>
+</Couriers>

@@ -3,6 +3,7 @@ namespace Dal;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using DalApi;
 using DO;
 
@@ -31,6 +32,7 @@ internal class CourierImplementation : ICourier
     /// <returns>Identifier assigned to the created courier.</returns>
     /// <exception cref="DalAlreadyExistsException">Thrown when a courier with the same identifier already exists.</exception>
     /// <exception cref="DalInvalidArgumentException">Thrown when the provided courier violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public int Create(Courier item)
     {
         if (DataSource.Couriers.Any(c => c.Id == item.Id))
@@ -47,6 +49,7 @@ internal class CourierImplementation : ICourier
     /// <param name="id">Identifier of the courier to retrieve.</param>
     /// <returns>The courier if found; otherwise, null.</returns>
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Courier? Read(int id)
     {
         var entity = DataSource.Couriers.FirstOrDefault(c => c.Id == id);
@@ -59,6 +62,7 @@ internal class CourierImplementation : ICourier
     /// <param name="filter">Filter used to locate the courier.</param>
     /// <returns>The courier if found; otherwise, null.</returns>
     /// <exception cref="DalInvalidArgumentException">Thrown when the predicate violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Courier? Read(Func<Courier, bool> filter)
     {
         var entity = DataSource.Couriers.FirstOrDefault(filter);
@@ -71,6 +75,7 @@ internal class CourierImplementation : ICourier
     /// <param name="predicate">Filter applied to the returned couriers.</param>
     /// <returns>Enumerable collection of couriers.</returns>
     /// <exception cref="DalInvalidArgumentException">Thrown when the predicate violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public IEnumerable<Courier> ReadAll(Func<Courier, bool>? predicate = null)
     {
         IEnumerable<Courier> query = DataSource.Couriers;
@@ -88,6 +93,7 @@ internal class CourierImplementation : ICourier
     /// <param name="item">Courier entity carrying the updated state.</param>
     /// <exception cref="DalDoesNotExistException">Thrown when the courier does not exist.</exception>
     /// <exception cref="DalInvalidArgumentException">Thrown when the courier violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Update(Courier item)
     {
         var existing = DataSource.Couriers.FirstOrDefault(c => c.Id == item.Id);
@@ -104,6 +110,7 @@ internal class CourierImplementation : ICourier
     /// <param name="id">Identifier of the courier to delete.</param>
     /// <exception cref="DalDoesNotExistException">Thrown when the courier does not exist.</exception>
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Delete(int id)
     {
         var existing = DataSource.Couriers.FirstOrDefault(c => c.Id == id);
@@ -116,6 +123,7 @@ internal class CourierImplementation : ICourier
     /// <summary>
     /// Deletes all DAL couriers from the in-memory store.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void DeleteAll()
     {
         DataSource.Couriers.Clear();

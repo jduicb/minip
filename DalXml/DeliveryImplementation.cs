@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using DalApi;
 using DO;
 using System.Xml.Serialization;
@@ -29,6 +30,7 @@ internal class DeliveryImplementation : IDelivery
 
     // --- CRUD ---
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public int Create(Delivery item)
     {
         var items = Load();
@@ -39,24 +41,28 @@ internal class DeliveryImplementation : IDelivery
         return newId;
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Delivery? Read(int id)
     {
         var items = Load();
         return items.FirstOrDefault(d => d.Id == id);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Delivery? Read(Func<Delivery, bool> filter)
     {
         var items = Load();
         return items.FirstOrDefault(filter);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? predicate = null)
     {
         var items = Load();
         return predicate is null ? new List<Delivery>(items) : items.Where(predicate).ToList();
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Update(Delivery item)
     {
         var items = Load();
@@ -66,6 +72,7 @@ internal class DeliveryImplementation : IDelivery
         Save(items);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Delete(int id)
     {
         var items = Load();
@@ -74,6 +81,7 @@ internal class DeliveryImplementation : IDelivery
         Save(items);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void DeleteAll()
     {
         Save(new List<Delivery>());

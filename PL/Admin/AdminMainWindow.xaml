@@ -12,6 +12,32 @@
     
     <Window.Resources>
         <pl:TimeSpanToHoursConverter x:Key="TimeSpanToHoursConverter"/>
+        
+        <!-- Define Validation Error Template -->
+        <ControlTemplate x:Key="ValidationErrorTemplate">
+            <DockPanel>
+                <Grid DockPanel.Dock="Right" Width="20" Height="20" Margin="5,0,0,0"
+                      ToolTip="{Binding ElementName=ErrorAdorner, Path=AdornedElement.(Validation.Errors)[0].ErrorContent}">
+                    <Ellipse Fill="Red"/>
+                    <TextBlock Text="!" Foreground="White" FontWeight="Bold" 
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+                <AdornedElementPlaceholder Name="ErrorAdorner"/>
+            </DockPanel>
+        </ControlTemplate>
+        
+        <!-- Style for TextBoxes with Validation -->
+        <Style x:Key="ValidatedTextBox" TargetType="TextBox">
+            <Setter Property="Validation.ErrorTemplate" Value="{StaticResource ValidationErrorTemplate}"/>
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="BorderBrush" Value="Red"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                    <Setter Property="ToolTip" 
+                            Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="10">
@@ -130,10 +156,18 @@
                             <TextBlock Text="Interval (minutes):" 
                                        VerticalAlignment="Center" 
                                        Margin="0,0,10,0"/>
-                            <TextBox Text="{Binding SimulatorInterval, Mode=TwoWay}" 
-                                     Width="60" 
+                            <TextBox Width="60" 
                                      Height="25"
-                                     VerticalContentAlignment="Center"/>
+                                     VerticalContentAlignment="Center"
+                                     Style="{StaticResource ValidatedTextBox}">
+                                <TextBox.Text>
+                                    <Binding Path="SimulatorInterval" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
+                                        <Binding.ValidationRules>
+                                            <pl:PositiveIntegerValidationRule/>
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
                         </StackPanel>
                         <Button Content="Toggle Simulator" 
                                 Click="ToggleSimulator_Click"
@@ -159,34 +193,109 @@
                         <!-- Left Column -->
                         <StackPanel Grid.Column="0" Margin="5">
                             <TextBlock Text="Company Address:" Margin="0,5,0,2"/>
-                            <TextBox Text="{Binding Config.CompanyAddress, Mode=TwoWay}" Height="25"/>
+                            <TextBox Height="25" Style="{StaticResource ValidatedTextBox}">
+                                <TextBox.Text>
+                                    <Binding Path="Config.CompanyAddress" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
+                                        <Binding.ValidationRules>
+                                            <pl:NonEmptyStringValidationRule/>
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
 
                             <TextBlock Text="Max Delivery Distance (km):" Margin="0,10,0,2"/>
-                            <TextBox Text="{Binding Config.MaxDeliveryDistance, Mode=TwoWay}" Height="25"/>
+                            <TextBox Height="25" Style="{StaticResource ValidatedTextBox}">
+                                <TextBox.Text>
+                                    <Binding Path="Config.MaxDeliveryDistance" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
+                                        <Binding.ValidationRules>
+                                            <pl:PositiveDoubleValidationRule/>
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
 
                             <TextBlock Text="Average Speed - Car (km/h):" Margin="0,10,0,2"/>
-                            <TextBox Text="{Binding Config.AvgSpeedCar, Mode=TwoWay}" Height="25"/>
+                            <TextBox Height="25" Style="{StaticResource ValidatedTextBox}">
+                                <TextBox.Text>
+                                    <Binding Path="Config.AvgSpeedCar" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
+                                        <Binding.ValidationRules>
+                                            <pl:PositiveDoubleValidationRule/>
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
 
                             <TextBlock Text="Average Speed - Motorcycle (km/h):" Margin="0,10,0,2"/>
-                            <TextBox Text="{Binding Config.AvgSpeedBike, Mode=TwoWay}" Height="25"/>
+                            <TextBox Height="25" Style="{StaticResource ValidatedTextBox}">
+                                <TextBox.Text>
+                                    <Binding Path="Config.AvgSpeedBike" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
+                                        <Binding.ValidationRules>
+                                            <pl:PositiveDoubleValidationRule/>
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
                         </StackPanel>
 
                         <!-- Right Column -->
                         <StackPanel Grid.Column="1" Margin="5">
                             <TextBlock Text="Average Speed - Bicycle (km/h):" Margin="0,5,0,2"/>
-                            <TextBox Text="{Binding Config.AvgSpeedBicycle, Mode=TwoWay}" Height="25"/>
+                            <TextBox Height="25" Style="{StaticResource ValidatedTextBox}">
+                                <TextBox.Text>
+                                    <Binding Path="Config.AvgSpeedBicycle" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
+                                        <Binding.ValidationRules>
+                                            <pl:PositiveDoubleValidationRule/>
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
 
                             <TextBlock Text="Average Speed - On Foot (km/h):" Margin="0,10,0,2"/>
-                            <TextBox Text="{Binding Config.AvgSpeedOnFoot, Mode=TwoWay}" Height="25"/>
+                            <TextBox Height="25" Style="{StaticResource ValidatedTextBox}">
+                                <TextBox.Text>
+                                    <Binding Path="Config.AvgSpeedOnFoot" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged">
+                                        <Binding.ValidationRules>
+                                            <pl:PositiveDoubleValidationRule/>
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
 
                             <TextBlock Text="Order Taking Time (hours):" Margin="0,10,0,2"/>
-                            <TextBox Text="{Binding Config.OrderTakingTime, Mode=TwoWay, Converter={StaticResource TimeSpanToHoursConverter}}" Height="25"/>
+                            <TextBox Height="25" Style="{StaticResource ValidatedTextBox}">
+                                <TextBox.Text>
+                                    <Binding Path="Config.OrderTakingTime" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged" 
+                                             Converter="{StaticResource TimeSpanToHoursConverter}">
+                                        <Binding.ValidationRules>
+                                            <pl:PositiveDoubleValidationRule/>
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
 
                             <TextBlock Text="Risk Range (hours):" Margin="0,10,0,2"/>
-                            <TextBox Text="{Binding Config.RiskRange, Mode=TwoWay, Converter={StaticResource TimeSpanToHoursConverter}}" Height="25"/>
+                            <TextBox Height="25" Style="{StaticResource ValidatedTextBox}">
+                                <TextBox.Text>
+                                    <Binding Path="Config.RiskRange" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged" 
+                                             Converter="{StaticResource TimeSpanToHoursConverter}">
+                                        <Binding.ValidationRules>
+                                            <pl:PositiveDoubleValidationRule/>
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
 
                             <TextBlock Text="Inactivity Period (hours):" Margin="0,10,0,2"/>
-                            <TextBox Text="{Binding Config.Inactivity, Mode=TwoWay, Converter={StaticResource TimeSpanToHoursConverter}}" Height="25"/>
+                            <TextBox Height="25" Style="{StaticResource ValidatedTextBox}">
+                                <TextBox.Text>
+                                    <Binding Path="Config.Inactivity" Mode="TwoWay" UpdateSourceTrigger="PropertyChanged" 
+                                             Converter="{StaticResource TimeSpanToHoursConverter}">
+                                        <Binding.ValidationRules>
+                                            <pl:PositiveDoubleValidationRule/>
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
                         </StackPanel>
                     </Grid>
                 </GroupBox>

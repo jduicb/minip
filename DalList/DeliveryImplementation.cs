@@ -3,6 +3,7 @@ namespace Dal;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using DalApi;
 using DO;
 
@@ -30,6 +31,7 @@ internal class DeliveryImplementation : IDelivery
     /// <returns>Identifier assigned to the created delivery.</returns>
     /// <exception cref="DalAlreadyExistsException">Thrown when a delivery with the same identifier already exists.</exception>
     /// <exception cref="DalInvalidArgumentException">Thrown when the provided delivery violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public int Create(Delivery item)
     {
         int newId = Config.NextDeliveryId;
@@ -46,6 +48,7 @@ internal class DeliveryImplementation : IDelivery
     /// <param name="id">Identifier of the delivery to retrieve.</param>
     /// <returns>The delivery if found; otherwise, null.</returns>
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Delivery? Read(int id)
     {
         var entity = DataSource.Deliveries.FirstOrDefault(d => d.Id == id);
@@ -58,6 +61,7 @@ internal class DeliveryImplementation : IDelivery
     /// <param name="filter">Filter used to locate the delivery.</param>
     /// <returns>The delivery if found; otherwise, null.</returns>
     /// <exception cref="DalInvalidArgumentException">Thrown when the predicate violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Delivery? Read(Func<Delivery, bool> filter)
     {
         var entity = DataSource.Deliveries.FirstOrDefault(filter);
@@ -70,6 +74,7 @@ internal class DeliveryImplementation : IDelivery
     /// <param name="predicate">Filter applied to the returned deliveries.</param>
     /// <returns>Enumerable collection of deliveries.</returns>
     /// <exception cref="DalInvalidArgumentException">Thrown when the predicate violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? predicate = null)
     {
         IEnumerable<Delivery> query = DataSource.Deliveries;
@@ -87,6 +92,7 @@ internal class DeliveryImplementation : IDelivery
     /// <param name="item">Delivery entity carrying the updated state.</param>
     /// <exception cref="DalDoesNotExistException">Thrown when the delivery does not exist.</exception>
     /// <exception cref="DalInvalidArgumentException">Thrown when the delivery violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Update(Delivery item)
     {
         var existing = DataSource.Deliveries.FirstOrDefault(d => d.Id == item.Id);
@@ -103,6 +109,7 @@ internal class DeliveryImplementation : IDelivery
     /// <param name="id">Identifier of the delivery to delete.</param>
     /// <exception cref="DalDoesNotExistException">Thrown when the delivery does not exist.</exception>
     /// <exception cref="DalInvalidArgumentException">Thrown when the identifier violates DAL constraints.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Delete(int id)
     {
         var existing = DataSource.Deliveries.FirstOrDefault(d => d.Id == id);
@@ -115,6 +122,7 @@ internal class DeliveryImplementation : IDelivery
     /// <summary>
     /// Deletes all DAL deliveries from the in-memory store.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void DeleteAll()
     {
         DataSource.Deliveries.Clear();

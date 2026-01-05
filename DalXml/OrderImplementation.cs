@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using DalApi;
 using DO;
 
@@ -28,6 +29,7 @@ internal class OrderImplementation : IOrder
 
     // --- CRUD ---
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public int Create(Order item)
     {
         var items = Load();
@@ -38,24 +40,28 @@ internal class OrderImplementation : IOrder
         return newId;
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Order? Read(int id)
     {
         var items = Load();
         return items.FirstOrDefault(o => o.Id == id);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public Order? Read(Func<Order, bool> filter)
     {
         var items = Load();
         return items.FirstOrDefault(filter);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public IEnumerable<Order> ReadAll(Func<Order, bool>? predicate = null)
     {
         var items = Load();
         return predicate is null ? new List<Order>(items) : items.Where(predicate).ToList();
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Update(Order item)
     {
         var items = Load();
@@ -65,6 +71,7 @@ internal class OrderImplementation : IOrder
         Save(items);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void Delete(int id)
     {
         var items = Load();
@@ -73,6 +80,7 @@ internal class OrderImplementation : IOrder
         Save(items);
     }
 
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void DeleteAll()
     {
         Save(new List<Order>());
