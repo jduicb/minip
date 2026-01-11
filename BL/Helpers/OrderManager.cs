@@ -188,12 +188,9 @@ internal static class OrderManager
 
             var config = AdminManager.GetConfig();
             var clock = config.Clock;
-
             var status = CalculateOrderStatus(orderId);
-
             var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.OrderId == orderId).ToList())
                 .OrderBy(d => d.Id).ToList();
-
             var deliveryList = from d in deliveries
                                let courier = WrapDal(() => s_dal.Courier.Read(d.CourierId))
                                select new BO.DeliveryPerOrderInList

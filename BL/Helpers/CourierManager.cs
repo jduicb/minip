@@ -68,7 +68,6 @@ internal static class CourierManager
         // Must be exactly 9 digits (pad with leading zeros if needed)
         if (digits.Length > 9)
             return false;
-        
         string idStr = digits.PadLeft(9, '0');
         
         // Israeli ID checksum validation (Luhn-like algorithm)
@@ -187,8 +186,6 @@ internal static class CourierManager
                     ?? throw new BlDoesNotExistException(courierId, typeof(DO.Courier));
                 var deliveries = WrapDal(() => s_dal.Delivery.ReadAll(d => d.CourierId == courierId)).ToList();
                 var config = AdminManager.GetConfig();
-
-                //  OPTIMIZED: Fetch all relevant orders once instead of per-delivery
                 var relevantOrderIds = deliveries
                     .Where(d => d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered)
                     .Select(d => d.OrderId)
@@ -197,8 +194,6 @@ internal static class CourierManager
                 var allOrders = WrapDal(() => s_dal.Order.ReadAll())
                     .Where(o => relevantOrderIds.Contains(o.Id))
                     .ToList();
-
-                // Query syntax with let, grouping, select new (1st instance)
                 var deliveredGroups =
                     from d in deliveries
                     where d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered
@@ -209,11 +204,8 @@ internal static class CourierManager
                     let isLate = d.TimeEndOfDelivery!.Value > maxDeliveryTime
                     group d by isLate into g
                     select new { IsLate = g.Key, Count = g.Count() };
-
                 int onTime = deliveredGroups.FirstOrDefault(g => !g.IsLate)?.Count ?? 0;
                 int late = deliveredGroups.FirstOrDefault(g => g.IsLate)?.Count ?? 0;
-
-                // Active delivery via query syntax (2nd instance - ordering)
                 var activeDelivery =
                     (from d in deliveries
                      where !d.TimeEndOfDelivery.HasValue
@@ -257,7 +249,6 @@ internal static class CourierManager
                 // ? Read existing courier first
                 var existingCourier = WrapDal(() => s_dal.Courier.Read(courier.Id))
                     ?? throw new BlDoesNotExistException(courier.Id, typeof(DO.Courier));
-                
                 // Validate inputs
                 if (!IsValidPhone(courier.PhoneNumber))
                     throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");

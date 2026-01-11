@@ -117,21 +117,23 @@
                 <DataGridTemplateColumn Header="Schedule" Width="100">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold">
+                            <TextBlock HorizontalAlignment="Center" 
+                                       FontWeight="SemiBold"
+                                       FontFamily="Segoe UI Symbol">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding ScheduleStatus}" Value="OnTime">
                                                 <Setter Property="Foreground" Value="Green"/>
-                                                <Setter Property="Text" Value="? On Time"/>
+                                                <Setter Property="Text" Value="&#x2713; On Time"/>
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding ScheduleStatus}" Value="InRisk">
                                                 <Setter Property="Foreground" Value="Orange"/>
-                                                <Setter Property="Text" Value="? At Risk"/>
+                                                <Setter Property="Text" Value="&#x26A0; At Risk"/>
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding ScheduleStatus}" Value="Late">
                                                 <Setter Property="Foreground" Value="Red"/>
-                                                <Setter Property="Text" Value="? Late"/>
+                                                <Setter Property="Text" Value="&#x2717; Late"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -168,13 +170,14 @@
                 <DataGridTemplateColumn Header="Actions" Width="100">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Button Content="? Cancel"
+                            <Button Content="&#x2717; Cancel"
                                     Background="#E67E22"
                                     Foreground="White"
                                     BorderThickness="0"
                                     Padding="8,3"
                                     FontSize="12"
                                     FontWeight="SemiBold"
+                                    FontFamily="Segoe UI Symbol"
                                     Cursor="Hand"
                                     Click="CancelOrder_Click"
                                     Tag="{Binding OrderId}"
