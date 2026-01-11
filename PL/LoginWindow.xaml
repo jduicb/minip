@@ -8,6 +8,7 @@
         Title="System Login" Height="350" Width="500"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
+        Icon="pack://application:,,,/app.ico"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
     <Grid Margin="20">
         <Grid.RowDefinitions>

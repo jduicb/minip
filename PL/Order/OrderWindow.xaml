@@ -8,6 +8,7 @@
         mc:Ignorable="d"
         Title="{Binding WindowTitle}" Height="700" Width="550"
         WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/app.ico"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
     
     <Window.Resources>
@@ -198,6 +199,7 @@
             <!-- Save/Update Button -->
             <Button Content="{Binding ButtonText}"
                     Click="Save_Click"
+                    IsDefault="True"
                     Width="100"
                     Height="40"
                     FontSize="16"

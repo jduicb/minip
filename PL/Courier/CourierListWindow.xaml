@@ -8,17 +8,21 @@
         mc:Ignorable="d"
         Title="Courier List" Height="640" Width="1000"
         WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/app.ico"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
+
     <Window.Resources>
-        <!-- Bool to Yes/No Converter -->
         <pl:BoolToYesNoConverter x:Key="BoolToYesNoConverter"/>
-        <!-- Can Delete Courier Converter -->
         <pl:CanDeleteCourierConverter x:Key="CanDeleteCourierConverter"/>
-        <!-- Delivery Type to Color Converter -->
         <pl:DeliveryTypeToColorConverter x:Key="DeliveryTypeToColorConverter"/>
+
+        <CollectionViewSource x:Key="CouriersGroupedView" Source="{Binding CourierList}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="DeliveryType" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
     </Window.Resources>
-    
-    <!--External Grid-->
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="40*"/>
@@ -26,7 +30,6 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!--Inner Grid - Top Row (Grid.Row="0")-->
         <Grid Grid.Row="0" Background="#ECF0F1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -34,12 +37,12 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            
+
             <Label Grid.Column="0" 
                    Content="Filter by Delivery Type:" 
                    VerticalAlignment="Center"
                    Margin="5,0"/>
-            
+
             <ComboBox Grid.Column="1"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch"
@@ -52,7 +55,7 @@
                    Content="Filter by Status:" 
                    VerticalAlignment="Center"
                    Margin="5,0"/>
-            
+
             <ComboBox Grid.Column="3"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch"
@@ -68,10 +71,9 @@
             </ComboBox>
         </Grid>
 
-        <!--Middle Row - DataGrid for displaying courier list (Grid.Row="1")-->
         <DataGrid Grid.Row="1" 
                   Margin="10"
-                  ItemsSource="{Binding CourierList}"
+                  ItemsSource="{Binding Source={StaticResource CouriersGroupedView}}"
                   SelectedItem="{Binding SelectedCourier, Mode=TwoWay}"
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
@@ -80,14 +82,29 @@
                   AlternatingRowBackground="#F5F5F5"
                   CanUserSortColumns="True"
                   MouseDoubleClick="DataGrid_MouseDoubleClick">
+
+            <DataGrid.GroupStyle>
+                <GroupStyle>
+                    <GroupStyle.HeaderTemplate>
+                        <DataTemplate>
+                            <Border Background="#BDC3C7" Padding="5" CornerRadius="3" Margin="0,5,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
+                                    <TextBlock Text=" (" FontSize="14"/>
+                                    <TextBlock Text="{Binding ItemCount}" FontSize="14"/>
+                                    <TextBlock Text=" items)" FontSize="14"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </GroupStyle.HeaderTemplate>
+                </GroupStyle>
+            </DataGrid.GroupStyle>
+
             <DataGrid.Columns>
-                <!--Column: ID-->
                 <DataGridTextColumn Header="ID" Width="80" Binding="{Binding Id}" CanUserSort="True" SortDirection="Ascending"/>
-                
-                <!--Column: Name-->
+
                 <DataGridTextColumn Header="Name" Width="150" Binding="{Binding Name}" CanUserSort="True"/>
-                
-                <!--Column: Delivery Type with Colored Background-->
+
                 <DataGridTemplateColumn Header="Delivery Type" Width="100" CanUserSort="True" SortMemberPath="DeliveryType">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -101,8 +118,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                
-                <!--Column: Active Status (Boolean) - Using CellTemplate-->
+
                 <DataGridTemplateColumn Header="Active" Width="60" CanUserSort="True" SortMemberPath="IsActive">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -112,11 +128,9 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                
-                <!--Column: Start Date-->
+
                 <DataGridTextColumn Header="Start Date" Width="120" Binding="{Binding StartDate, StringFormat=dd/MM/yyyy}" CanUserSort="True"/>
-                
-                <!--Column: On-Time Deliveries - Green highlight-->
+
                 <DataGridTemplateColumn Header="On-Time" Width="100" CanUserSort="True" SortMemberPath="OnTimeDeliveries">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -127,8 +141,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                
-                <!--Column: Late Deliveries - Red highlight-->
+
                 <DataGridTemplateColumn Header="Late" Width="120" CanUserSort="True" SortMemberPath="LateDeliveries">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -139,11 +152,9 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                
-                <!--Column: Current Order-->
+
                 <DataGridTextColumn Header="Current Order" Width="100" Binding="{Binding CurrentOrderId}"/>
-                
-                <!--Column: Delete Button - Visible only if courier can be deleted-->
+
                 <DataGridTemplateColumn Header="Actions" Width="90">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -165,7 +176,6 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <!--Bottom Row - Button to add new item to list-->
         <Button Grid.Row="2"
                 Content="Add New Courier"
                 Click="AddCourier_Click"

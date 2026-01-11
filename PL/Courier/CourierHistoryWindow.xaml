@@ -8,6 +8,7 @@
         mc:Ignorable="d"
         Title="Delivery History" Height="600" Width="1000"
         WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/app.ico"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
     
     <Grid Margin="15">

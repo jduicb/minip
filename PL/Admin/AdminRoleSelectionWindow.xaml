@@ -7,6 +7,7 @@
         Title="Select View" Height="300" Width="450"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
+        Icon="pack://application:,,,/app.ico"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
     
     <Grid Margin="20">
@@ -47,7 +48,8 @@
                                             CornerRadius="8"
                                             BorderThickness="0">
                                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                            <TextBlock Text="?" 
+                                            <TextBlock Text="&#xE77B;" 
+                                                       FontFamily="Segoe MDL2 Assets"
                                                        FontSize="48" 
                                                        HorizontalAlignment="Center"
                                                        Foreground="White"/>
@@ -93,7 +95,8 @@
                                             CornerRadius="8"
                                             BorderThickness="0">
                                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                            <TextBlock Text="??" 
+                                            <TextBlock Text="&#xE7C1;" 
+                                                       FontFamily="Segoe MDL2 Assets"
                                                        FontSize="48" 
                                                        HorizontalAlignment="Center"
                                                        Foreground="White"/>

@@ -8,6 +8,7 @@
         mc:Ignorable="d"
         Title="Courier Dashboard" Height="700" Width="900"
         WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/app.ico"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
     
     <Window.Resources>
@@ -103,7 +104,7 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,3">
                             <TextBlock Text="Distance:" FontWeight="SemiBold" Width="100"/>
-                            <TextBlock Text="{Binding CourierDetails.CurrentOrder.Distance, StringFormat='{}{0:F2} km'}"/>
+                            <TextBlock Text="{Binding CourierDetails.CurrentOrder.ActualDistance, StringFormat='{}{0:F2} km', TargetNullValue='N/A'}"/>
                         </StackPanel>
                     </StackPanel>
 

@@ -8,6 +8,7 @@
         mc:Ignorable="d"
         Title="System Administration" Height="800" Width="1200"
         WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/app.ico"
         DataContext="{Binding RelativeSource={RelativeSource Self}}">
     
     <Window.Resources>
