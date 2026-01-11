@@ -255,15 +255,31 @@ internal class AdminImplementation : IAdmin
 
     #region Stage 5 - Observer Methods
 
+    /// <summary>
+    /// Registers an observer for clock updates.
+    /// </summary>
+    /// <param name="clockObserver">Action to execute when clock changes.</param>
     public void AddClockObserver(Action clockObserver) =>
         AdminManager.ClockUpdatedObservers += clockObserver;
 
+    /// <summary>
+    /// Unregisters an observer for clock updates.
+    /// </summary>
+    /// <param name="clockObserver">Action to remove.</param>
     public void RemoveClockObserver(Action clockObserver) =>
         AdminManager.ClockUpdatedObservers -= clockObserver;
 
+    /// <summary>
+    /// Registers an observer for configuration updates.
+    /// </summary>
+    /// <param name="configObserver">Action to execute when configuration changes.</param>
     public void AddConfigObserver(Action configObserver) =>
         AdminManager.ConfigUpdatedObservers += configObserver;
 
+    /// <summary>
+    /// Unregisters an observer for configuration updates.
+    /// </summary>
+    /// <param name="configObserver">Action to remove.</param>
     public void RemoveConfigObserver(Action configObserver) =>
         AdminManager.ConfigUpdatedObservers -= configObserver;
 

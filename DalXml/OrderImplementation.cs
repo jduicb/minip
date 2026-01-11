@@ -7,6 +7,9 @@ using System.Runtime.CompilerServices;
 using DalApi;
 using DO;
 
+/// <summary>
+/// Provides DAL-only XML-based CRUD operations for orders with no business validations.
+/// </summary>
 internal class OrderImplementation : IOrder
 {
     private static readonly string FileName = Config.s_orders_xml;

@@ -1,6 +1,13 @@
 ﻿namespace DalApi;
+/// <summary>
+/// Provides a factory for creating the Data Access Layer (DAL) singleton instance.
+/// </summary>
 public static class Factory
 {
+    /// <summary>
+    /// Gets the singleton instance of the DAL implementation.
+    /// </summary>
+    /// <exception cref="DalConfigException">Thrown when configuration is invalid or the DAL package cannot be loaded.</exception>
     public static IDal Get
     {
         get

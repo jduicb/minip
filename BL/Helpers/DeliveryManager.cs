@@ -9,6 +9,9 @@ internal static class DeliveryManager
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get;
     internal static readonly ObserverManager Observers = new(); //stage 5
 
+    /// <summary>
+    /// Calculates the average time required for a courier to complete deliveries.
+    /// </summary>
     internal static TimeSpan? GetAverageCompletionTime(int courierId)
     {
         List<DO.Delivery> deliveries;
@@ -31,6 +34,9 @@ internal static class DeliveryManager
         return TimeSpan.FromTicks(totalTime.Ticks / deliveries.Count);
     }
 
+    /// <summary>
+    /// Calculates the success rate of a courier's deliveries (percentage of delivered vs total).
+    /// </summary>
     internal static double? GetSuccessRate(int courierId)
     {
         List<DO.Delivery> allDeliveries;
@@ -50,6 +56,9 @@ internal static class DeliveryManager
         return (successfulDeliveries * 100.0) / allDeliveries.Count;
     }
 
+    /// <summary>
+    /// Calculates the total distance covered by a courier in all their completed deliveries.
+    /// </summary>
     internal static double GetTotalDistance(int courierId)
     {
         DO.Courier courier;
@@ -103,6 +112,9 @@ internal static class DeliveryManager
         return totalDistance;
     }
 
+    /// <summary>
+    /// Checks if a currently active delivery is running late based on the system configuration.
+    /// </summary>
     internal static bool IsDeliveryLate(int deliveryId)
     {
         DO.Delivery? delivery;
@@ -130,6 +142,9 @@ internal static class DeliveryManager
         return AdminManager.Now > maxDeliveryTime;
     }
 
+    /// <summary>
+    /// Retrieves a list of IDs for all currently active deliveries.
+    /// </summary>
     internal static IEnumerable<int> GetActiveDeliveryIds()
     {
         lock (AdminManager.BlMutex) //stage 7
@@ -141,6 +156,9 @@ internal static class DeliveryManager
         }
     }
 
+    /// <summary>
+    /// Checks if a courier has any delivery history (used for deletion validation).
+    /// </summary>
     internal static bool HasDeliveryHistory(int courierId)
     {
         lock (AdminManager.BlMutex) //stage 7

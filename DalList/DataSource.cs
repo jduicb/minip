@@ -6,8 +6,19 @@ using DO;
 /// </summary>
 internal static class DataSource
 {
+    /// <summary>
+    /// In-memory storage list for order entities.
+    /// </summary>
     internal static List<Order> Orders { get; } = new();
+
+    /// <summary>
+    /// In-memory storage list for delivery entities.
+    /// </summary>
     internal static List<Delivery> Deliveries { get; } = new();
+
+    /// <summary>
+    /// In-memory storage list for courier entities.
+    /// </summary>
     internal static List<Courier> Couriers { get; } = new();
 
     /// <summary>

@@ -11,10 +11,8 @@ namespace Helpers;
 internal static class AdminManager
 {
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get;
-    
     // Thread-safe lock object for configuration updates
     private static readonly object s_configLock = new object();
-
     /// <summary>
     /// Checks if the requester ID matches the admin ID from configuration.
     /// </summary>
@@ -99,10 +97,8 @@ internal static class AdminManager
                     $"⚠️ Warning: Clock advanced by more than 1 year. " +
                     $"From: {oldClock:yyyy-MM-dd HH:mm:ss}, To: {newClock:yyyy-MM-dd HH:mm:ss}");
             }
-            
             s_dal.Config.Clock = newClock;
         }
-        
         // Stage 7 - Periodic updates via asynchronous tasks
         if (_periodicTask is null || _periodicTask.IsCompleted)
             _periodicTask = Task.Run(() =>
@@ -110,7 +106,6 @@ internal static class AdminManager
                 CourierManager.UpdateCourierActivity();
                 OrderManager.PeriodicOrdersUpdate(oldClock, newClock);
             });
-        
         ClockUpdatedObservers?.Invoke();
     }
 
@@ -176,7 +171,6 @@ internal static class AdminManager
 
             if (s_dal.Config.CompanyAddress != configuration.CompanyAddress)
             {
-                // When company address changes, calculate and update coordinates
                 if (!string.IsNullOrWhiteSpace(configuration.CompanyAddress))
                 {
                     var (lat, lon) = Tools.GetCoordinates(configuration.CompanyAddress);
@@ -248,7 +242,6 @@ internal static class AdminManager
                 configChanged = true;
             }
         }
-
         // Calling all the observers of configuration update (outside lock to prevent deadlocks)
         if (configChanged)
             ConfigUpdatedObservers?.Invoke();
@@ -263,18 +256,14 @@ internal static class AdminManager
     {
         if (configuration == null)
             throw new BlInvalidArgumentException("Configuration cannot be null.");
-
-        // Validate MaxDeliveryDistance (if set, must be positive)
         if (configuration.MaxDeliveryDistance is not null && configuration.MaxDeliveryDistance <= 0)
             throw new BlInvalidArgumentException(
                 $"MaxDeliveryDistance must be positive. Got: {configuration.MaxDeliveryDistance}");
-
         // Validate vehicle speeds (all must be positive)
         EnsurePositiveSpeed(configuration.AvgSpeedCar, nameof(configuration.AvgSpeedCar));
         EnsurePositiveSpeed(configuration.AvgSpeedBike, nameof(configuration.AvgSpeedBike));
         EnsurePositiveSpeed(configuration.AvgSpeedBicycle, nameof(configuration.AvgSpeedBicycle));
         EnsurePositiveSpeed(configuration.AvgSpeedOnFoot, nameof(configuration.AvgSpeedOnFoot));
-
         // Validate time spans (must be non-negative)
         EnsureNonNegativeTimeSpan(configuration.OrderTakingTime, nameof(configuration.OrderTakingTime));
         EnsureNonNegativeTimeSpan(configuration.RiskRange, nameof(configuration.RiskRange));
@@ -335,11 +324,16 @@ internal static class AdminManager
             SetConfig(GetConfig());
         }
 
-        // Notify UI observers that lists changed (orders/couriers) after DB reset
+        // Notify UI observers that lists changed (orders/couriers/deliveries) after DB reset
         CourierManager.Observers.NotifyListUpdated();
         OrderManager.Observers.NotifyListUpdated();
+        DeliveryManager.Observers.NotifyListUpdated();
     }
 
+    /// <summary>
+    /// Initializes the database with sample data (e.g., couriers, orders) for testing purposes.
+    /// Thread-safe via lock mechanism.
+    /// </summary>
     internal static void InitializeDB()
     {
         lock (BlMutex)
@@ -349,9 +343,10 @@ internal static class AdminManager
             SetConfig(GetConfig());
         }
 
-        // Notify UI observers that lists changed (orders/couriers) after initialization
+        // Notify UI observers that lists changed (orders/couriers/deliveries) after initialization
         CourierManager.Observers.NotifyListUpdated();
         OrderManager.Observers.NotifyListUpdated();
+        DeliveryManager.Observers.NotifyListUpdated();
     }
 
     #region Stage 7 base
@@ -413,6 +408,12 @@ internal static class AdminManager
             throw new BO.BlTemporaryNotAvailableException("Cannot perform the operation since Simulator is running");
     }
 
+    /// <summary>
+    /// Starts the simulator thread with the specified clock update interval.
+    /// </summary>
+    /// <param name="interval">Clock update interval in minutes.</param>
+    /// <exception cref="InvalidOperationException">Thrown if simulator is already running.</exception>
+    /// <exception cref="ArgumentException">Thrown if interval is non-positive.</exception>
     [MethodImpl(MethodImplOptions.Synchronized)]
     internal static void Start(int interval)
     {
@@ -431,6 +432,9 @@ internal static class AdminManager
         SimulatorStateChanged?.Invoke();
     }
 
+    /// <summary>
+    /// Stops the simulator thread gracefully.
+    /// </summary>
     [MethodImpl(MethodImplOptions.Synchronized)]
     internal static void Stop()
     {

@@ -20,7 +20,9 @@ internal class ConfigImplementation : IConfig
         set => Config.Clock = value;
     }
 
-    // Manager credentials
+    /// <summary>
+    /// Gets or sets the manager identifier credential.
+    /// </summary>
     public int ManagerId
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -29,6 +31,9 @@ internal class ConfigImplementation : IConfig
         set => Config.ManagerId = value;
     }
 
+    /// <summary>
+    /// Gets or sets the manager password credential.
+    /// </summary>
     public string ManagerPassword
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -38,6 +43,9 @@ internal class ConfigImplementation : IConfig
     }
 
     // Company location details
+    /// <summary>
+    /// Gets or sets the company address.
+    /// </summary>
     public string? CompanyAddress
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -46,6 +54,9 @@ internal class ConfigImplementation : IConfig
         set => Config.CompanyAddress = value;
     }
 
+    /// <summary>
+    /// Gets or sets the company latitude coordinate.
+    /// </summary>
     public double? Latitude
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -54,6 +65,9 @@ internal class ConfigImplementation : IConfig
         set => Config.Latitude = value;
     }
 
+    /// <summary>
+    /// Gets or sets the company longitude coordinate.
+    /// </summary>
     public double? Longitude
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -62,6 +76,9 @@ internal class ConfigImplementation : IConfig
         set => Config.Longitude = value;
     }
 
+    /// <summary>
+    /// Gets or sets the maximum delivery distance (km).
+    /// </summary>
     public double? MaxDeliveryDistance
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -71,6 +88,9 @@ internal class ConfigImplementation : IConfig
     }
 
     // Vehicle average speeds
+    /// <summary>
+    /// Gets or sets the average speed for car delivery (km/h).
+    /// </summary>
     public double AvgSpeedCar
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -79,6 +99,9 @@ internal class ConfigImplementation : IConfig
         set => Config.AvgSpeedCar = value;
     }
 
+    /// <summary>
+    /// Gets or sets the average speed for motorcycle delivery (km/h).
+    /// </summary>
     public double AvgSpeedBike
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -87,6 +110,9 @@ internal class ConfigImplementation : IConfig
         set => Config.AvgSpeedBike = value;
     }
 
+    /// <summary>
+    /// Gets or sets the average speed for bicycle delivery (km/h).
+    /// </summary>
     public double AvgSpeedBicycle
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -95,6 +121,9 @@ internal class ConfigImplementation : IConfig
         set => Config.AvgSpeedBicycle = value;
     }
 
+    /// <summary>
+    /// Gets or sets the average speed for on-foot delivery (km/h).
+    /// </summary>
     public double AvgSpeedOnFoot
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -104,6 +133,9 @@ internal class ConfigImplementation : IConfig
     }
 
     // Time ranges
+    /// <summary>
+    /// Gets or sets the time duration for order taking.
+    /// </summary>
     public TimeSpan OrderTakingTime
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -112,6 +144,9 @@ internal class ConfigImplementation : IConfig
         set => Config.OrderTakingTime = value;
     }
 
+    /// <summary>
+    /// Gets or sets the time duration considered as risk range before deadline.
+    /// </summary>
     public TimeSpan RiskRange
     {
         [MethodImpl(MethodImplOptions.Synchronized)]
@@ -120,6 +155,9 @@ internal class ConfigImplementation : IConfig
         set => Config.RiskRange = value;
     }
 
+    /// <summary>
+    /// Gets or sets the inactivity duration.
+    /// </summary>
     public TimeSpan Inactivity
     {
         [MethodImpl(MethodImplOptions.Synchronized)]

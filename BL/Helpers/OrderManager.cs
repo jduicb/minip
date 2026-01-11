@@ -48,6 +48,9 @@ internal static class OrderManager
 
     #region Status Calculations
 
+    /// <summary>
+    /// Calculates the current status of an order based on its delivery history.
+    /// </summary>
     internal static BO.OrderStatus CalculateOrderStatus(int orderId)
     {
         try
@@ -73,6 +76,9 @@ internal static class OrderManager
         }
     }
 
+    /// <summary>
+    /// Calculates the current status of an order based on a pre-fetched list of deliveries.
+    /// </summary>
     internal static BO.OrderStatus CalculateOrderStatus(List<DO.Delivery> deliveries)
     {
         var ordered = deliveries.OrderByDescending(d => d.Id).ToList();
@@ -89,6 +95,9 @@ internal static class OrderManager
         };
     }
 
+    /// <summary>
+    /// Calculates the schedule status (OnTime/InRisk/Late) of an order.
+    /// </summary>
     internal static BO.ScheduleStatus CalculateScheduleStatus(DateTime creationTime, DateTime? endTime, BO.OrderStatus orderStatus, DateTime currentClock)
     {
         var config = AdminManager.GetConfig();
@@ -112,6 +121,9 @@ internal static class OrderManager
 
     #region Order CRUD
 
+    /// <summary>
+    /// Creates a new order in the system.
+    /// </summary>
     internal static void CreateOrder(BO.Order order)
     {
         int orderId;
@@ -164,6 +176,9 @@ internal static class OrderManager
         Observers.NotifyListUpdated();
     }
 
+    /// <summary>
+    /// Retrieves full order details including deliveries and calculated statuses.
+    /// </summary>
     internal static BO.Order GetOrder(int orderId)
     {
         try
@@ -280,6 +295,9 @@ internal static class OrderManager
         }
     }
 
+    /// <summary>
+    /// Updates an existing order's information.
+    /// </summary>
     internal static void UpdateOrder(BO.Order order)
     {
         try
@@ -342,6 +360,9 @@ internal static class OrderManager
         Observers.NotifyListUpdated();
     }
 
+    /// <summary>
+    /// Cancels an order by updating its active delivery or creating a cancellation record.
+    /// </summary>
     internal static void CancelOrder(int orderId)
     {
         try
@@ -393,6 +414,9 @@ internal static class OrderManager
 
     #region Order Lists
 
+    /// <summary>
+    /// Retrieves summary statistics of all orders.
+    /// </summary>
     internal static Dictionary<string, int> GetOrderSummary()
     {
         try
@@ -417,6 +441,9 @@ internal static class OrderManager
         }
     }
 
+    /// <summary>
+    /// Retrieves a list of orders with optional filtering and sorting.
+    /// </summary>
     internal static IEnumerable<BO.OrderInList> GetOrderList(BO.OrderFilterProperty? filterProperty, object? filterValue, BO.OrderSortProperty? sortProperty)
     {
         try
@@ -508,6 +535,9 @@ internal static class OrderManager
 
     #region Delivery Operations
 
+    /// <summary>
+    /// Assigns an order to a courier for delivery.
+    /// </summary>
     internal static void SelectOrderForDelivery(int courierId, int orderId)
     {
         try
@@ -599,6 +629,9 @@ internal static class OrderManager
         Observers.NotifyListUpdated();
     }
 
+    /// <summary>
+    /// Marks a delivery as finished.
+    /// </summary>
     internal static void FinishDelivery(int deliveryId, BO.DeliveryFinishType finishType)
     {
         int affectedOrderId;
@@ -663,6 +696,9 @@ internal static class OrderManager
         catch { return null; }
     }
 
+    /// <summary>
+    /// Generates the OrderInProgress view for a specific delivery.
+    /// </summary>
     internal static BO.OrderInProgress GetOrderInProgress(int deliveryId)
     {
         try
@@ -725,6 +761,9 @@ internal static class OrderManager
         }
     }
 
+    /// <summary>
+    /// Retrieves a courier's delivery history.
+    /// </summary>
     internal static IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveries(int courierId, BO.OrderType? orderTypeFilter, BO.ClosedDeliverySortProperty? sortProperty)
     {
         try
@@ -782,6 +821,9 @@ internal static class OrderManager
         }
     }
 
+    /// <summary>
+    /// Retrieves available open orders for a courier.
+    /// </summary>
     internal static IEnumerable<BO.OpenOrderInList> GetOpenOrders(int courierId, BO.OrderType? orderTypeFilter, BO.OpenOrderSortProperty? sortProperty)
     {
         try

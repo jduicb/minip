@@ -9,6 +9,9 @@ using System.Xml.Linq;
 using DalApi;
 using DO;
 
+/// <summary>
+/// Provides DAL-only XML-based CRUD operations for couriers with no business validations.
+/// </summary>
 internal class CourierImplementation : ICourier
 {
     private static readonly string FileName = Config.s_couriers_xml;

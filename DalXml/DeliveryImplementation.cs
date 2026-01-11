@@ -8,6 +8,9 @@ using DalApi;
 using DO;
 using System.Xml.Serialization;
 
+/// <summary>
+/// Provides DAL-only XML-based CRUD operations for deliveries with no business validations.
+/// </summary>
 internal class DeliveryImplementation : IDelivery
 {
     private static readonly string FileName = Config.s_deliveries_xml;
