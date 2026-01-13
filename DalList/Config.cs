@@ -23,7 +23,6 @@ internal static class Config
     private static int GetNextDeliveryId() => nextDeliveryId++;
     
     [MethodImpl(MethodImplOptions.Synchronized)]
-    private static int GetNextCourierId() => nextCourierId++;
 
     internal static int NextOrderId => GetNextOrderId();
     internal static int NextDeliveryId => GetNextDeliveryId();
