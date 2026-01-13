@@ -110,7 +110,7 @@ git clone https://github.com/jduicb/minip.git
 3. Build & Run
 
 ### הגדרות
-- קבצי XML נשמרים בתיקיית `xml/`
+- קבצי XML נשמרים בנתיב יחסי `../xml/` (יחסית לתיקיית ה-bin של הפרויקט)
 - מעבר בין DalList ל-DalXml דרך Factory
 
 ---
