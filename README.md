@@ -79,19 +79,39 @@
 
 ---
 
-## 🔧 תוספות שבוצעו (עם קישור לשורות)
+## 🔧 תוספות שבוצעו (עם קישור לשורות וניקוד)
 
-- **TryParse לבדיקת קלט (ID מספרי)** – [LoginWindow.xaml.cs#L90-L94](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/LoginWindow.xaml.cs#L90-L94)
-- **סיסמה כמאפיין ב-DO של Courier** – [Courier.cs#L34-L37](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalFacade/DO/Courier.cs#L34-L37)
-- **DalList כסינגלטון Lazy + Thread-Safe** – [DalList.cs#L18-L31](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalList/DalList.cs#L18-L31)
-- **DalXml כסינגלטון Lazy + Thread-Safe** – [DalXml.cs#L13-L27](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalXml/DalXml.cs#L13-L27)
-- **Attached Property ל-PasswordBox (Binding לסיסמה)** – [PasswordBoxHelper.cs#L10-L54](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/PasswordBoxHelper.cs#L10-L54)
-- **WPF: Grouping לרשימת שליחים לפי DeliveryType** – [CourierListWindow.xaml#L18-L22](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L18-L22)
-- **WPF: כפתור Delete מושבת לפי לוגיקה (Converter)** – [Converters.cs#L325-L367](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Converters.cs#L325-L367), [CourierListWindow.xaml#L157-L171](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L157-L171)
-- **WPF: צביעה לפי סוג משלוח (DeliveryTypeToColorConverter)** – [Converters.cs#L369-L415](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Converters.cs#L369-L415), [CourierListWindow.xaml#L110-L115](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L110-L115)
-- **WPF: Enter מפעיל שמירה (IsDefault=True)** – [OrderWindow.xaml#L198-L203](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Order/OrderWindow.xaml#L198-L203)
-- **טיפול בשגיאה "כתובת לא תקינה" עם MessageBox** – [OrderWindow.xaml.cs#L280-L286](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Order/OrderWindow.xaml.cs#L280-L286)
-- **WPF: ValidationErrorTemplate + טריגרים לשגיאות** – [AdminMainWindow.xaml#L18-L41](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Admin/AdminMainWindow.xaml#L18-L41)
+* **TryParse לבדיקת קלט (ID מספרי)** *(1 נק׳)* –
+  [LoginWindow.xaml.cs#L90-L94](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/LoginWindow.xaml.cs#L90-L94)
+
+* **סיסמה כמאפיין ב-DO של Courier** *(2 נק׳)* –
+  [Courier.cs#L34-L37](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalFacade/DO/Courier.cs#L34-L37)
+
+* **DalList כסינגלטון Lazy + Thread-Safe** *(1 נק׳)* –
+  [DalList.cs#L18-L31](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalList/DalList.cs#L18-L31)
+
+* **DalXml כסינגלטון Lazy + Thread-Safe** *(1 נק׳)* –
+  [DalXml.cs#L13-L27](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalXml/DalXml.cs#L13-L27)
+
+* **Attached Property ל-PasswordBox (Binding לסיסמה)** *(1 נק׳)* –
+  [PasswordBoxHelper.cs#L10-L54](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/PasswordBoxHelper.cs#L10-L54)
+
+* **WPF: Grouping לרשימת שליחים לפי DeliveryType** *(2 נק׳)* –
+  [CourierListWindow.xaml#L18-L22](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L18-L22)
+
+* **WPF: כפתור Delete מושבת לפי לוגיקה (Converter)** *(2 נק׳)* –
+  [Converters.cs#L325-L367](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Converters.cs#L325-L367),
+  [CourierListWindow.xaml#L157-L171](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L157-L171)
+
+* **WPF: צביעה לפי סוג משלוח (DeliveryTypeToColorConverter)** *(2 נק׳)* –
+  [Converters.cs#L369-L415](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Converters.cs#L369-L415),
+  [CourierListWindow.xaml#L110-L115](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L110-L115)
+
+* **WPF: Enter מפעיל שמירה (IsDefault=True)** *(1 נק׳)* –
+  [OrderWindow.xaml#L198-L203](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Order/OrderWindow.xaml#L198-L203)
+
+* **WPF: ValidationErrorTemplate + טריגרים לשגיאות** *(2 נק׳)* –
+  [AdminMainWindow.xaml#L18-L41](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Admin/AdminMainWindow.xaml#L18-L41)
 
 ---
 
@@ -141,3 +161,5 @@ minip/
 ---
 
 > 📚 **פרויקט קורס**: מבוא לניתוח מערכות ופיתוח .NET
+
+```
