@@ -78,43 +78,43 @@
 | **Abstract Factory** | בחירה בין DalList/DalXml |
 
 ---
-
 ## 🔧 תוספות שבוצעו (עם קישור לשורות וניקוד)
 
-* **TryParse לבדיקת קלט (ID מספרי)** *(1 נק׳)* –
+* **שימוש נכון ומלא ב-TryParse בתוכניות בדיקה** *(1 נק׳)* –
   [LoginWindow.xaml.cs#L90-L94](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/LoginWindow.xaml.cs#L90-L94)
 
-* **סיסמה כמאפיין ב-DO של Courier** *(2 נק׳)* –
+* **הוספת תכונת סיסמא (בשכבת הנתונים)** *(2 נק׳)* –
   [Courier.cs#L34-L37](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalFacade/DO/Courier.cs#L34-L37)
 
-* **DalList כסינגלטון Lazy + Thread-Safe** *(1 נק׳)* –
+* **מימוש Singleton (Lazy + Thread-Safe) ב-DalList** *(1 נק׳)* –
   [DalList.cs#L18-L31](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalList/DalList.cs#L18-L31)
 
-* **DalXml כסינגלטון Lazy + Thread-Safe** *(1 נק׳)* –
+* **מימוש Singleton (Lazy + Thread-Safe) ב-DalXml** *(1 נק׳)* –
   [DalXml.cs#L13-L27](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalXml/DalXml.cs#L13-L27)
 
-* **Attached Property ל-PasswordBox (Binding לסיסמה)** *(1 נק׳)* –
+* **שימוש בתכונות מצורפות (Attached Properties)** *(1 נק׳)* –
   [PasswordBoxHelper.cs#L10-L54](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/PasswordBoxHelper.cs#L10-L54)
 
-* **WPF: Grouping לרשימת שליחים לפי DeliveryType** *(2 נק׳)* –
+* **קיבוץ רשימות (Grouping) לפי תכונה** *(2 נק׳)* –
   [CourierListWindow.xaml#L18-L22](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L18-L22)
 
-* **WPF: כפתור Delete מושבת לפי לוגיקה (Converter)** *(2 נק׳)* –
+* **כפתור פעולה מותנה ברלוונטיות (מופיע/פעיל רק כשניתן לבצע)** *(2 נק׳)* –
   [Converters.cs#L325-L367](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Converters.cs#L325-L367),
   [CourierListWindow.xaml#L157-L171](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L157-L171)
 
-* **WPF: צביעה לפי סוג משלוח (DeliveryTypeToColorConverter)** *(2 נק׳)* –
+* **תצוגה גרפית אינטראקטיבית - צביעה לפי סוג (Converter ויזואלי)** *(2 נק׳)* –
   [Converters.cs#L369-L415](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Converters.cs#L369-L415),
   [CourierListWindow.xaml#L110-L115](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L110-L115)
 
-* **WPF: Enter מפעיל שמירה (IsDefault=True)** *(1 נק׳)* –
+* **לחיצה על מקש ה-ENTER המדמה לחיצה על כפתור** *(1 נק׳)* –
   [OrderWindow.xaml#L198-L203](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Order/OrderWindow.xaml#L198-L203)
 
-* **WPF: ValidationErrorTemplate + טריגרים לשגיאות** *(2 נק׳)* –
+* **ולידציה משולבת ב-Binding ושימוש בטריגרים** *(2 נק׳)* –
   [AdminMainWindow.xaml#L18-L41](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Admin/AdminMainWindow.xaml#L18-L41)
 
 ---
 
+#
 ## 🚀 התקנה והרצה
 
 ### דרישות
