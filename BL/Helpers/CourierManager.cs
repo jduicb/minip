@@ -14,6 +14,10 @@ internal static class CourierManager
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get;
     internal static readonly ObserverManager Observers = new();
 
+    // Stage 7 - async mutexes for periodic updates and simulation (no waiting)
+    private static readonly AsyncMutex s_periodicMutex = new(); // stage 7
+    private static readonly AsyncMutex s_simulationMutex = new(); // stage 7
+
     #region DAL Exception Mapping Helpers
 
     private static Exception MapDalException(Exception ex) => ex switch
@@ -469,78 +473,92 @@ internal static class CourierManager
     /// </summary>
     internal static void UpdateCourierActivity()
     {
-        var updatedCourierIds = new List<int>();
-        
-        lock (AdminManager.BlMutex) //stage 7
+        if (s_periodicMutex.CheckAndSetInProgress())
+            return;
+
+        try
         {
-            var config = AdminManager.GetConfig();
-            var currentTime = config.Clock;
-            var inactivityThreshold = currentTime - config.Inactivity;
+            var updatedCourierIds = new List<int>();
 
-            var activeCouriers = WrapDal(() => s_dal.Courier.ReadAll(c => c.Active)).ToList();
-
-            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll()).ToList();
-            
-            var relevantOrderIds = allDeliveries
-                .Where(d => d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered)
-                .Select(d => d.OrderId)
-                .Distinct()
-                .ToList();
-            var allOrders = WrapDal(() => s_dal.Order.ReadAll())
-                .Where(o => relevantOrderIds.Contains(o.Id))
-                .ToList();
-            
-            foreach (var courier in activeCouriers)
+            try
             {
-                try
+                var config = AdminManager.GetConfig();
+                var currentTime = config.Clock;
+                var inactivityThreshold = currentTime - config.Inactivity;
+
+                var activeCouriers = WrapDal(() => s_dal.Courier.ReadAll(c => c.Active).ToList());
+                var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll().ToList());
+
+                var relevantOrderIds = allDeliveries
+                    .Where(d => d.TimeEndOfDelivery.HasValue && d.StatusOfTheEndDelivery == DO.DeliveryStatus.Delivered)
+                    .Select(d => d.OrderId)
+                    .Distinct()
+                    .ToList();
+
+                var allOrders = WrapDal(() => s_dal.Order.ReadAll())
+                    .Where(o => relevantOrderIds.Contains(o.Id))
+                    .ToList();
+
+                foreach (var courier in activeCouriers)
                 {
-                    var deliveries = allDeliveries.Where(d => d.CourierId == courier.Id).ToList();
-
-                    var hasActiveDelivery = deliveries.Any(d => !d.TimeEndOfDelivery.HasValue);
-                    if (hasActiveDelivery)
+                    try
                     {
-                        continue;
-                    }
+                        var deliveries = allDeliveries.Where(d => d.CourierId == courier.Id).ToList();
 
-                    var completedDeliveries = deliveries
-                        .Where(d => d.TimeEndOfDelivery.HasValue)
-                        .OrderByDescending(d => d.TimeEndOfDelivery)
-                        .ToList();
+                        var hasActiveDelivery = deliveries.Any(d => !d.TimeEndOfDelivery.HasValue);
+                        if (hasActiveDelivery)
+                            continue;
 
-                    if (!completedDeliveries.Any())
-                    {
-                        if (courier.StartToWork < inactivityThreshold)
+                        var completedDeliveries = deliveries
+                            .Where(d => d.TimeEndOfDelivery.HasValue)
+                            .OrderByDescending(d => d.TimeEndOfDelivery)
+                            .ToList();
+
+                        if (!completedDeliveries.Any())
                         {
-                            var updatedCourier = courier with { Active = false };
-                            WrapDal(() => s_dal.Courier.Update(updatedCourier));
+                            if (courier.StartToWork < inactivityThreshold)
+                            {
+                                var updatedCourier = courier with { Active = false };
+                                WrapDal(() => s_dal.Courier.Update(updatedCourier));
 
-                            updatedCourierIds.Add(courier.Id);
+                                updatedCourierIds.Add(courier.Id);
+                            }
+                        }
+                        else
+                        {
+                            var lastDeliveryTime = completedDeliveries.First().TimeEndOfDelivery!.Value;
+
+                            if (lastDeliveryTime < inactivityThreshold)
+                            {
+                                var updatedCourier = courier with { Active = false };
+                                WrapDal(() => s_dal.Courier.Update(updatedCourier));
+
+                                updatedCourierIds.Add(courier.Id);
+                            }
                         }
                     }
-                    else
+                    catch (Exception)
                     {
-                        var lastDeliveryTime = completedDeliveries.First().TimeEndOfDelivery!.Value;
-
-                        if (lastDeliveryTime < inactivityThreshold)
-                        {
-                            var updatedCourier = courier with { Active = false };
-                            WrapDal(() => s_dal.Courier.Update(updatedCourier));
-
-                            updatedCourierIds.Add(courier.Id);
-                        }
+                        // ignore per-courier failure
                     }
-                }
-                catch (Exception)
-                {
                 }
             }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error in UpdateCourierActivity: {ex.GetType().Name}: {ex.Message}");
+            }
+
+            // Notifications outside lock
+            foreach (var id in updatedCourierIds)
+                Observers.NotifyItemUpdated(id);
+
+            if (updatedCourierIds.Count > 0)
+                Observers.NotifyListUpdated();
         }
-
-        foreach (var id in updatedCourierIds)
-            Observers.NotifyItemUpdated(id);
-
-        if (updatedCourierIds.Count > 0)
-            Observers.NotifyListUpdated();
+        finally
+        {
+            s_periodicMutex.UnsetInProgress();
+        }
     }
 
     #endregion
@@ -553,115 +571,113 @@ internal static class CourierManager
     /// </summary>
     internal static void SimulateCourierActivity()
     {
-        var updatedCourierIds = new HashSet<int>();
+        if (s_simulationMutex.CheckAndSetInProgress())
+            return;
 
-        // 1) Snapshot of active couriers (ToList INSIDE lock)
-        List<DO.Courier> activeCouriers;
-        lock (AdminManager.BlMutex) //stage 7
+        try
         {
-            activeCouriers = WrapDal(() => s_dal.Courier.ReadAll(c => c.Active).ToList());
-        }
+            var updatedCourierIds = new HashSet<int>();
 
-        foreach (var courier in activeCouriers)
-        {
-            try
+            // 1) Snapshot of active couriers (ToList INSIDE WrapDal)
+            List<DO.Courier> activeCouriers = WrapDal(() => s_dal.Courier.ReadAll(c => c.Active).ToList());
+
+            foreach (var courier in activeCouriers)
             {
-                // 2) Check if courier has an active delivery (DAL access INSIDE lock, close to call)
-                DO.Delivery? activeDelivery;
-                lock (AdminManager.BlMutex) //stage 7
+                try
                 {
-                    activeDelivery = WrapDal(() => s_dal.Delivery
+                    // 2) Check if courier has an active delivery (DAL access INSIDE WrapDal)
+                    DO.Delivery? activeDelivery = WrapDal(() => s_dal.Delivery
                         .ReadAll(d => d.CourierId == courier.Id && !d.TimeEndOfDelivery.HasValue)
                         .OrderByDescending(d => d.Id)
                         .FirstOrDefault());
-                }
 
-                // 3) If no active delivery -> maybe choose a new open order (30%)
-                if (activeDelivery is null)
-                {
-                    if (Random.Shared.NextDouble() < 0.30)
+                    // 3) If no active delivery -> maybe choose a new open order (30%)
+                    if (activeDelivery is null)
                     {
-                        // "As if courier opened open-orders screen and chose one randomly"
-                        var openOrders = OrderManager.GetOpenOrders(courier.Id, null, null).ToList();
-                        if (openOrders.Count == 0)
-                            continue;
+                        if (Random.Shared.NextDouble() < 0.30)
+                        {
+                            // "As if courier opened open-orders screen and chose one randomly"
+                            var openOrders = OrderManager.GetOpenOrders(courier.Id, null, null).ToList();
+                            if (openOrders.Count == 0)
+                                continue;
 
-                        var chosen = openOrders[Random.Shared.Next(openOrders.Count)];
-                        OrderManager.SelectOrderForDelivery(courier.Id, chosen.OrderId);
+                            var chosen = openOrders[Random.Shared.Next(openOrders.Count)];
+                            OrderManager.SelectOrderForDelivery(courier.Id, chosen.OrderId);
 
+                            updatedCourierIds.Add(courier.Id);
+                        }
+
+                        continue;
+                    }
+
+                    // 4) Courier has an active delivery -> decide finish/cancel
+                    var now = AdminManager.Now;
+                    var elapsed = now - activeDelivery.TimeStartOfDelivery;
+
+                    // Determine required time: based on distance + random reasonable buffer
+                    double distanceKm = activeDelivery.Distance ?? 0;
+
+                    // If distance missing, try to compute it (allowed: network call is OK inside simulator Task.Run)
+                    if (!activeDelivery.Distance.HasValue)
+                    {
+                        DO.Order? order = WrapDal(() => s_dal.Order.Read(activeDelivery.OrderId));
+                        string? companyAddress = WrapDal(() => s_dal.Config.CompanyAddress);
+
+                        if (order != null && !string.IsNullOrWhiteSpace(companyAddress))
+                        {
+                            var calc = Tools.GetDistance(
+                                companyAddress!,
+                                order.OrderAddress,
+                                (BO.DeliveryType)courier.TypeOfVehicle);
+
+                            distanceKm = calc ?? 0;
+                        }
+                    }
+
+                    var avgSpeed = GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle); // km/h
+                    var travelMinutes = (avgSpeed > 0) ? (distanceKm / avgSpeed) * 60.0 : 0.0;
+
+                    // Random buffer: 2..10 minutes (can be adjusted, "reasonable")
+                    var bufferMinutes = Random.Shared.Next(2, 11);
+
+                    var required = TimeSpan.FromMinutes(travelMinutes + bufferMinutes);
+
+                    // If enough time passed -> finish as supplied
+                    if (elapsed >= required)
+                    {
+                        OrderManager.FinishDelivery(activeDelivery.Id, BO.DeliveryFinishType.Supplied);
                         updatedCourierIds.Add(courier.Id);
                     }
-
-                    continue;
-                }
-
-                // 4) Courier has an active delivery -> decide finish/cancel
-                var now = AdminManager.Now;
-                var elapsed = now - activeDelivery.TimeStartOfDelivery;
-
-                // Determine required time: based on distance + random reasonable buffer
-                double distanceKm = activeDelivery.Distance ?? 0;
-
-                // If distance missing, try to compute it (allowed: network call is OK inside simulator Task.Run)
-                if (!activeDelivery.Distance.HasValue)
-                {
-                    DO.Order? order;
-                    string? companyAddress;
-
-                    lock (AdminManager.BlMutex) //stage 7
+                    else
                     {
-                        order = WrapDal(() => s_dal.Order.Read(activeDelivery.OrderId));
-                        companyAddress = WrapDal(() => s_dal.Config.CompanyAddress);
-                    }
-
-                    if (order != null && !string.IsNullOrWhiteSpace(companyAddress))
-                    {
-                        var calc = Tools.GetDistance(
-                            companyAddress!,
-                            order.OrderAddress,
-                            (BO.DeliveryType)courier.TypeOfVehicle);
-
-                        distanceKm = calc ?? 0;
+                        // If not enough time -> maybe cancel (3%)
+                        if (Random.Shared.NextDouble() < 0.03)
+                        {
+                            OrderManager.FinishDelivery(activeDelivery.Id, BO.DeliveryFinishType.Cancelled);
+                            updatedCourierIds.Add(courier.Id);
+                        }
                     }
                 }
-
-                var avgSpeed = GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle); // km/h
-                var travelMinutes = (avgSpeed > 0) ? (distanceKm / avgSpeed) * 60.0 : 0.0;
-
-                // Random buffer: 2..10 minutes (can be adjusted, "reasonable")
-                var bufferMinutes = Random.Shared.Next(2, 11);
-
-                var required = TimeSpan.FromMinutes(travelMinutes + bufferMinutes);
-
-                // If enough time passed -> finish as supplied
-                if (elapsed >= required)
+                catch
                 {
-                    OrderManager.FinishDelivery(activeDelivery.Id, BO.DeliveryFinishType.Supplied);
-                    updatedCourierIds.Add(courier.Id);
-                }
-                else
-                {
-                    // If not enough time -> maybe cancel (3%)
-                    if (Random.Shared.NextDouble() < 0.03)
-                    {
-                        OrderManager.FinishDelivery(activeDelivery.Id, BO.DeliveryFinishType.Cancelled);
-                        updatedCourierIds.Add(courier.Id);
-                    }
+                    // Simulator must be resilient: ignore per-courier failure and continue
                 }
             }
-            catch
-            {
-                // Simulator must be resilient: ignore per-courier failure and continue
-            }
+
+            // 5) Notifications OUTSIDE lock
+            foreach (var id in updatedCourierIds)
+                Observers.NotifyItemUpdated(id);
+
+            if (updatedCourierIds.Count > 0)
+                Observers.NotifyListUpdated();
         }
-
-        // 5) Notifications OUTSIDE lock
-        foreach (var id in updatedCourierIds)
-            Observers.NotifyItemUpdated(id);
-
-        if (updatedCourierIds.Count > 0)
-            Observers.NotifyListUpdated();
+        finally
+        {
+            s_simulationMutex.UnsetInProgress();
+        }
     }
+
+    #endregion
 
     private static double GetAvgSpeed(BO.DeliveryType deliveryType)
     {
@@ -675,9 +691,6 @@ internal static class CourierManager
             _ => config.AvgSpeedCar
         };
     }
-
-    #endregion
-
 
     private static IEnumerable<T> Identity<T>(IEnumerable<T> seq) => seq.Where(_ => true).Select(x => x);
 }

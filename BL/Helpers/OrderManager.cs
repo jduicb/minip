@@ -12,6 +12,9 @@ internal static class OrderManager
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get;
     internal static readonly ObserverManager Observers = new();
 
+    // Stage 7 - async mutex for periodic updates (no waiting)
+    private static readonly AsyncMutex s_periodicMutex = new(); // stage 7
+
     #region DAL Exception Mapping Helpers
 
     private static Exception MapDalException(Exception ex) => ex switch
@@ -903,67 +906,80 @@ internal static class OrderManager
 
     internal static void PeriodicOrdersUpdate(DateTime oldClock, DateTime newClock)
     {
-        bool anyUpdated = false;
-        var updatedOrderIds = new HashSet<int>();
-        
+        if (s_periodicMutex.CheckAndSetInProgress())
+            return;
+
         try
         {
-            var config = AdminManager.GetConfig();
-
-            var allOrders = WrapDal(() => s_dal.Order.ReadAll().ToList());
-            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll().ToList());
-
-            var activeOrders = from o in allOrders
-                               let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
-                               let status = CalculateOrderStatus(deliveries)
-                               where status == BO.OrderStatus.Open || status == BO.OrderStatus.InTreatment
-                               select new { Order = o, Status = status, Deliveries = deliveries };
-
-            foreach (var item in activeOrders)
+            bool anyUpdated = false;
+            var updatedOrderIds = new HashSet<int>();
+            
+            try
             {
-                var maxDeliveryTime = item.Order.CreationTime + config.OrderTakingTime;
-                var riskTime = maxDeliveryTime - config.RiskRange;
+                var config = AdminManager.GetConfig();
 
-                var oldScheduleStatus = CalculateScheduleStatus(item.Order.CreationTime, null, item.Status, oldClock);
-                var newScheduleStatus = CalculateScheduleStatus(item.Order.CreationTime, null, item.Status, newClock);
+                var allOrders = WrapDal(() => s_dal.Order.ReadAll().ToList());
+                var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll().ToList());
 
-                if (oldScheduleStatus != newScheduleStatus)
+                var activeOrders = from o in allOrders
+                                   let deliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList()
+                                   let status = CalculateOrderStatus(deliveries)
+                                   where status == BO.OrderStatus.Open || status == BO.OrderStatus.InTreatment
+                                   select new { Order = o, Status = status, Deliveries = deliveries };
+
+                // Materialize the query to avoid deferred LINQ execution while doing DAL operations
+                var activeList = activeOrders.ToList();
+
+                foreach (var item in activeList)
                 {
-                    System.Diagnostics.Debug.WriteLine(
-                        $"Order #{item.Order.Id} schedule status changed: {oldScheduleStatus} ? {newScheduleStatus}");
+                    var maxDeliveryTime = item.Order.CreationTime + config.OrderTakingTime;
+                    var riskTime = maxDeliveryTime - config.RiskRange;
 
-                    anyUpdated = true;
-                    
-                    // Update DAL to trigger persistence/notification flow even if data is same
-                    lock (AdminManager.BlMutex)
+                    var oldScheduleStatus = CalculateScheduleStatus(item.Order.CreationTime, null, item.Status, oldClock);
+                    var newScheduleStatus = CalculateScheduleStatus(item.Order.CreationTime, null, item.Status, newClock);
+
+                    if (oldScheduleStatus != newScheduleStatus)
                     {
-                        s_dal.Order.Update(item.Order);
+                        System.Diagnostics.Debug.WriteLine(
+                            $"Order #{item.Order.Id} schedule status changed: {oldScheduleStatus} ? {newScheduleStatus}");
+
+                        anyUpdated = true;
+
+                        // Update DAL under short lock and collect ids for notification
+                        lock (AdminManager.BlMutex)
+                        {
+                            s_dal.Order.Update(item.Order);
+                        }
+
+                        updatedOrderIds.Add(item.Order.Id);
                     }
 
-                    updatedOrderIds.Add(item.Order.Id);
-                }
-
-                if (newScheduleStatus == BO.ScheduleStatus.Late &&
-                    item.Status == BO.OrderStatus.Open &&
-                    newClock > maxDeliveryTime.AddHours(24))
-                {
-                    System.Diagnostics.Debug.WriteLine(
-                        $"Order #{item.Order.Id} is severely overdue (24+ hours late).");
+                    if (newScheduleStatus == BO.ScheduleStatus.Late &&
+                        item.Status == BO.OrderStatus.Open &&
+                        newClock > maxDeliveryTime.AddHours(24))
+                    {
+                        System.Diagnostics.Debug.WriteLine(
+                            $"Order #{item.Order.Id} is severely overdue (24+ hours late).");
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(
-                $"Error in PeriodicOrdersUpdate: {ex.GetType().Name}: {ex.Message}");
-        }
-        
-        // Notify observers outside lock - stage 7
-        foreach (var id in updatedOrderIds)
-            Observers.NotifyItemUpdated(id);
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(
+                    $"Error in PeriodicOrdersUpdate: {ex.GetType().Name}: {ex.Message}");
+            }
 
-        if (anyUpdated)
-            Observers.NotifyListUpdated();
+            // Notify observers outside lock - stage 7
+            foreach (var id in updatedOrderIds)
+                Observers.NotifyItemUpdated(id);
+
+            if (anyUpdated)
+                Observers.NotifyListUpdated();
+        }
+        finally
+        {
+            s_periodicMutex.UnsetInProgress();
+        }
     }
 
     #endregion

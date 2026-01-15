@@ -563,6 +563,7 @@ internal class Program
 
     private static void AdvanceClock()
     {
+
         var timeUnit = AskEnum<TimeUnit>("Enter time unit to advance");
         s_bl.Admin.AdvanceClock(s_currentUserId, timeUnit);
         var newClock = s_bl.Admin.GetClock(s_currentUserId);

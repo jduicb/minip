@@ -200,10 +200,13 @@ internal class OrderImplementation : IOrder
         if (!AdminManager.IsAdmin(requesterId) && requesterId != courierId)
             throw new BO.BlAuthorizationException($"User {requesterId} is not authorized to view courier {courierId} delivery history");
 
-        // Verify courier exists
+        // Verify courier exists - with lock for thread-safety (stage 7)
         var dal = DalApi.Factory.Get;
-        _ = dal.Courier.Read(courierId)
-            ?? throw new BO.BlDoesNotExistException(courierId, typeof(DO.Courier));
+        lock (AdminManager.BlMutex)
+        {
+            _ = dal.Courier.Read(courierId)
+                ?? throw new BO.BlDoesNotExistException(courierId, typeof(DO.Courier));
+        }
 
         return OrderManager.GetClosedDeliveries(courierId, orderTypeFilter, sortProperty);
     }
@@ -224,9 +227,13 @@ internal class OrderImplementation : IOrder
         BO.OrderType? orderTypeFilter = null,
         BO.OpenOrderSortProperty? sortProperty = null)
     {
-        // Verify that requester is a courier
+        // Verify that requester is a courier - with lock for thread-safety (stage 7)
         var dal = DalApi.Factory.Get;
-        var courier = dal.Courier.Read(requesterId);
+        DO.Courier? courier;
+        lock (AdminManager.BlMutex)
+        {
+            courier = dal.Courier.Read(requesterId);
+        }
         
         if (courier == null)
             throw new BO.BlDoesNotExistException(requesterId, typeof(DO.Courier));
