@@ -491,6 +491,52 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
         }
     }
 
+    private void AdvanceMonths_Click(object sender, RoutedEventArgs e)
+    {
+        if (IsSimulatorRunning)
+        {
+            MessageBox.Show(
+                "Cannot advance clock manually while simulator is running. Please stop the simulator first.",
+                "Operation Not Available",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        try
+        {
+            s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, BO.TimeUnit.Month);
+        }
+        catch (BO.BlException)
+        {
+            ShowError("Failed to Advance Clock", 
+                "Unable to advance the system clock. Please check configuration and try again.");
+        }
+    }
+
+    private void AdvanceYears_Click(object sender, RoutedEventArgs e)
+    {
+        if (IsSimulatorRunning)
+        {
+            MessageBox.Show(
+                "Cannot advance clock manually while simulator is running. Please stop the simulator first.",
+                "Operation Not Available",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        try
+        {
+            s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, BO.TimeUnit.Year);
+        }
+        catch (BO.BlException)
+        {
+            ShowError("Failed to Advance Clock", 
+                "Unable to advance the system clock. Please check configuration and try again.");
+        }
+    }
+
     #endregion
 
     #region Configuration Management

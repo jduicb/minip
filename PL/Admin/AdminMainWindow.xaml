@@ -31,6 +31,8 @@
         <!-- Style for TextBoxes with Validation -->
         <Style x:Key="ValidatedTextBox" TargetType="TextBox">
             <Setter Property="Validation.ErrorTemplate" Value="{StaticResource ValidationErrorTemplate}"/>
+            <!-- Default tooltip to avoid binding evaluation to Errors[0] when there are no errors -->
+            <Setter Property="ToolTip" Value="{x:Null}"/>
             <Style.Triggers>
                 <Trigger Property="Validation.HasError" Value="True">
                     <Setter Property="BorderBrush" Value="Red"/>
@@ -116,7 +118,7 @@
                                    FontWeight="SemiBold"
                                    HorizontalAlignment="Center"
                                    Margin="0,0,0,10"/>
-                        <UniformGrid Rows="1" Columns="4" HorizontalAlignment="Center" Margin="0,5,0,0">
+                        <UniformGrid Rows="1" Columns="6" HorizontalAlignment="Center" Margin="0,5,0,0">
                             <Button Content="Reset to Now" 
                                     Click="ResetClock_Click"
                                     Margin="5,0"
@@ -149,6 +151,24 @@
                                     Margin="5,0"
                                     Height="35"
                                     Background="#2ECC71"
+                                    Foreground="White"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBoolConverter}}"/>
+                            <Button Content="+ 1 Month" 
+                                    Click="AdvanceMonths_Click"
+                                    Margin="5,0"
+                                    Height="35"
+                                    Background="#8E44AD"
+                                    Foreground="White"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBoolConverter}}"/>
+                            <Button Content="+ 1 Year" 
+                                    Click="AdvanceYears_Click"
+                                    Margin="5,0"
+                                    Height="35"
+                                    Background="#6C3483"
                                     Foreground="White"
                                     BorderThickness="0"
                                     Cursor="Hand"

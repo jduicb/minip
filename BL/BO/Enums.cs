@@ -389,7 +389,17 @@ public enum TimeUnit
     /// <summary>
     /// Advance clock by one week.
     /// </summary>
-    Week
+    Week,
+
+    /// <summary>
+    /// Advance clock by one month.
+    /// </summary>
+    Month,
+
+    /// <summary>
+    /// Advance clock by one year.
+    /// </summary>
+    Year
 }
 
 /// <summary>

@@ -72,6 +72,8 @@ internal class AdminImplementation : IAdmin
             BO.TimeUnit.Hour => AdminManager.Now.AddHours(1),
             BO.TimeUnit.Day => AdminManager.Now.AddDays(1),
             BO.TimeUnit.Week => AdminManager.Now.AddDays(7),
+            BO.TimeUnit.Month => AdminManager.Now.AddMonths(1),
+            BO.TimeUnit.Year => AdminManager.Now.AddYears(1),
             _ => throw new BO.BlInvalidArgumentException($"Invalid time unit: {timeUnit}")
         };
 

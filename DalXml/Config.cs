@@ -18,7 +18,6 @@ namespace Dal
         // counters initial values
         internal const int StartOrderId = 1;
         internal const int StartDeliveryId = 1;
-        internal const int StartCourierId = 1;
 
         // (.3) running IDs: get = read+increase+save, set = save only
         internal static int NextOrderId
@@ -31,12 +30,6 @@ namespace Dal
         {
             [MethodImpl(MethodImplOptions.Synchronized)]
             get => XMLTools.GetAndIncreaseConfigIntVal(DataConfigFile, "NextDeliveryId");
-        }
-
-        internal static int NextCourierId
-        {
-            [MethodImpl(MethodImplOptions.Synchronized)]
-            get => XMLTools.GetAndIncreaseConfigIntVal(DataConfigFile, "NextCourierId");
         }
 
         // (.4) non-counter configuration properties (XML-backed)
@@ -174,25 +167,18 @@ namespace Dal
             // counters
             XMLTools.SetConfigIntVal(DataConfigFile, "NextOrderId", StartOrderId);
             XMLTools.SetConfigIntVal(DataConfigFile, "NextDeliveryId", StartDeliveryId);
-            XMLTools.SetConfigIntVal(DataConfigFile, "NextCourierId", StartCourierId);
-
             // general defaults
             Clock = DateTime.Now;
-
             ManagerId = 123456789;
             ManagerPassword = "admin123";
-
             CompanyAddress = "Dizengoff St 50, Tel Aviv";
             Latitude = 32.0853;
             Longitude = 34.7818;
-
             MaxDeliveryDistance = 50;
-
             AvgSpeedCar = 50.0;
             AvgSpeedBike = 30.0;
             AvgSpeedBicycle = 15.0;
-            AvgSpeedOnFoot = 5.0;
-            
+            AvgSpeedOnFoot = 5.0; 
             OrderTakingTime = TimeSpan.FromHours(24);
             RiskRange = TimeSpan.FromHours(6);
             Inactivity = TimeSpan.FromDays(7);

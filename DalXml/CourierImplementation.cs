@@ -69,13 +69,10 @@ NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : null),
         if (items.Any(x => (int)x.Element("Id")! == item.Id))
             throw new DalAlreadyExistsException(item.Id, typeof(Courier));
 
-        // Assign running ID from Config and persist it
-        int newId = Config.NextCourierId;
-        var entity = item with { Id = newId };
-
-        items.Add(Serialize(entity));
+        // Use the ID provided by the caller (Israeli ID) instead of generating a new one
+        items.Add(Serialize(item));
         SaveItems(items);
-        return newId;
+        return item.Id;
     }
 
     [MethodImpl(MethodImplOptions.Synchronized)]

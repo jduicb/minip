@@ -10,23 +10,17 @@ internal static class Config
 {
     internal const int startOrderId = 1;
     internal const int startDeliveryId = 1;
-    internal const int startCourierId = 1;
-
     private static int nextOrderId = startOrderId;
     private static int nextDeliveryId = startDeliveryId;
-    private static int nextCourierId = startCourierId;
 
     [MethodImpl(MethodImplOptions.Synchronized)]
     private static int GetNextOrderId() => nextOrderId++;
     
     [MethodImpl(MethodImplOptions.Synchronized)]
     private static int GetNextDeliveryId() => nextDeliveryId++;
-    
-    [MethodImpl(MethodImplOptions.Synchronized)]
 
     internal static int NextOrderId => GetNextOrderId();
     internal static int NextDeliveryId => GetNextDeliveryId();
-    internal static int NextCourierId => GetNextCourierId();
 
     private static DateTime clock = DateTime.Now;
     internal static DateTime Clock
@@ -162,7 +156,6 @@ internal static class Config
     {
         nextOrderId = startOrderId;
         nextDeliveryId = startDeliveryId;
-        nextCourierId = startCourierId;
       
         clock = DateTime.Now;
         managerId = 123456789;
