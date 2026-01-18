@@ -114,7 +114,14 @@
 
 ---
 
-#
+### מה נדרש להרצה (בקצרה)
+- Visual Studio 2022
+- .NET 8.0 SDK
+- חיבור אינטרנט (המערכת משתמשת ב-LocationIQ לקריאות geocoding/directions)
+- LocationIQ API key: המפתח מוטמע בקובץ `BL/Helpers/Tools.cs` (בריפו פרטי זה הושאר במכוון)
+
+---
+
 ## 🚀 התקנה והרצה
 
 ### דרישות
