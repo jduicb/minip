@@ -1,6 +1,7 @@
 using BO;
 using System.Linq;
 using DO;
+using System.Threading.Tasks;
 
 namespace Helpers;
 
@@ -123,6 +124,61 @@ internal static class OrderManager
     #endregion
 
     #region Order CRUD
+
+    /// <summary>
+    /// Creates a new order in the system (async version - uses network geocoding).
+    /// </summary>
+    internal static async Task CreateOrderAsync(BO.Order order)
+    {
+        int orderId;
+        
+        try
+        {
+            if (string.IsNullOrWhiteSpace(order.CustomerName))
+                throw new BlInvalidArgumentException("Customer name is required");
+            if (!CourierManager.IsValidPhone(order.CustomerPhone))
+                throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
+
+            double lat, lon;
+            try
+            {
+                (lat, lon) = await Tools.GetCoordinatesAsync(order.Address).ConfigureAwait(false);
+                order.Latitude = lat;
+                order.Longitude = lon;
+            }
+            catch (Exception ex)
+            {
+                throw new BlInvalidAddressException($"Failed to geocode address: {order.Address}", ex);
+            }
+
+            var clock = AdminManager.GetConfig().Clock;
+            var doOrder = new DO.Order
+            {
+                TypeOfOrder = (DO.DeliveryType)order.OrderType,
+                OrderDescription = order.Description,
+                OrderAddress = order.Address,
+                Latitude = lat,
+                Longitude = lon,
+                CustomerName = order.CustomerName,
+                CustomerPhone = order.CustomerPhone,
+                Volume = order.Volume,
+                Weight = order.Weight,
+                IsFragile = order.IsFragile,
+                CreationTime = clock
+            };
+
+            orderId = WrapDal(() => s_dal.Order.Create(doOrder));
+            order.Id = orderId;
+        }
+        catch (Exception ex) when (ex is DalInvalidArgumentException or DalAlreadyExistsException)
+        {
+            throw MapDalException(ex);
+        }
+        
+        // Notify observers outside lock - stage 7
+        Observers.NotifyItemUpdated(orderId);
+        Observers.NotifyListUpdated();
+    }
 
     /// <summary>
     /// Creates a new order in the system.
@@ -293,6 +349,71 @@ internal static class OrderManager
         {
             throw MapDalException(ex);
         }
+    }
+
+    /// <summary>
+    /// Updates an existing order's information (async version - uses network geocoding).
+    /// </summary>
+    internal static async Task UpdateOrderAsync(BO.Order order)
+    {
+        try
+        {
+            var existingOrder = WrapDal(() => s_dal.Order.Read(order.Id))
+                ?? throw new BlDoesNotExistException(order.Id, typeof(DO.Order));
+
+            var status = CalculateOrderStatus(order.Id);
+            if (status != BO.OrderStatus.Open)
+                throw new BlOrderCannotBeUpdatedException($"Order {order.Id} cannot be updated - status is {status}");
+
+            if (string.IsNullOrWhiteSpace(order.CustomerName))
+                throw new BlInvalidArgumentException("Customer name is required");
+            if (!CourierManager.IsValidPhone(order.CustomerPhone))
+                throw new BlInvalidArgumentException("Phone number must be 10 digits starting with 05");
+
+            double lat, lon;
+            if (existingOrder.OrderAddress != order.Address)
+            {
+                try
+                {
+                    (lat, lon) = await Tools.GetCoordinatesAsync(order.Address).ConfigureAwait(false);
+                    order.Latitude = lat;
+                    order.Longitude = lon;
+                }
+                catch (Exception ex)
+                {
+                    throw new BlInvalidAddressException($"Failed to geocode address: {order.Address}", ex);
+                }
+            }
+            else
+            {
+                lat = existingOrder.Latitude;
+                lon = existingOrder.Longitude;
+            }
+
+            var updatedOrder = existingOrder with
+            {
+                TypeOfOrder = (DO.DeliveryType)order.OrderType,
+                OrderDescription = order.Description,
+                OrderAddress = order.Address,
+                Latitude = lat,
+                Longitude = lon,
+                CustomerName = order.CustomerName,
+                CustomerPhone = order.CustomerPhone,
+                Volume = order.Volume,
+                Weight = order.Weight,
+                IsFragile = order.IsFragile
+            };
+
+            WrapDal(() => s_dal.Order.Update(updatedOrder));
+        }
+        catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException)
+        {
+            throw MapDalException(ex);
+        }
+        
+        // Notify observers outside lock - stage 7
+        Observers.NotifyItemUpdated(order.Id);
+        Observers.NotifyListUpdated();
     }
 
     /// <summary>
@@ -536,6 +657,100 @@ internal static class OrderManager
     #region Delivery Operations
 
     /// <summary>
+    /// Assigns an order to a courier for delivery (async version - uses network distance calculation).
+    /// </summary>
+    internal static async Task SelectOrderForDeliveryAsync(int courierId, int orderId)
+    {
+        try
+        {
+            var courier = WrapDal(() => s_dal.Courier.Read(courierId))
+                ?? throw new BlDoesNotExistException(courierId, typeof(DO.Courier));
+            if (!courier.Active) throw new BlAuthorizationException($"Courier {courierId} is not active");
+
+            var hasActive = WrapDal(() => s_dal.Delivery
+                    .ReadAll(d => d.CourierId == courierId && !d.TimeEndOfDelivery.HasValue).ToList())
+                .Any();
+            if (hasActive) throw new BlCourierBusyException($"Courier {courierId} already has an active delivery");
+
+            var order = WrapDal(() => s_dal.Order.Read(orderId))
+                ?? throw new BlDoesNotExistException(orderId, typeof(DO.Order));
+
+            var status = CalculateOrderStatus(orderId);
+            if (status != BO.OrderStatus.Open) throw new BlOrderNotAvailableException($"Order {orderId} is not available - status is {status}");
+
+            var config = AdminManager.GetConfig();
+            var clock = config.Clock;
+
+            double? distance = null;
+            if (config.CompanyAddress != null)
+            {
+                try
+                {
+                    distance = await Tools.GetDistanceAsync(
+                        config.CompanyAddress,
+                        order.OrderAddress,
+                        (BO.DeliveryType)courier.TypeOfVehicle).ConfigureAwait(false);
+
+                    if (!distance.HasValue)
+                    {
+                        throw new BlDistanceCalculationFailedException(
+                            $"Could not calculate distance for order {orderId}. " +
+                            $"From: {config.CompanyAddress}, To: {order.OrderAddress}");
+                    }
+
+                    if (courier.MaxDistance.HasValue && distance.Value > courier.MaxDistance.Value)
+                        throw new BlOrderNotAvailableException(
+                            $"Order distance ({distance.Value:F2} km) exceeds courier max distance ({courier.MaxDistance.Value:F2} km)");
+
+                    if (config.MaxDeliveryDistance.HasValue && distance.Value > config.MaxDeliveryDistance.Value)
+                        throw new BlOrderNotAvailableException(
+                            $"Order distance ({distance.Value:F2} km) exceeds system max distance ({config.MaxDeliveryDistance.Value:F2} km)");
+                }
+                catch (BO.BlInvalidAddressException ex)
+                {
+                    throw new BlOrderNotAvailableException(
+                        $"Order {orderId} has invalid address and cannot be delivered", ex);
+                }
+                catch (BO.BlDistanceCalculationFailedException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    throw new BlDistanceCalculationFailedException(
+                        $"Unexpected error calculating distance for order {orderId}", ex);
+                }
+            }
+            else
+            {
+                throw new BlInvalidOperationException(
+                    "Company address is not configured. Cannot calculate delivery distances.");
+            }
+
+            var delivery = new DO.Delivery
+            {
+                OrderId = orderId,
+                CourierId = courierId,
+                TypeOfDelivery = order.TypeOfOrder,
+                TimeStartOfDelivery = clock,
+                Distance = distance,
+                StatusOfTheEndDelivery = DO.DeliveryStatus.Created,
+                TimeEndOfDelivery = null
+            };
+
+            WrapDal(() => s_dal.Delivery.Create(delivery));
+        }
+        catch (Exception ex) when (ex is DalDoesNotExistException or DalInvalidArgumentException or DalAlreadyExistsException)
+        {
+            throw MapDalException(ex);
+        }
+        
+        // Notify observers outside lock - stage 7
+        Observers.NotifyItemUpdated(orderId);
+        Observers.NotifyListUpdated();
+    }
+
+    /// <summary>
     /// Assigns an order to a courier for delivery.
     /// </summary>
     internal static void SelectOrderForDelivery(int courierId, int orderId)
@@ -687,6 +902,15 @@ internal static class OrderManager
         };
     }
 
+    private static async Task<double?> CalculateActualDistanceAsync(string? fromAddress, string? toAddress, BO.DeliveryType deliveryType)
+    {
+        if (string.IsNullOrWhiteSpace(fromAddress) || string.IsNullOrWhiteSpace(toAddress))
+            return null;
+
+        try { return await Tools.GetDistanceAsync(fromAddress!, toAddress!, deliveryType).ConfigureAwait(false); }
+        catch { return null; }
+    }
+
     private static double? CalculateActualDistance(string? fromAddress, string? toAddress, BO.DeliveryType deliveryType)
     {
         if (string.IsNullOrWhiteSpace(fromAddress) || string.IsNullOrWhiteSpace(toAddress))
@@ -816,6 +1040,96 @@ internal static class OrderManager
             return sorted.ToList();
         }
         catch (Exception ex) when (ex is DalInvalidArgumentException)
+        {
+            throw MapDalException(ex);
+        }
+    }
+
+    /// <summary>
+    /// Retrieves available open orders for a courier (async version - uses network distance calculation).
+    /// </summary>
+    internal static async Task<IEnumerable<BO.OpenOrderInList>> GetOpenOrdersAsync(int courierId, BO.OrderType? orderTypeFilter, BO.OpenOrderSortProperty? sortProperty)
+    {
+        try
+        {
+            var courier = WrapDal(() => s_dal.Courier.Read(courierId))
+                ?? throw new BlDoesNotExistException(courierId, typeof(DO.Courier));
+
+            var config = AdminManager.GetConfig();
+            var clock = config.Clock;
+
+            var allOrders = WrapDal(() => s_dal.Order.ReadAll().ToList());
+            var allDeliveries = WrapDal(() => s_dal.Delivery.ReadAll().ToList());
+
+            var openOrders = allOrders.Where(o =>
+            {
+                var orderDeliveries = allDeliveries.Where(d => d.OrderId == o.Id).ToList();
+                return CalculateOrderStatus(orderDeliveries) == BO.OrderStatus.Open;
+            }).ToList();
+
+            var list = new List<BO.OpenOrderInList>();
+
+            foreach (var o in openOrders)
+            {
+                double airDistance = (config.Latitude.HasValue && config.Longitude.HasValue)
+                    ? Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, o.Latitude, o.Longitude)
+                    : 0;
+
+                // Filter by air distance first
+                if ((courier.MaxDistance.HasValue && airDistance > courier.MaxDistance.Value) ||
+                    (config.MaxDeliveryDistance.HasValue && airDistance > config.MaxDeliveryDistance.Value))
+                    continue;
+
+                // Calculate actual distance asynchronously
+                double? actualDistance = await CalculateActualDistanceAsync(config.CompanyAddress, o.OrderAddress, (BO.DeliveryType)courier.TypeOfVehicle).ConfigureAwait(false);
+
+                TimeSpan? estimatedTime = actualDistance.HasValue
+                    ? TimeSpan.FromHours(actualDistance.Value / GetAvgSpeed((BO.DeliveryType)courier.TypeOfVehicle))
+                    : null;
+
+                var maxDeliveryTime = (DateTime.MaxValue - o.CreationTime > config.OrderTakingTime)
+                    ? o.CreationTime + config.OrderTakingTime
+                    : DateTime.MaxValue;
+
+                var scheduleStatus = CalculateScheduleStatus(o.CreationTime, null, BO.OrderStatus.Open, clock);
+                var remaining = maxDeliveryTime - clock < TimeSpan.Zero ? TimeSpan.Zero : maxDeliveryTime - clock;
+
+                list.Add(new BO.OpenOrderInList
+                {
+                    CourierId = courierId,
+                    OrderId = o.Id,
+                    OrderType = (BO.OrderType)o.TypeOfOrder,
+                    Volume = o.Volume,
+                    Weight = o.Weight,
+                    IsFragile = o.IsFragile,
+                    Address = o.OrderAddress,
+                    AirDistance = airDistance,
+                    ActualDistance = actualDistance,
+                    EstimatedTime = estimatedTime,
+                    ScheduleStatus = scheduleStatus,
+                    RemainingTime = remaining,
+                    MaxDeliveryTime = maxDeliveryTime
+                });
+            }
+
+            if (orderTypeFilter.HasValue)
+                list = list.Where(o => o.OrderType == orderTypeFilter.Value).ToList();
+
+            IEnumerable<BO.OpenOrderInList> sorted = sortProperty switch
+            {
+                BO.OpenOrderSortProperty.Id => list.OrderBy(o => o.OrderId),
+                BO.OpenOrderSortProperty.OrderType => list.OrderBy(o => o.OrderType),
+                BO.OpenOrderSortProperty.AirDistance => list.OrderBy(o => o.AirDistance),
+                BO.OpenOrderSortProperty.ActualDistance => list.OrderBy(o => o.ActualDistance ?? double.MaxValue),
+                BO.OpenOrderSortProperty.EstimatedTime => list.OrderBy(o => o.EstimatedTime ?? TimeSpan.MaxValue),
+                BO.OpenOrderSortProperty.ScheduleStatus => list.OrderBy(o => o.ScheduleStatus),
+                BO.OpenOrderSortProperty.RemainingTime => list.OrderBy(o => o.RemainingTime),
+                _ => list.OrderBy(o => o.RemainingTime)
+            };
+
+            return sorted.ToList();
+        }
+        catch (Exception ex) when (ex is DalInvalidArgumentException or DalDoesNotExistException)
         {
             throw MapDalException(ex);
         }

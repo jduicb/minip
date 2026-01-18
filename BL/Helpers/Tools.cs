@@ -1,4 +1,11 @@
-﻿namespace Helpers;
+﻿using System.Net.Http;
+using System.Text.Json;
+using System.Xml.Linq;
+using System.Collections.Concurrent;
+using System.Globalization;
+using System.Diagnostics;
+
+namespace Helpers;
 
 /// <summary>
 /// Static utility class for geocoding and distance calculations.
@@ -6,6 +13,25 @@
 /// </summary>
 static internal class Tools
 {
+    // LocationIQ API key provided by the user
+    private const string API_KEY = "pk.e6c8eee693d8875f3e6bd7e8aa05b6ce";
+
+    private static readonly HttpClient s_client = new()
+    {
+        DefaultRequestHeaders =
+        {
+            { "User-Agent", "MiniProject_Student_App" }
+        }
+    };
+
+    // Cache by normalized address string
+    private static readonly ConcurrentDictionary<string, (double, double)>
+        s_coordCache = new();
+
+    // Cache by normalized from-to-type key
+    private static readonly ConcurrentDictionary<string, double?>
+        s_distanceCache = new();
+
     /// <summary>
     /// Returns a string with all public properties and their values of the given object.
     /// Example: "ClassName { Prop1 = val1, Prop2 = val2 }".
@@ -29,73 +55,152 @@ static internal class Tools
     }
 
     /// <summary>
-    /// Gets coordinates for an address (simplified version - returns mock coordinates).
-    /// In production, this would call an external geocoding API like Google Maps or Nominatim.
+    /// Asynchronously gets coordinates for an address using LocationIQ.
+    /// Caches results in-memory to avoid repeated network calls.
+    /// Throws BO.BlInvalidAddressException when address is invalid or cannot be geocoded.
     /// </summary>
-    /// <param name="address">The address to geocode</param>
-    /// <returns>Tuple of (Latitude, Longitude) in decimal degrees</returns>
-    /// <exception cref="BO.BlInvalidAddressException">Thrown when address cannot be geocoded</exception>
-    /// <remarks>
-    /// Current implementation generates deterministic mock coordinates based on stable address hash.
-    /// Coordinates are within Israel's approximate bounding box (lat: 29-33, lon: 34-36).
-    /// Replace with actual API call in production:
-    /// - Google Maps Geocoding API
-    /// - OpenStreetMap Nominatim
-    /// - Azure Maps
-    /// </remarks>
-    internal static (double Latitude, double Longitude) GetCoordinates(string? address)
+    internal static async System.Threading.Tasks.Task<(double Latitude, double Longitude)> GetCoordinatesAsync(string? address)
     {
         if (string.IsNullOrWhiteSpace(address))
             throw new BO.BlInvalidAddressException("Address cannot be empty");
 
-        // GetHashCode() returns different values across runs/platforms
-        var stableHash = GetStableHashCode(address);
-        var lat = 31.0 + (Math.Abs(stableHash % 300) / 1000.0); // Israel latitude range: ~29-33
-        var lon = 34.0 + (Math.Abs((stableHash / 300) % 300) / 1000.0); // Israel longitude range: ~34-36
+        var key = address.Trim().ToLowerInvariant();
+        if (s_coordCache.TryGetValue(key, out var cached))
+            return cached;
 
-        return (lat, lon);
-    }
-
-    /// <summary>
-    /// Calculates a stable, deterministic hash code for a string.
-    /// Unlike string.GetHashCode(), this returns the same value across different runs and platforms.
-    /// </summary>
-    /// <param name="str">String to hash</param>
-    /// <returns>Stable 32-bit hash code</returns>
-    private static int GetStableHashCode(string str)
-    {
-        unchecked
+        try
         {
-            int hash1 = 5381;
-            int hash2 = hash1;
+            var url = $"https://us1.locationiq.com/v1/search.php?key={API_KEY}&q={Uri.EscapeDataString(address)}&format=json&limit=1";
+            using var res = await s_client.GetAsync(url).ConfigureAwait(false);
+            if (!res.IsSuccessStatusCode)
+                throw new BO.BlInvalidAddressException($"Geocoding failed: {res.StatusCode}");
 
-            for (int i = 0; i < str.Length; i += 2)
+            var content = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
+            using var doc = JsonDocument.Parse(content);
+            var root = doc.RootElement;
+
+            if (root.ValueKind == JsonValueKind.Array && root.GetArrayLength() > 0)
             {
-                hash1 = ((hash1 << 5) + hash1) ^ str[i];
-                if (i + 1 < str.Length)
-                    hash2 = ((hash2 << 5) + hash2) ^ str[i + 1];
+                var first = root[0];
+                var latStr = first.GetProperty("lat").GetString();
+                var lonStr = first.GetProperty("lon").GetString();
+                if (!string.IsNullOrWhiteSpace(latStr) && !string.IsNullOrWhiteSpace(lonStr)
+                    && double.TryParse(latStr, NumberStyles.Float, CultureInfo.InvariantCulture, out var lat)
+                    && double.TryParse(lonStr, NumberStyles.Float, CultureInfo.InvariantCulture, out var lon))
+                {
+                    var tuple = (lat, lon);
+                    s_coordCache[key] = tuple;
+                    return tuple;
+                }
             }
 
-            return hash1 + (hash2 * 1566083941);
+            throw new BO.BlInvalidAddressException("Address could not be geocoded");
+        }
+        catch (BO.BlInvalidAddressException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Geocoding error for '{address}': {ex.GetType().Name} - {ex.Message}");
+            throw new BO.BlInvalidAddressException("Geocoding error");
         }
     }
 
     /// <summary>
-    /// Calculates air distance between two points using Haversine formula.
+    /// Asynchronously gets routing distance (in kilometers) between two addresses using LocationIQ Directions API.
+    /// Uses cached coordinates and cached route results when available.
+    /// Returns null when routing cannot be determined.
     /// </summary>
-    /// <param name="lat1">Latitude of point 1 in decimal degrees</param>
-    /// <param name="lon1">Longitude of point 1 in decimal degrees</param>
-    /// <param name="lat2">Latitude of point 2 in decimal degrees</param>
-    /// <param name="lon2">Longitude of point 2 in decimal degrees</param>
-    /// <returns>Distance in kilometers (great-circle distance)</returns>
-    /// <remarks>
-    /// Uses the Haversine formula to calculate the shortest distance between two points on a sphere.
-    /// Assumes Earth radius of 6,371 km (mean radius).
-    /// Formula: a = sin²(Δφ/2) + cos φ1 ⋅ cos φ2 ⋅ sin²(Δλ/2)
-    ///          c = 2 ⋅ atan2(√a, √(1−a))
-    ///          d = R ⋅ c
-    /// where φ is latitude, λ is longitude, R is earth's radius
-    /// </remarks>
+    internal static async System.Threading.Tasks.Task<double?> GetDistanceAsync(string? fromAddress, string? toAddress, BO.DeliveryType deliveryType)
+    {
+        if (string.IsNullOrWhiteSpace(fromAddress) || string.IsNullOrWhiteSpace(toAddress))
+            return null;
+
+        var fromKey = fromAddress.Trim().ToLowerInvariant();
+        var toKey = toAddress.Trim().ToLowerInvariant();
+        var cacheKey = $"{fromKey}||{toKey}||{deliveryType}";
+        if (s_distanceCache.TryGetValue(cacheKey, out var cached))
+            return cached;
+
+        try
+        {
+            var (lat1, lon1) = await GetCoordinatesAsync(fromAddress).ConfigureAwait(false);
+            var (lat2, lon2) = await GetCoordinatesAsync(toAddress).ConfigureAwait(false);
+
+            var profile = deliveryType switch
+            {
+                BO.DeliveryType.Foot => "walking",
+                BO.DeliveryType.Bicycle => "cycling",
+                _ => "driving"
+            };
+
+            var lon1s = lon1.ToString(CultureInfo.InvariantCulture);
+            var lat1s = lat1.ToString(CultureInfo.InvariantCulture);
+            var lon2s = lon2.ToString(CultureInfo.InvariantCulture);
+            var lat2s = lat2.ToString(CultureInfo.InvariantCulture);
+
+            var url = $"https://us1.locationiq.com/v1/directions/{profile}/{lon1s},{lat1s};{lon2s},{lat2s}?key={API_KEY}&overview=false";
+            using var res = await s_client.GetAsync(url).ConfigureAwait(false);
+            if (!res.IsSuccessStatusCode)
+            {
+                Debug.WriteLine($"Routing API returned {res.StatusCode} for {fromAddress} -> {toAddress}");
+                s_distanceCache[cacheKey] = null;
+                return null;
+            }
+
+            var content = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
+            using var doc = JsonDocument.Parse(content);
+            var root = doc.RootElement;
+
+            if (root.TryGetProperty("routes", out var routes) && routes.ValueKind == JsonValueKind.Array && routes.GetArrayLength() > 0)
+            {
+                var first = routes[0];
+                if (first.TryGetProperty("distance", out var distEl) && distEl.TryGetDouble(out var distMeters))
+                {
+                    var km = distMeters / 1000.0;
+                    s_distanceCache[cacheKey] = km;
+                    return km;
+                }
+            }
+
+            s_distanceCache[cacheKey] = null;
+            return null;
+        }
+        catch (BO.BlInvalidAddressException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Distance calculation failed: From='{fromAddress}', To='{toAddress}', DeliveryType={deliveryType}, Error={ex.GetType().Name}: {ex.Message}");
+            s_distanceCache[cacheKey] = null;
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Converts degrees to radians.
+    /// </summary>
+    /// <param name="degrees">Angle in degrees</param>
+    /// <returns>Angle in radians</returns>
+    private static double ToRadians(double degrees)
+    {
+        return degrees * Math.PI / 180.0;
+    }
+
+    /// <summary>
+    /// Synchronous wrapper for legacy code that expects a blocking call.
+    /// Delegates to GetCoordinatesAsync.
+    /// </summary>
+    internal static (double Latitude, double Longitude) GetCoordinates(string? address)
+    {
+        return GetCoordinatesAsync(address).GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    /// Re-add Haversine air distance implementation for synchronous callers.
+    /// </summary>
     internal static double GetAirDistance(double lat1, double lon1, double lat2, double lon2)
     {
         const double R = 6371; // Earth's radius in km
@@ -113,70 +218,11 @@ static internal class Tools
     }
 
     /// <summary>
-    /// Gets actual driving/walking distance between two addresses.
-    /// In production, this would call a routing API (Google Maps, OSRM, etc.).
+    /// Synchronous wrapper for legacy callers for distance calculation.
+    /// Delegates to GetDistanceAsync.
     /// </summary>
-    /// <param name="fromAddress">Starting address</param>
-    /// <param name="toAddress">Destination address</param>
-    /// <param name="deliveryType">Type of vehicle (affects route calculation)</param>
-    /// <returns>Distance in kilometers, or null if calculation failed</returns>
-    /// <remarks>
-    /// Current implementation applies vehicle-type multipliers to air distance:
-    /// - Car: 1.3x (uses highways, may have longer but faster routes)
-    /// - Motorcycle: 1.25x (can navigate traffic easier)
-    /// - Bicycle: 1.4x (avoids highways, uses bike paths)
-    /// - Foot: 1.5x (uses shortest walking paths)
-    /// 
-    /// In production, replace with actual routing API:
-    /// - Google Maps Directions API
-    /// - OSRM (Open Source Routing Machine)
-    /// - Azure Maps Route API
-    /// - GraphHopper
-    /// </remarks>
     internal static double? GetDistance(string? fromAddress, string? toAddress, BO.DeliveryType deliveryType)
     {
-        try
-        {
-            // Get coordinates for both addresses
-            var (lat1, lon1) = GetCoordinates(fromAddress);
-            var (lat2, lon2) = GetCoordinates(toAddress);
-
-            // Calculate air distance
-            var airDistance = GetAirDistance(lat1, lon1, lat2, lon2);
-
-            // Apply a multiplier based on delivery type (simulating actual roads)
-            // In production, this would be replaced by actual routing API
-            var multiplier = deliveryType switch
-            {
-                BO.DeliveryType.Car => 1.3,      // Cars use highways
-                BO.DeliveryType.Motorcycle => 1.25, // Motorcycles can navigate easier
-                BO.DeliveryType.Bicycle => 1.4,  // Bicycles avoid highways
-                BO.DeliveryType.Foot => 1.5,     // Walking takes shortest paths
-                _ => 1.3
-            };
-
-            return airDistance * multiplier;
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(
-                $"⚠️ Distance calculation failed: From='{fromAddress}', To='{toAddress}', " +
-                $"DeliveryType={deliveryType}, Error={ex.GetType().Name}: {ex.Message}");
-            
-            // In production, use proper logging framework:
-            // _logger.LogWarning(ex, "Distance calculation failed for {From} -> {To}", fromAddress, toAddress);
-            
-            return null; // Return null if geocoding or calculation fails
-        }
-    }
-
-    /// <summary>
-    /// Converts degrees to radians.
-    /// </summary>
-    /// <param name="degrees">Angle in degrees</param>
-    /// <returns>Angle in radians</returns>
-    private static double ToRadians(double degrees)
-    {
-        return degrees * Math.PI / 180.0;
+        return GetDistanceAsync(fromAddress, toAddress, deliveryType).GetAwaiter().GetResult();
     }
 }

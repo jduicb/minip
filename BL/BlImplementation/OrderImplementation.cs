@@ -1,5 +1,6 @@
 using BlApi;
 using Helpers;
+using System.Threading.Tasks;
 
 namespace BlImplementation;
 
@@ -79,6 +80,17 @@ internal class OrderImplementation : IOrder
     }
 
     /// <summary>
+    /// Updates an existing order's information (async version - non-blocking).
+    /// </summary>
+    public async Task UpdateOrderAsync(int requesterId, BO.Order orderToUpdate)
+    {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
+        AdminManager.VerifyAdmin(requesterId);
+        await OrderManager.UpdateOrderAsync(orderToUpdate).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Cancels an order (creates a cancellation delivery record).
     /// </summary>
     /// <param name="requesterId">ID of user performing cancellation.</param>
@@ -121,6 +133,22 @@ internal class OrderImplementation : IOrder
         
         AdminManager.VerifyAdmin(requesterId);
         OrderManager.CreateOrder(newOrder);
+    }
+
+    /// <summary>
+    /// Adds a new order to the system with geocoded coordinates (async version - non-blocking).
+    /// </summary>
+    /// <param name="requesterId">ID of user adding the order.</param>
+    /// <param name="newOrder">Order object with initial values.</param>
+    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
+    /// <exception cref="BO.BlInvalidArgumentException">Thrown when validation fails.</exception>
+    /// <exception cref="BO.BlInvalidAddressException">Thrown when address geocoding fails.</exception>
+    public async Task AddOrderAsync(int requesterId, BO.Order newOrder)
+    {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
+        AdminManager.VerifyAdmin(requesterId);
+        await OrderManager.CreateOrderAsync(newOrder).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -176,6 +204,40 @@ internal class OrderImplementation : IOrder
         }
 
         OrderManager.SelectOrderForDelivery(requesterId, orderId);
+    }
+
+    /// <summary>
+    /// Assigns an open order to a courier for delivery (async version - non-blocking).
+    /// </summary>
+    /// <param name="requesterId">ID of courier selecting the order.</param>
+    /// <param name="orderId">ID of order to deliver.</param>
+    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not an active courier.</exception>
+    /// <exception cref="BO.BlCourierBusyException">Thrown when courier already has an active delivery.</exception>
+    /// <exception cref="BO.BlOrderNotAvailableException">Thrown when order is not in "Open" status.</exception>
+    /// <exception cref="BO.BlDistanceCalculationFailedException">Thrown when route distance calculation fails.</exception>
+    /// <exception cref="BO.BlDoesNotExistException">Thrown when order or courier is not found.</exception>
+    public async Task SelectOrderForDeliveryAsync(int requesterId, int orderId)
+    {
+        AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
+        
+        // Verify that requester is a valid courier (not admin)
+        var dal = DalApi.Factory.Get;
+        DO.Courier? courier;
+        lock (AdminManager.BlMutex)
+        {
+            courier = dal.Courier.Read(requesterId);
+        }
+        
+        if (courier == null)
+        {
+            // If not a courier, check if admin - admins cannot select orders for delivery
+            if (AdminManager.IsAdmin(requesterId))
+                throw new BO.BlAuthorizationException("Admins cannot select orders for delivery");
+            else
+                throw new BO.BlDoesNotExistException(requesterId, typeof(DO.Courier));
+        }
+
+        await OrderManager.SelectOrderForDeliveryAsync(requesterId, orderId).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -239,6 +301,36 @@ internal class OrderImplementation : IOrder
             throw new BO.BlDoesNotExistException(requesterId, typeof(DO.Courier));
 
         return OrderManager.GetOpenOrders(requesterId, orderTypeFilter, sortProperty);
+    }
+
+    /// <summary>
+    /// Retrieves available open orders for a specific courier (async version - non-blocking).
+    /// </summary>
+    /// <param name="requesterId">ID of courier requesting available orders.</param>
+    /// <param name="orderTypeFilter">Optional filter by order type.</param>
+    /// <param name="sortProperty">Optional property to sort by.</param>
+    /// <returns>
+    /// Enumerable collection of open orders with calculated distances and estimated times.
+    /// </returns>
+    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not a courier.</exception>
+    /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found.</exception>
+    public async Task<IEnumerable<BO.OpenOrderInList>> GetOpenOrdersForCourierAsync(
+        int requesterId,
+        BO.OrderType? orderTypeFilter = null,
+        BO.OpenOrderSortProperty? sortProperty = null)
+    {
+        // Verify that requester is a courier - with lock for thread-safety (stage 7)
+        var dal = DalApi.Factory.Get;
+        DO.Courier? courier;
+        lock (AdminManager.BlMutex)
+        {
+            courier = dal.Courier.Read(requesterId);
+        }
+        
+        if (courier == null)
+            throw new BO.BlDoesNotExistException(requesterId, typeof(DO.Courier));
+
+        return await OrderManager.GetOpenOrdersAsync(requesterId, orderTypeFilter, sortProperty).ConfigureAwait(false);
     }
 
     #region IObservable Implementation

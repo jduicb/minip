@@ -2,6 +2,8 @@
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Diagnostics;
+using System.Linq;
 
 namespace Helpers;
 
@@ -461,20 +463,20 @@ internal static class AdminManager
     /// The simulator worker method, periodically advancing the logical clock
     /// and running any required simulation logic from Stage 7.
     /// </summary>
-    private static void clockRunner()
+    private static async void clockRunner()
     {
         while (!s_stop)
         {
             UpdateClock(Now.AddMinutes(s_interval));
 
-            // Stage 7 - Delivery simulation logic (Fire-and-Forget)
-            _ = Task.Run(() => SimulateDeliveryAssignments());
+            // Stage 7 - Delivery simulation logic (run asynchronously and await to avoid flooding)
+            await SimulateDeliveryAssignments();
 
             try
             {
-                Thread.Sleep(1000);
+                await System.Threading.Tasks.Task.Delay(1000);
             }
-            catch (ThreadInterruptedException)
+            catch (System.Threading.Tasks.TaskCanceledException)
             {
             }
         }
@@ -484,8 +486,9 @@ internal static class AdminManager
     /// Simulates automatic delivery assignments (Stage 7).
     /// Attempts to automatically assign open orders to available couriers.
     /// Also handles busy couriers - finishing or cancelling their active deliveries.
+    /// This implementation performs network calls (distance calculation) outside locks.
     /// </summary>
-    internal static void SimulateDeliveryAssignments()
+    internal static async System.Threading.Tasks.Task SimulateDeliveryAssignments()
     {
         if (s_simulationMutex.CheckAndSetInProgress())
             return;
@@ -496,6 +499,7 @@ internal static class AdminManager
             {
                 List<DO.Courier> couriers;
                 List<DO.Delivery> deliveries;
+                List<DO.Order> orders;
                 DateTime currentClock;
                 double avgSpeedCar, avgSpeedBike, avgSpeedBicycle, avgSpeedOnFoot;
 
@@ -504,6 +508,7 @@ internal static class AdminManager
                 {
                     couriers = s_dal.Courier.ReadAll(c => c.Active).ToList();
                     deliveries = s_dal.Delivery.ReadAll().ToList();
+                    orders = s_dal.Order.ReadAll().ToList();
                     currentClock = s_dal.Config.Clock;
                     avgSpeedCar = s_dal.Config.AvgSpeedCar;
                     avgSpeedBike = s_dal.Config.AvgSpeedBike;
@@ -586,14 +591,14 @@ internal static class AdminManager
                             OrderManager.FinishDelivery(deliveryId, finishType);
                         }
 
-                        System.Diagnostics.Debug.WriteLine(
+                        Debug.WriteLine(
                             finishType == BO.DeliveryFinishType.Cancelled
                                 ? $"? Simulator: Cancelled delivery #{deliveryId}"
                                 : $"? Simulator: Finished delivery #{deliveryId} - {finishType}");
                     }
                     catch (Exception ex)
                     {
-                        System.Diagnostics.Debug.WriteLine(
+                        Debug.WriteLine(
                             $"?? Simulator: Failed to finish/cancel delivery #{deliveryId}: {ex.Message}");
                     }
                 }
@@ -623,95 +628,124 @@ internal static class AdminManager
                     if (s_rand.NextDouble() > 0.20)
                         continue;
 
-                    // Use existing BL method to get available orders for this courier
-                    // This ensures the same logic/constraints as the UI
-                    IEnumerable<BO.OpenOrderInList> availableOrders;
-                    
-                    try
-                    {
-                        lock (BlMutex)
+                    // Build available orders from DAL snapshot (no network calls here)
+                    var ordersList = orders
+                        .Where(o =>
                         {
-                            availableOrders = OrderManager.GetOpenOrders(courier.Id, null, null).ToList();
-                        }
-                    }
-                    catch
-                    {
-                        // If we can't get orders for this courier, skip to next
-                        continue;
-                    }
+                            var ordDeliveries = deliveries.Where(d => d.OrderId == o.Id).ToList();
+                            return OrderManager.CalculateOrderStatus(ordDeliveries) == BO.OrderStatus.Open;
+                        })
+                        .Select(o => new { Order = o, Address = o.OrderAddress })
+                        .ToList();
 
-                    var ordersList = availableOrders.ToList();
                     if (!ordersList.Any())
                         continue;
 
                     // Try up to 5 random orders to find a suitable match
                     const int maxAttempts = 5;
-                    BO.OpenOrderInList? selectedOrder = null;
+                    DO.Order? selectedOrder = null;
 
                     for (int attempt = 0; attempt < maxAttempts && ordersList.Any(); attempt++)
                     {
-                        var order = ordersList[s_rand.Next(ordersList.Count)];
+                        var item = ordersList[s_rand.Next(ordersList.Count)];
+                        var order = item.Order;
 
                         // Check if order is still available (wasn't just assigned)
-                        // Read deliveries inside lock, calculate status outside
                         List<DO.Delivery> latestDeliveries;
                         lock (BlMutex)
                         {
-                            latestDeliveries = s_dal.Delivery.ReadAll(d => d.OrderId == order.OrderId).ToList();
+                            latestDeliveries = s_dal.Delivery.ReadAll(d => d.OrderId == order.Id).ToList();
                         }
-                        
+
                         var status = OrderManager.CalculateOrderStatus(latestDeliveries);
                         bool stillAvailable = (status == BO.OrderStatus.Open);
 
                         if (!stillAvailable)
                         {
-                            ordersList.Remove(order);
+                            ordersList.Remove(item);
                             continue;
                         }
 
-                        // Found a suitable order
-                        selectedOrder = order;
-                        break;
-                    }
-
-                    if (selectedOrder == null)
-                        continue;
-
-                    // Create delivery under short lock to protect DAL
-                    try
-                    {
-                        lock (BlMutex)
+                        // Compute distance asynchronously OUTSIDE lock
+                        double? distance = null;
+                        try
                         {
-                            // Double-check order is still available before creating delivery
-                            var checkDeliveries = s_dal.Delivery.ReadAll(d => d.OrderId == selectedOrder.OrderId).ToList();
-                            var checkStatus = OrderManager.CalculateOrderStatus(checkDeliveries);
-                        
-                            if (checkStatus != BO.OrderStatus.Open)
-                                continue;
-
-                            var config = s_dal.Config;
-                            var delivery = new DO.Delivery
+                            var config = GetConfig();
+                            if (!string.IsNullOrWhiteSpace(config.CompanyAddress))
                             {
-                                OrderId = selectedOrder.OrderId,
-                                CourierId = courier.Id,
-                                TypeOfDelivery = (DO.DeliveryType)selectedOrder.OrderType,
-                                TimeStartOfDelivery = config.Clock,
-                                Distance = selectedOrder.ActualDistance,
-                                StatusOfTheEndDelivery = DO.DeliveryStatus.Created,
-                                TimeEndOfDelivery = null
-                            };
-
-                            s_dal.Delivery.Create(delivery);
+                                distance = await Tools.GetDistanceAsync(
+                                    config.CompanyAddress,
+                                    order.OrderAddress,
+                                    (BO.DeliveryType)courier.TypeOfVehicle).ConfigureAwait(false);
+                            }
+                        }
+                        catch
+                        {
+                            distance = null;
                         }
 
-                        couriersToNotify.Add(courier.Id);
-                        ordersToNotify.Add(selectedOrder.OrderId);
+                        // If distance could not be calculated or it's beyond courier/config limits, skip
+                        if (!distance.HasValue)
+                        {
+                            ordersList.Remove(item);
+                            continue;
+                        }
 
-                        System.Diagnostics.Debug.WriteLine($"🚚 Simulator: Assigned Order #{selectedOrder.OrderId} to Courier #{courier.Id}");
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"⚠️ Simulator: Failed to assign order #{selectedOrder.OrderId}: {ex.Message}");
+                        var cfg = GetConfig();
+                        if (courier.MaxDistance.HasValue && distance.Value > courier.MaxDistance.Value)
+                        {
+                            ordersList.Remove(item);
+                            continue;
+                        }
+
+                        if (cfg.MaxDeliveryDistance.HasValue && distance.Value > cfg.MaxDeliveryDistance.Value)
+                        {
+                            ordersList.Remove(item);
+                            continue;
+                        }
+
+                        // Found suitable order
+                        selectedOrder = order;
+                        var selectedDistance = distance.Value;
+
+                        // Create delivery under short lock to protect DAL
+                        try
+                        {
+                            lock (BlMutex)
+                            {
+                                // Double-check order is still available before creating delivery
+                                var checkDeliveries = s_dal.Delivery.ReadAll(d => d.OrderId == selectedOrder.Id).ToList();
+                                var checkStatus = OrderManager.CalculateOrderStatus(checkDeliveries);
+
+                                if (checkStatus != BO.OrderStatus.Open)
+                                    continue;
+
+                                var config = s_dal.Config;
+                                var delivery = new DO.Delivery
+                                {
+                                    OrderId = selectedOrder.Id,
+                                    CourierId = courier.Id,
+                                    TypeOfDelivery = (DO.DeliveryType)selectedOrder.TypeOfOrder,
+                                    TimeStartOfDelivery = config.Clock,
+                                    Distance = selectedDistance,
+                                    StatusOfTheEndDelivery = DO.DeliveryStatus.Created,
+                                    TimeEndOfDelivery = null
+                                };
+
+                                s_dal.Delivery.Create(delivery);
+                            }
+
+                            couriersToNotify.Add(courier.Id);
+                            ordersToNotify.Add(selectedOrder.Id);
+
+                            Debug.WriteLine($"🚚 Simulator: Assigned Order #{selectedOrder.Id} to Courier #{courier.Id}");
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.WriteLine($"⚠️ Simulator: Failed to assign order #{selectedOrder.Id}: {ex.Message}");
+                        }
+
+                        break; // assigned one order to this courier
                     }
                 }
 
@@ -720,7 +754,7 @@ internal static class AdminManager
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"⚠️ Simulator error: {ex.Message}");
+                Debug.WriteLine($"⚠️ Simulator error: {ex.Message}");
             }
         }
         finally
