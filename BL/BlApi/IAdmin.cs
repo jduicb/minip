@@ -10,14 +10,12 @@ public interface IAdmin
     /// Resets the entire database to empty state.
     /// </summary>
     /// <param name="requesterId">ID of user performing the reset.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
     void ResetDB(int requesterId);
 
     /// <summary>
     /// Initializes the database with sample data for testing or demonstration.
     /// </summary>
     /// <param name="requesterId">ID of user performing initialization.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
     void InitializeDB(int requesterId);
 
     /// <summary>
@@ -34,7 +32,6 @@ public interface IAdmin
     /// </summary>
     /// <param name="requesterId">ID of user advancing the clock.</param>
     /// <param name="timeUnit">Unit of time to advance.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
     void AdvanceClock(int requesterId, BO.TimeUnit timeUnit);
 
     /// <summary>
@@ -51,8 +48,6 @@ public interface IAdmin
     /// </summary>
     /// <param name="requesterId">ID of user updating configuration.</param>
     /// <param name="config">Configuration object with new values.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when configuration values are invalid.</exception>
     void SetConfig(int requesterId, BO.Config config);
 
     /// <summary>
@@ -63,7 +58,6 @@ public interface IAdmin
     /// <returns>
     /// Value of the configuration variable.
     /// </returns>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
     object GetConfigVariable(int requesterId, BO.ConfigVariable configVarName);
 
     /// <summary>
@@ -72,8 +66,6 @@ public interface IAdmin
     /// <param name="requesterId">ID of user setting the variable.</param>
     /// <param name="configVarName">Name of the configuration variable.</param>
     /// <param name="value">New value for the configuration variable.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when value is invalid for the variable.</exception>
     void SetConfigVariable(int requesterId, BO.ConfigVariable configVarName, object value);
 
     #region Stage 5 - Observer Methods
@@ -111,7 +103,6 @@ public interface IAdmin
     /// The simulator advances the system clock and triggers automatic delivery assignments.
     /// </summary>
     /// <param name="interval">Clock update interval in minutes.</param>
-    /// <exception cref="BO.BlInvalidOperationException">Thrown when simulator is already running.</exception>
     void StartSimulator(int interval); //stage 7
 
     /// <summary>
@@ -123,7 +114,9 @@ public interface IAdmin
     /// Gets whether the simulator is currently running.
     /// Used by UI to disable admin operations during simulation.
     /// </summary>
-    /// <returns>True if simulator is running, false otherwise.</returns>
+    /// <returns>
+    /// True if simulator is running; otherwise, false.
+    /// </returns>
     bool IsSimulatorRunning(); //stage 7
 
     /// <summary>

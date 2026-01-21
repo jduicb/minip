@@ -14,8 +14,7 @@ internal class AdminImplementation : IAdmin
     /// Resets the entire database to empty state (clears all data).
     /// Requires admin privileges.
     /// </summary>
-    /// <param name="requesterId">ID of user performing the reset (must be admin)</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
+    /// <param name="requesterId">ID of user performing the reset (must be admin).</param>
     public void ResetDB(int requesterId)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -29,8 +28,7 @@ internal class AdminImplementation : IAdmin
     /// Calls DalTest.Initialization.Do() to populate data.
     /// Requires admin privileges.
     /// </summary>
-    /// <param name="requesterId">ID of user performing initialization (must be admin)</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
+    /// <param name="requesterId">ID of user performing initialization (must be admin).</param>
     public void InitializeDB(int requesterId)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -43,8 +41,10 @@ internal class AdminImplementation : IAdmin
     /// Retrieves the current system clock value.
     /// No authorization required - any user can view the clock.
     /// </summary>
-    /// <param name="requesterId">ID of user requesting clock (any authenticated user)</param>
-    /// <returns>Current system DateTime from IConfig.Clock</returns>
+    /// <param name="requesterId">ID of user requesting clock (any authenticated user).</param>
+    /// <returns>
+    /// Current system DateTime from IConfig.Clock.
+    /// </returns>
     public DateTime GetClock(int requesterId)
     {
         // No authorization needed - any user can view the clock
@@ -56,10 +56,11 @@ internal class AdminImplementation : IAdmin
     /// Triggers periodic updates (courier inactivity checks, etc.) via AdminManager.UpdateClock.
     /// Requires admin privileges.
     /// </summary>
-    /// <param name="requesterId">ID of user advancing the clock (must be admin)</param>
-    /// <param name="timeUnit">Unit of time to advance (Minute, Hour, Day, Week)</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when timeUnit is invalid</exception>
+    /// <param name="requesterId">ID of user advancing the clock (must be admin).</param>
+    /// <param name="timeUnit">Unit of time to advance (Minute, Hour, Day, Week).</param>
+    /// <exception cref="BO.BlInvalidArgumentException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public void AdvanceClock(int requesterId, BO.TimeUnit timeUnit)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -84,8 +85,10 @@ internal class AdminImplementation : IAdmin
     /// Retrieves all current configuration values for the system.
     /// No authorization required - any user can view configuration.
     /// </summary>
-    /// <param name="requesterId">ID of user requesting configuration (any authenticated user)</param>
-    /// <returns>Configuration object with all current settings</returns>
+    /// <param name="requesterId">ID of user requesting configuration (any authenticated user).</param>
+    /// <returns>
+    /// Configuration object with all current settings.
+    /// </returns>
     public BO.Config GetConfig(int requesterId)
     {
         // No authorization needed - any user can view configuration
@@ -97,10 +100,11 @@ internal class AdminImplementation : IAdmin
     /// Validates all configuration values before applying changes.
     /// Requires admin privileges.
     /// </summary>
-    /// <param name="requesterId">ID of user updating configuration (must be admin)</param>
-    /// <param name="config">Configuration object with new values</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when configuration values are invalid</exception>
+    /// <param name="requesterId">ID of user updating configuration (must be admin).</param>
+    /// <param name="config">Configuration object with new values.</param>
+    /// <exception cref="BO.BlInvalidArgumentException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public void SetConfig(int requesterId, BO.Config config)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -116,8 +120,10 @@ internal class AdminImplementation : IAdmin
     /// All time span values must be non-negative.
     /// Max delivery distance (if set) must be positive.
     /// </summary>
-    /// <param name="config">Configuration to validate</param>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when any validation fails</exception>
+    /// <param name="config">Configuration to validate.</param>
+    /// <exception cref="BO.BlInvalidArgumentException">
+    /// Thrown when input is invalid.
+    /// </exception>
     private static void ValidateConfig(BO.Config config)
     {
         if (config.AvgSpeedCar <= 0)
@@ -143,11 +149,14 @@ internal class AdminImplementation : IAdmin
     /// Maps ConfigVariable enum to the corresponding Config property.
     /// Requires admin privileges.
     /// </summary>
-    /// <param name="requesterId">ID of user requesting the variable (must be admin)</param>
-    /// <param name="configVarName">Name of the configuration variable</param>
-    /// <returns>Value of the configuration variable as object</returns>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when configVarName is invalid</exception>
+    /// <param name="requesterId">ID of user requesting the variable (must be admin).</param>
+    /// <param name="configVarName">Name of the configuration variable.</param>
+    /// <returns>
+    /// Value of the configuration variable as object.
+    /// </returns>
+    /// <exception cref="BO.BlInvalidArgumentException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public object GetConfigVariable(int requesterId, BO.ConfigVariable configVarName)
     {
         AdminManager.VerifyAdmin(requesterId);
@@ -173,12 +182,12 @@ internal class AdminImplementation : IAdmin
     /// Validates the value according to the variable type before applying.
     /// Requires admin privileges.
     /// </summary>
-    /// <param name="requesterId">ID of user setting the variable (must be admin)</param>
-    /// <param name="configVarName">Name of the configuration variable</param>
-    /// <param name="value">New value for the configuration variable</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when value is invalid for the variable</exception>
-    /// <exception cref="BO.BlInvalidAddressException">Thrown when company address cannot be geocoded</exception>
+    /// <param name="requesterId">ID of user setting the variable (must be admin).</param>
+    /// <param name="configVarName">Name of the configuration variable.</param>
+    /// <param name="value">New value for the configuration variable.</param>
+    /// <exception cref="BO.BlInvalidArgumentException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public void SetConfigVariable(int requesterId, BO.ConfigVariable configVarName, object value)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -293,7 +302,12 @@ internal class AdminImplementation : IAdmin
     /// Starts the delivery simulator with specified time interval.
     /// </summary>
     /// <param name="interval">Clock update interval in minutes.</param>
-    /// <exception cref="BO.BlInvalidOperationException">Thrown when simulator is already running.</exception>
+    /// <exception cref="BO.BlInvalidOperationException">
+    /// Thrown when input is invalid.
+    /// </exception>
+    /// <exception cref="BO.BlInvalidArgumentException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public void StartSimulator(int interval)
     {
         try
@@ -321,7 +335,9 @@ internal class AdminImplementation : IAdmin
     /// <summary>
     /// Gets whether the simulator is currently running.
     /// </summary>
-    /// <returns>True if simulator is running, false otherwise.</returns>
+    /// <returns>
+    /// True if simulator is running; otherwise, false.
+    /// </returns>
     public bool IsSimulatorRunning()
     {
         return AdminManager.IsSimulatorRunning;

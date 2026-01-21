@@ -12,6 +12,10 @@ internal static class DeliveryManager
     /// <summary>
     /// Calculates the average time required for a courier to complete deliveries.
     /// </summary>
+    /// <param name="courierId">Courier id.</param>
+    /// <returns>
+    /// The average completion time, or null when unavailable.
+    /// </returns>
     internal static TimeSpan? GetAverageCompletionTime(int courierId)
     {
         List<DO.Delivery> deliveries;
@@ -37,6 +41,10 @@ internal static class DeliveryManager
     /// <summary>
     /// Calculates the success rate of a courier's deliveries (percentage of delivered vs total).
     /// </summary>
+    /// <param name="courierId">Courier id.</param>
+    /// <returns>
+    /// The success rate percentage, or null when unavailable.
+    /// </returns>
     internal static double? GetSuccessRate(int courierId)
     {
         List<DO.Delivery> allDeliveries;
@@ -59,6 +67,13 @@ internal static class DeliveryManager
     /// <summary>
     /// Calculates the total distance covered by a courier in all their completed deliveries.
     /// </summary>
+    /// <param name="courierId">Courier id.</param>
+    /// <returns>
+    /// The total distance.
+    /// </returns>
+    /// <exception cref="BlDoesNotExistException">
+    /// Thrown when input is invalid.
+    /// </exception>
     internal static double GetTotalDistance(int courierId)
     {
         DO.Courier courier;
@@ -115,6 +130,10 @@ internal static class DeliveryManager
     /// <summary>
     /// Checks if a currently active delivery is running late based on the system configuration.
     /// </summary>
+    /// <param name="deliveryId">Delivery id.</param>
+    /// <returns>
+    /// True if the delivery is late; otherwise, false.
+    /// </returns>
     internal static bool IsDeliveryLate(int deliveryId)
     {
         DO.Delivery? delivery;
@@ -145,6 +164,9 @@ internal static class DeliveryManager
     /// <summary>
     /// Retrieves a list of IDs for all currently active deliveries.
     /// </summary>
+    /// <returns>
+    /// Active delivery ids.
+    /// </returns>
     internal static IEnumerable<int> GetActiveDeliveryIds()
     {
         lock (AdminManager.BlMutex) //stage 7
@@ -159,6 +181,10 @@ internal static class DeliveryManager
     /// <summary>
     /// Checks if a courier has any delivery history (used for deletion validation).
     /// </summary>
+    /// <param name="courierId">Courier id.</param>
+    /// <returns>
+    /// True if delivery history exists; otherwise, false.
+    /// </returns>
     internal static bool HasDeliveryHistory(int courierId)
     {
         lock (AdminManager.BlMutex) //stage 7
@@ -168,4 +194,3 @@ internal static class DeliveryManager
         }
     }
 }
-

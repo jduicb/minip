@@ -14,8 +14,6 @@ public interface ICourier : IObservable
     /// <returns>
     /// Authenticated user role and ID.
     /// </returns>
-    /// <exception cref="BO.BlInvalidCredentialsException">Thrown when credentials are invalid.</exception>
-    /// <exception cref="BO.BlUserInactiveException">Thrown when courier account is inactive.</exception>
     (BO.UserRole role, int id) Login(int id, string? password = null);
 
     /// <summary>
@@ -27,7 +25,6 @@ public interface ICourier : IObservable
     /// <returns>
     /// Enumerable collection of courier list items with calculated statistics.
     /// </returns>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
     IEnumerable<BO.CourierInList> GetCourierList(
         int requesterId,
         bool? isActiveFilter = null,
@@ -41,8 +38,6 @@ public interface ICourier : IObservable
     /// <returns>
     /// Full courier details including statistics and current order.
     /// </returns>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester lacks permission.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found.</exception>
     BO.Courier GetCourierDetails(int requesterId, int courierId);
 
     /// <summary>
@@ -50,10 +45,6 @@ public interface ICourier : IObservable
     /// </summary>
     /// <param name="requesterId">ID of user performing the update.</param>
     /// <param name="courierToUpdate">Courier object with updated values.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester lacks permission.</exception>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when validation fails.</exception>
-    /// <exception cref="BO.BlCourierBusyException">Thrown when delivery type changes while courier has an active delivery.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found.</exception>
     void UpdateCourier(int requesterId, BO.Courier courierToUpdate);
 
     /// <summary>
@@ -61,9 +52,6 @@ public interface ICourier : IObservable
     /// </summary>
     /// <param name="requesterId">ID of user performing deletion.</param>
     /// <param name="courierId">ID of courier to delete.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
-    /// <exception cref="BO.BlCourierHasHistoryException">Thrown when courier has delivery history.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found.</exception>
     void DeleteCourier(int requesterId, int courierId);
 
     /// <summary>
@@ -71,8 +59,5 @@ public interface ICourier : IObservable
     /// </summary>
     /// <param name="requesterId">ID of user adding the courier.</param>
     /// <param name="newCourier">Courier object with initial values.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when validation fails.</exception>
-    /// <exception cref="BO.BlAlreadyExistsException">Thrown when courier ID already exists.</exception>
     void AddCourier(int requesterId, BO.Courier newCourier);
 }
