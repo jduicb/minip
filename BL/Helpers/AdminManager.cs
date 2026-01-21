@@ -8,7 +8,7 @@ using System.Linq;
 namespace Helpers;
 
 /// <summary>
-/// Internal BL manager for all Application's Configuration Variables and Clock logic policies
+/// Internal BL manager for all application's configuration variables and clock logic policies.
 /// </summary>
 internal static class AdminManager
 {
@@ -18,8 +18,10 @@ internal static class AdminManager
     /// <summary>
     /// Checks if the requester ID matches the admin ID from configuration.
     /// </summary>
-    /// <param name="requesterId">ID to verify</param>
-    /// <returns>True if requester is admin, false otherwise</returns>
+    /// <param name="requesterId">ID to verify.</param>
+    /// <returns>
+    /// True if requester is admin; otherwise, false.
+    /// </returns>
     internal static bool IsAdmin(int requesterId)
     {
         return requesterId == s_dal.Config.ManagerId;
@@ -28,8 +30,10 @@ internal static class AdminManager
     /// <summary>
     /// Verifies that the requester is an admin, throws exception if not.
     /// </summary>
-    /// <param name="requesterId">ID to verify</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin</exception>
+    /// <param name="requesterId">ID to verify.</param>
+    /// <exception cref="BO.BlAuthorizationException">
+    /// Thrown when input is invalid.
+    /// </exception>
     internal static void VerifyAdmin(int requesterId)
     {
         if (!IsAdmin(requesterId))
@@ -54,12 +58,12 @@ internal static class AdminManager
     }
 
     /// <summary>
-    /// Event for config update observers (Stage 5 - UI updates)
+    /// Event for config update observers (Stage 5 - UI updates).
     /// </summary>
     internal static event Action? ConfigUpdatedObservers;
 
     /// <summary>
-    /// Event for clock update observers (Stage 5 - UI updates)
+    /// Event for clock update observers (Stage 5 - UI updates).
     /// </summary>
     internal static event Action? ClockUpdatedObservers;
 
@@ -67,8 +71,10 @@ internal static class AdminManager
     /// Method to update application's clock from any BL class as may be required.
     /// Thread-safe via lock mechanism.
     /// </summary>
-    /// <param name="newClock">updated clock value</param>
-    /// <exception cref="BlInvalidArgumentException">Thrown when newClock is invalid (goes backwards or unreasonable)</exception>
+    /// <param name="newClock">Updated clock value.</param>
+    /// <exception cref="BlInvalidArgumentException">
+    /// Thrown when input is invalid.
+    /// </exception>
     internal static void UpdateClock(DateTime newClock)
     {
         DateTime oldClock;
@@ -114,6 +120,9 @@ internal static class AdminManager
     /// Method for providing current configuration variables values for any BL class that may need it.
     /// Thread-safe via lock mechanism to prevent race conditions during Stage 7 simulator integration.
     /// </summary>
+    /// <returns>
+    /// The current configuration values.
+    /// </returns>
     internal static BO.Config GetConfig()
     {
         lock (s_configLock)
@@ -142,6 +151,7 @@ internal static class AdminManager
     /// Method for setting current configuration variables values for any BL class that may need it.
     /// Thread-safe via lock mechanism to prevent race conditions during Stage 7 simulator integration.
     /// </summary>
+    /// <param name="configuration">Configuration to apply.</param>
     internal static void SetConfig(BO.Config configuration)
     {
         ThrowOnSimulatorIsRunning();
@@ -268,8 +278,10 @@ internal static class AdminManager
     /// <summary>
     /// Validates configuration values according to business logic constraints.
     /// </summary>
-    /// <param name="configuration">Configuration to validate</param>
-    /// <exception cref="BlInvalidArgumentException">Thrown when any configuration value is invalid</exception>
+    /// <param name="configuration">Configuration to validate.</param>
+    /// <exception cref="BlInvalidArgumentException">
+    /// Thrown when input is invalid.
+    /// </exception>
     private static void ValidateConfiguration(BO.Config configuration)
     {
         if (configuration == null)
@@ -311,8 +323,13 @@ internal static class AdminManager
     }
 
     /// <summary>
-    /// Helper method to ensure speed values are positive
+    /// Helper method to ensure speed values are positive.
     /// </summary>
+    /// <param name="speed">Speed value.</param>
+    /// <param name="propertyName">Property name.</param>
+    /// <exception cref="BlInvalidArgumentException">
+    /// Thrown when input is invalid.
+    /// </exception>
     private static void EnsurePositiveSpeed(double speed, string propertyName)
     {
         if (speed <= 0)
@@ -321,8 +338,13 @@ internal static class AdminManager
     }
 
     /// <summary>
-    /// Helper method to ensure TimeSpan values are non-negative
+    /// Helper method to ensure TimeSpan values are non-negative.
     /// </summary>
+    /// <param name="value">Time span value.</param>
+    /// <param name="propertyName">Property name.</param>
+    /// <exception cref="BlInvalidArgumentException">
+    /// Thrown when input is invalid.
+    /// </exception>
     private static void EnsureNonNegativeTimeSpan(TimeSpan value, string propertyName)
     {
         if (value < TimeSpan.Zero)
@@ -331,7 +353,7 @@ internal static class AdminManager
     }
 
     /// <summary>
-    /// Resets the database to empty state
+    /// Resets the database to empty state.
     /// </summary>
     internal static void ResetDB()
     {
@@ -374,29 +396,29 @@ internal static class AdminManager
 
     #region Stage 7 base
 
-    /// <summary>    
-    /// Mutex to use from BL methods to get mutual exclusion while the simulator is running
+    /// <summary>
+    /// Mutex to use from BL methods to get mutual exclusion while the simulator is running.
     /// </summary>
     internal static readonly object BlMutex = new();
 
     /// <summary>
-    /// The thread of the simulator
+    /// The thread of the simulator.
     /// </summary>
     private static volatile Thread? s_thread;
 
     /// <summary>
-    /// The interval for clock updating in minutes (default value is 1, will be set on Start())    
+    /// The interval for clock updating in minutes (default value is 1, will be set on Start()).
     /// </summary>
     private static int s_interval = 1;
 
     /// <summary>
-    /// The flag that signs whether simulator is running
+    /// The flag that signs whether simulator is running.
     /// </summary>
     private static volatile bool s_stop = false;
 
 
     /// <summary>
-    /// Shared random instance for simulator (thread-safe in .NET 6+)
+    /// Shared random instance for simulator (thread-safe in .NET 6+).
     /// </summary>
     private static readonly Random s_rand = Random.Shared;
 
@@ -404,7 +426,7 @@ internal static class AdminManager
     private static readonly AsyncMutex s_simulationMutex = new();
 
     /// <summary>
-    /// Event for simulator state changes (Stage 7 - UI updates)
+    /// Event for simulator state changes (Stage 7 - UI updates).
     /// </summary>
     internal static event Action? SimulatorStateChanged;
 
@@ -418,6 +440,9 @@ internal static class AdminManager
     /// Throws a temporary-availability exception if the simulator is running.
     /// Can be called from BL operations that must not run in parallel with the simulator.
     /// </summary>
+    /// <exception cref="BO.BlTemporaryNotAvailableException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public static void ThrowOnSimulatorIsRunning()
     {
         if (s_thread is not null)
@@ -428,6 +453,8 @@ internal static class AdminManager
     /// Helper method to notify observers about updated couriers and orders.
     /// Called outside locks to prevent deadlocks.
     /// </summary>
+    /// <param name="couriersToNotify">Courier ids to notify.</param>
+    /// <param name="ordersToNotify">Order ids to notify.</param>
     private static void NotifyObservers(List<int> couriersToNotify, List<int> ordersToNotify)
     {
         foreach (var id in couriersToNotify)
@@ -448,8 +475,12 @@ internal static class AdminManager
     /// Starts the simulator thread with the specified clock update interval.
     /// </summary>
     /// <param name="interval">Clock update interval in minutes.</param>
-    /// <exception cref="InvalidOperationException">Thrown if simulator is already running.</exception>
-    /// <exception cref="ArgumentException">Thrown if interval is non-positive.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when input is invalid.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// Thrown when input is invalid.
+    /// </exception>
     internal static void Start(int interval)
     {
         if (s_thread is not null)

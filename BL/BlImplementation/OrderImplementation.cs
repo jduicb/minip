@@ -17,7 +17,6 @@ internal class OrderImplementation : IOrder
     /// <returns>
     /// Summary counts grouped by status and schedule status.
     /// </returns>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
     public Dictionary<string, int> GetOrderSummary(int requesterId)
     {
         AdminManager.VerifyAdmin(requesterId);
@@ -34,7 +33,6 @@ internal class OrderImplementation : IOrder
     /// <returns>
     /// Enumerable collection of order list items with calculated statuses.
     /// </returns>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
     public IEnumerable<BO.OrderInList> GetOrderList(
         int requesterId,
         BO.OrderFilterProperty? filterProperty = null,
@@ -53,8 +51,6 @@ internal class OrderImplementation : IOrder
     /// <returns>
     /// Full order details including deliveries and calculated statuses.
     /// </returns>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when order is not found.</exception>
     public BO.Order GetOrderDetails(int requesterId, int orderId)
     {
         AdminManager.VerifyAdmin(requesterId);
@@ -66,11 +62,6 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="requesterId">ID of user performing the update.</param>
     /// <param name="orderToUpdate">Order object with updated values.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when validation fails.</exception>
-    /// <exception cref="BO.BlInvalidAddressException">Thrown when address geocoding fails.</exception>
-    /// <exception cref="BO.BlOrderCannotBeUpdatedException">Thrown when order is not in "Open" status.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when order is not found.</exception>
     public void UpdateOrder(int requesterId, BO.Order orderToUpdate)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -82,6 +73,8 @@ internal class OrderImplementation : IOrder
     /// <summary>
     /// Updates an existing order's information (async version - non-blocking).
     /// </summary>
+    /// <param name="requesterId">ID of user performing the update.</param>
+    /// <param name="orderToUpdate">Order object with updated values.</param>
     public async Task UpdateOrderAsync(int requesterId, BO.Order orderToUpdate)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -95,9 +88,6 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="requesterId">ID of user performing cancellation.</param>
     /// <param name="orderId">ID of order to cancel.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
-    /// <exception cref="BO.BlInvalidOperationException">Thrown when the order cannot be cancelled.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when order is not found.</exception>
     public void CancelOrder(int requesterId, int orderId)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -111,7 +101,9 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="requesterId">ID of user attempting deletion.</param>
     /// <param name="orderId">ID of order to delete.</param>
-    /// <exception cref="BO.BlOperationNotSupportedException">Always thrown.</exception>
+    /// <exception cref="BO.BlOperationNotSupportedException">
+    /// Always thrown.
+    /// </exception>
     public void DeleteOrder(int requesterId, int orderId)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -124,9 +116,6 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="requesterId">ID of user adding the order.</param>
     /// <param name="newOrder">Order object with initial values.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when validation fails.</exception>
-    /// <exception cref="BO.BlInvalidAddressException">Thrown when address geocoding fails.</exception>
     public void AddOrder(int requesterId, BO.Order newOrder)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -140,9 +129,6 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="requesterId">ID of user adding the order.</param>
     /// <param name="newOrder">Order object with initial values.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not admin.</exception>
-    /// <exception cref="BO.BlInvalidArgumentException">Thrown when validation fails.</exception>
-    /// <exception cref="BO.BlInvalidAddressException">Thrown when address geocoding fails.</exception>
     public async Task AddOrderAsync(int requesterId, BO.Order newOrder)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -157,9 +143,12 @@ internal class OrderImplementation : IOrder
     /// <param name="requesterId">ID of courier finishing the delivery.</param>
     /// <param name="deliveryId">ID of the delivery to finish.</param>
     /// <param name="finishType">How the delivery concluded.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not the assigned courier.</exception>
-    /// <exception cref="BO.BlInvalidOperationException">Thrown when delivery is already finished.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when delivery is not found.</exception>
+    /// <exception cref="BO.BlAuthorizationException">
+    /// Thrown when input is invalid.
+    /// </exception>
+    /// <exception cref="BO.BlDoesNotExistException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public void FinishDelivery(int requesterId, int deliveryId, BO.DeliveryFinishType finishType)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -181,11 +170,12 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="requesterId">ID of courier selecting the order.</param>
     /// <param name="orderId">ID of order to deliver.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not an active courier.</exception>
-    /// <exception cref="BO.BlCourierBusyException">Thrown when courier already has an active delivery.</exception>
-    /// <exception cref="BO.BlOrderNotAvailableException">Thrown when order is not in "Open" status.</exception>
-    /// <exception cref="BO.BlDistanceCalculationFailedException">Thrown when route distance calculation fails.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when order or courier is not found.</exception>
+    /// <exception cref="BO.BlAuthorizationException">
+    /// Thrown when input is invalid.
+    /// </exception>
+    /// <exception cref="BO.BlDoesNotExistException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public void SelectOrderForDelivery(int requesterId, int orderId)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -211,11 +201,12 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="requesterId">ID of courier selecting the order.</param>
     /// <param name="orderId">ID of order to deliver.</param>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not an active courier.</exception>
-    /// <exception cref="BO.BlCourierBusyException">Thrown when courier already has an active delivery.</exception>
-    /// <exception cref="BO.BlOrderNotAvailableException">Thrown when order is not in "Open" status.</exception>
-    /// <exception cref="BO.BlDistanceCalculationFailedException">Thrown when route distance calculation fails.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when order or courier is not found.</exception>
+    /// <exception cref="BO.BlAuthorizationException">
+    /// Thrown when input is invalid.
+    /// </exception>
+    /// <exception cref="BO.BlDoesNotExistException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public async Task SelectOrderForDeliveryAsync(int requesterId, int orderId)
     {
         AdminManager.ThrowOnSimulatorIsRunning(); //stage 7
@@ -250,8 +241,12 @@ internal class OrderImplementation : IOrder
     /// <returns>
     /// Enumerable collection of closed delivery records.
     /// </returns>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester lacks permission.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found.</exception>
+    /// <exception cref="BO.BlAuthorizationException">
+    /// Thrown when input is invalid.
+    /// </exception>
+    /// <exception cref="BO.BlDoesNotExistException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesForCourier(
         int requesterId,
         int courierId,
@@ -282,8 +277,9 @@ internal class OrderImplementation : IOrder
     /// <returns>
     /// Enumerable collection of open orders with calculated distances and estimated times.
     /// </returns>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not a courier.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found.</exception>
+    /// <exception cref="BO.BlDoesNotExistException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourier(
         int requesterId,
         BO.OrderType? orderTypeFilter = null,
@@ -312,8 +308,9 @@ internal class OrderImplementation : IOrder
     /// <returns>
     /// Enumerable collection of open orders with calculated distances and estimated times.
     /// </returns>
-    /// <exception cref="BO.BlAuthorizationException">Thrown when requester is not a courier.</exception>
-    /// <exception cref="BO.BlDoesNotExistException">Thrown when courier is not found.</exception>
+    /// <exception cref="BO.BlDoesNotExistException">
+    /// Thrown when input is invalid.
+    /// </exception>
     public async Task<IEnumerable<BO.OpenOrderInList>> GetOpenOrdersForCourierAsync(
         int requesterId,
         BO.OrderType? orderTypeFilter = null,
@@ -336,32 +333,38 @@ internal class OrderImplementation : IOrder
     #region IObservable Implementation
 
     /// <summary>
-    /// Register observer for changes in order list
+    /// Register observer for changes in order list.
     /// </summary>
+    /// <param name="listObserver">Observer action.</param>
     public void AddObserver(Action listObserver)
     {
         OrderManager.Observers.AddListObserver(listObserver);
     }
 
     /// <summary>
-    /// Register observer for changes in a specific order instance
+    /// Register observer for changes in a specific order instance.
     /// </summary>
+    /// <param name="id">Order id.</param>
+    /// <param name="observer">Observer action.</param>
     public void AddObserver(int id, Action observer)
     {
         OrderManager.Observers.AddObserver(id, observer);
     }
 
     /// <summary>
-    /// Unregister observer for changes in order list
+    /// Unregister observer for changes in order list.
     /// </summary>
+    /// <param name="listObserver">Observer action.</param>
     public void RemoveObserver(Action listObserver)
     {
         OrderManager.Observers.RemoveListObserver(listObserver);
     }
 
     /// <summary>
-    /// Unregister observer for changes in a specific order instance
+    /// Unregister observer for changes in a specific order instance.
     /// </summary>
+    /// <param name="id">Order id.</param>
+    /// <param name="observer">Observer action.</param>
     public void RemoveObserver(int id, Action observer)
     {
         OrderManager.Observers.RemoveObserver(id, observer);

@@ -7,7 +7,7 @@ using DO;
 namespace Helpers;
 
 /// <summary>
-/// Internal BL manager for Courier entity logic
+/// Internal BL manager for Courier entity logic.
 /// </summary>
 internal static class CourierManager
 {
@@ -59,8 +59,12 @@ internal static class CourierManager
     #region Validation
 
     /// <summary>
-    /// Validates Israeli ID number (must be 9 digits and pass checksum)
+    /// Validates Israeli ID number (must be 9 digits and pass checksum).
     /// </summary>
+    /// <param name="id">ID value.</param>
+    /// <returns>
+    /// True if the ID is valid; otherwise, false.
+    /// </returns>
     internal static bool IsValidIsraeliId(string? id)
     {
         if (string.IsNullOrWhiteSpace(id))
@@ -86,16 +90,24 @@ internal static class CourierManager
     }
 
     /// <summary>
-    /// Overload for backward compatibility - accepts int directly
+    /// Overload for backward compatibility - accepts int directly.
     /// </summary>
+    /// <param name="id">ID value.</param>
+    /// <returns>
+    /// True if the ID is valid; otherwise, false.
+    /// </returns>
     internal static bool IsValidIsraeliId(int id)
     {
         return IsValidIsraeliId(id.ToString());
     }
 
     /// <summary>
-    /// Validates phone number format (10 digits starting with 05)
+    /// Validates phone number format (10 digits starting with 05).
     /// </summary>
+    /// <param name="phone">Phone number.</param>
+    /// <returns>
+    /// True if the phone number is valid; otherwise, false.
+    /// </returns>
     internal static bool IsValidPhone(string phone)
     {
         if (string.IsNullOrWhiteSpace(phone))
@@ -105,8 +117,12 @@ internal static class CourierManager
     }
 
     /// <summary>
-    /// Validates email format
+    /// Validates email format.
     /// </summary>
+    /// <param name="email">Email address.</param>
+    /// <returns>
+    /// True if the email is valid; otherwise, false.
+    /// </returns>
     internal static bool IsValidEmail(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
@@ -124,8 +140,9 @@ internal static class CourierManager
     #region CRUD Operations
 
     /// <summary>
-    /// Creates a new courier in the system
+    /// Creates a new courier in the system.
     /// </summary>
+    /// <param name="courier">Courier data.</param>
     internal static void CreateCourier(BO.Courier courier)
     {
         lock (AdminManager.BlMutex) //stage 7
@@ -178,8 +195,12 @@ internal static class CourierManager
     }
 
     /// <summary>
-    /// Gets full courier details including statistics and current order
+    /// Gets full courier details including statistics and current order.
     /// </summary>
+    /// <param name="courierId">Courier id.</param>
+    /// <returns>
+    /// The courier details.
+    /// </returns>
     internal static BO.Courier GetCourier(int courierId)
     {
         lock (AdminManager.BlMutex) //stage 7
@@ -242,8 +263,9 @@ internal static class CourierManager
     }
 
     /// <summary>
-    /// Updates courier information
+    /// Updates courier information.
     /// </summary>
+    /// <param name="courier">Courier data.</param>
     internal static void UpdateCourier(BO.Courier courier)
     {
         lock (AdminManager.BlMutex) //stage 7
@@ -304,8 +326,9 @@ internal static class CourierManager
     }
 
     /// <summary>
-    /// Deletes a courier from the system
+    /// Deletes a courier from the system.
     /// </summary>
+    /// <param name="courierId">Courier id.</param>
     internal static void DeleteCourier(int courierId)
     {
         lock (AdminManager.BlMutex) //stage 7
@@ -330,8 +353,13 @@ internal static class CourierManager
     }
 
     /// <summary>
-    /// Gets list of couriers with filtering and sorting
+    /// Gets list of couriers with filtering and sorting.
     /// </summary>
+    /// <param name="isActiveFilter">Active filter value.</param>
+    /// <param name="sortProperty">Sort property.</param>
+    /// <returns>
+    /// Courier list.
+    /// </returns>
     internal static IEnumerable<BO.CourierInList> GetCourierList(bool? isActiveFilter, BO.CourierSortProperty? sortProperty)
     {
         lock (AdminManager.BlMutex) //stage 7
@@ -425,8 +453,13 @@ internal static class CourierManager
     #region Authentication
 
     /// <summary>
-    /// Authenticates a courier and returns their details
+    /// Authenticates a courier and returns their details.
     /// </summary>
+    /// <param name="id">User id.</param>
+    /// <param name="password">User password.</param>
+    /// <returns>
+    /// Authenticated user role and id.
+    /// </returns>
     internal static (BO.UserRole role, int id) Login(int id, string? password)
     {
         lock (AdminManager.BlMutex) //stage 7

@@ -36,8 +36,11 @@ static internal class Tools
     /// Returns a string with all public properties and their values of the given object.
     /// Example: "ClassName { Prop1 = val1, Prop2 = val2 }".
     /// </summary>
-    /// <typeparam name="T">Type of the object</typeparam>
-    /// <param name="obj">Object to stringify</param>
+    /// <typeparam name="T">Type of the object.</typeparam>
+    /// <param name="obj">Object to stringify.</param>
+    /// <returns>
+    /// The formatted property string.
+    /// </returns>
     internal static string ToStringProperty<T>(this T obj) where T : class
     {
         if (obj is null) return "<null>";
@@ -57,8 +60,14 @@ static internal class Tools
     /// <summary>
     /// Asynchronously gets coordinates for an address using LocationIQ.
     /// Caches results in-memory to avoid repeated network calls.
-    /// Throws BO.BlInvalidAddressException when address is invalid or cannot be geocoded.
     /// </summary>
+    /// <param name="address">Address value.</param>
+    /// <returns>
+    /// The latitude and longitude.
+    /// </returns>
+    /// <exception cref="BO.BlInvalidAddressException">
+    /// Thrown when input is invalid.
+    /// </exception>
     internal static async System.Threading.Tasks.Task<(double Latitude, double Longitude)> GetCoordinatesAsync(string? address)
     {
         if (string.IsNullOrWhiteSpace(address))
@@ -114,6 +123,12 @@ static internal class Tools
     /// Uses cached coordinates and cached route results when available.
     /// Returns null when routing cannot be determined.
     /// </summary>
+    /// <param name="fromAddress">From address.</param>
+    /// <param name="toAddress">To address.</param>
+    /// <param name="deliveryType">Delivery type.</param>
+    /// <returns>
+    /// The distance in kilometers, or null when unavailable.
+    /// </returns>
     internal static async System.Threading.Tasks.Task<double?> GetDistanceAsync(string? fromAddress, string? toAddress, BO.DeliveryType deliveryType)
     {
         if (string.IsNullOrWhiteSpace(fromAddress) || string.IsNullOrWhiteSpace(toAddress))
@@ -187,8 +202,10 @@ static internal class Tools
     /// <summary>
     /// Converts degrees to radians.
     /// </summary>
-    /// <param name="degrees">Angle in degrees</param>
-    /// <returns>Angle in radians</returns>
+    /// <param name="degrees">Angle in degrees.</param>
+    /// <returns>
+    /// Angle in radians.
+    /// </returns>
     private static double ToRadians(double degrees)
     {
         return degrees * Math.PI / 180.0;
@@ -200,6 +217,10 @@ static internal class Tools
     /// Returns null coordinates (0,0) if address is not in cache.
     /// For actual geocoding, use GetCoordinatesAsync.
     /// </summary>
+    /// <param name="address">Address value.</param>
+    /// <returns>
+    /// The latitude and longitude.
+    /// </returns>
     internal static (double Latitude, double Longitude) GetCoordinates(string? address)
     {
         // Return default coordinates when address is empty or not provided
@@ -218,6 +239,13 @@ static internal class Tools
     /// <summary>
     /// Re-add Haversine air distance implementation for synchronous callers.
     /// </summary>
+    /// <param name="lat1">Start latitude.</param>
+    /// <param name="lon1">Start longitude.</param>
+    /// <param name="lat2">End latitude.</param>
+    /// <param name="lon2">End longitude.</param>
+    /// <returns>
+    /// The distance in kilometers.
+    /// </returns>
     internal static double GetAirDistance(double lat1, double lon1, double lat2, double lon2)
     {
         const double R = 6371; // Earth's radius in km
@@ -240,6 +268,12 @@ static internal class Tools
     /// Returns null if distance is not in cache.
     /// For actual routing, use GetDistanceAsync.
     /// </summary>
+    /// <param name="fromAddress">From address.</param>
+    /// <param name="toAddress">To address.</param>
+    /// <param name="deliveryType">Delivery type.</param>
+    /// <returns>
+    /// The cached distance in kilometers, or null when unavailable.
+    /// </returns>
     internal static double? GetDistance(string? fromAddress, string? toAddress, BO.DeliveryType deliveryType)
     {
         if (string.IsNullOrWhiteSpace(fromAddress) || string.IsNullOrWhiteSpace(toAddress))
