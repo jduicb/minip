@@ -22,7 +22,7 @@
 ┌─────────────────────────────────────┐
 │         PL (WPF Application)        │
 │    Admin │ Courier │ Order Views    │
-└───────────────────┬─────────────────┘
+└───────────────────┬───────────��─────┘
                     │
 ┌───────────────────▼─────────────────┐
 │       BL (Business Logic Layer)     │
@@ -78,39 +78,40 @@
 | **Abstract Factory** | בחירה בין DalList/DalXml |
 
 ---
+
 ## 🔧 תוספות שבוצעו (עם קישור לשורות וניקוד)
 
-* **שימוש נכון ומלא ב-TryParse בתוכניות בדיקה** *(1 נק׳)* –
-  [LoginWindow.xaml.cs#L91-L95](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/LoginWindow.xaml.cs#L91-L95)
+* **שימוש נכון ומלא ב-TryParse בתוכניות בדיקה** *(1 נק׳)* –  
+  [PL/LoginWindow.xaml.cs#L105-L109](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/PL/LoginWindow.xaml.cs#L105-L109)
 
-* **הוספת תכונת סיסמא (בשכבת הנתונים)** *(2 נק׳)* –
-  [Courier.cs#L35-L38](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/DalFacade/DO/Courier.cs#L35-L38)
+* **הוספת תכונת סיסמא (בשכבת הנתונים)** *(2 נק׳)* –  
+  [DalFacade/DO/Courier.cs#L35-L38](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/DalFacade/DO/Courier.cs#L35-L38)
 
-* **מימוש Singleton (Lazy + Thread-Safe) ב-DalList** *(1 נק׳)* –
-  [DalList.cs#L19-L32](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/DalList/DalList.cs#L19-L32)
+* **מימוש Singleton (Lazy + Thread-Safe) ב-DalList** *(1 נק׳)* –  
+  [DalList/DalList.cs#L19-L26](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/DalList/DalList.cs#L19-L26)
 
-* **מימוש Singleton (Lazy + Thread-Safe) ב-DalXml** *(1 נק׳)* –
-  [DalXml.cs#L14-L40](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/DalXml/DalXml.cs#L14-L40)
+* **מימוש Singleton (Lazy + Thread-Safe) ב-DalXml** *(1 נק׳)* –  
+  [DalXml/DalXml.cs#L19-L26](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/DalXml/DalXml.cs#L19-L26)
 
-* **שימוש בתכונות מצורפות (Attached Properties)** *(1 נק׳)* –
-  [PasswordBoxHelper.cs#L11-L55](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/PasswordBoxHelper.cs#L11-L55)
+* **שימוש בתכונות מצורפות (Attached Properties)** *(1 נק׳)* –  
+  [PL/PasswordBoxHelper.cs#L11-L55](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/PL/PasswordBoxHelper.cs#L11-L55)
 
-* **קיבוץ רשימות (Grouping) לפי תכונה** *(2 נק׳)* –
-  [CourierListWindow.xaml#L19-L23](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Courier/CourierListWindow.xaml#L19-L23)
+* **קיבוץ רשימות (Grouping) לפי תכונה** *(2 נק׳)* –  
+  [PL/Courier/CourierListWindow.xaml#L19-L23](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/PL/Courier/CourierListWindow.xaml#L19-L23)
 
-* **כפתור פעולה מותנה ברלוונטיות (מופיע/פעיל רק כשניתן לבצע)** *(2 נק׳)* –
-  [Converters.cs#L331-L367](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Converters.cs#L331-L367),
-  [CourierListWindow.xaml#L161-L172](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Courier/CourierListWindow.xaml#L161-L172)
+* **כפתור פעולה מותנה ברלוונטיות (מופיע/פעיל רק כשניתן לבצע)** *(2 נק׳)* –  
+  [PL/Converters.cs#L338-L357](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/PL/Converters.cs#L338-L357),  
+  [PL/Courier/CourierListWindow.xaml#L161-L172](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/PL/Courier/CourierListWindow.xaml#L161-L172)
 
-* **תצוגה גרפית אינטראקטיבית - צביעה לפי סוג (Converter ויזואלי)** *(2 נק׳)* –
-  [Converters.cs#L374-L416](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Converters.cs#L374-L416),
-  [CourierListWindow.xaml#L110-L117](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Courier/CourierListWindow.xaml#L110-L117)
+* **תצוגה גרפית אינטראקטיבית - צביעה לפי סוג (Converter ויזואלי)** *(2 נק׳)* –  
+  [PL/Converters.cs#L382-L408](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/PL/Converters.cs#L382-L408),  
+  [PL/Courier/CourierListWindow.xaml#L110-L117](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/PL/Courier/CourierListWindow.xaml#L110-L117)
 
-* **לחיצה על מקש ה-ENTER המדמה לחיצה על כפתור** *(1 נק׳)* –
-  [OrderWindow.xaml#L200-L203](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Order/OrderWindow.xaml#L200-L203)
+* **לחיצה על מקש ה-ENTER המדמה לחיצה על כפתור** *(1 נק׳)* –  
+  [PL/Order/OrderWindow.xaml#L200-L203](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/PL/Order/OrderWindow.xaml#L200-L203)
 
-* **ולידציה משולבת ב-Binding ושימוש בטריגרים** *(2 נק׳)* –
-  [AdminMainWindow.xaml#L19-L44](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Admin/AdminMainWindow.xaml#L19-L44)
+* **ולידציה משולבת ב-Binding ושימוש בטריגרים** *(2 נק׳)* –  
+  [PL/Admin/AdminMainWindow.xaml#L19-L44](https://github.com/jduicb/minip/blob/b46eb749e31e508a1fecdccab40c0023d32fe3e4/PL/Admin/AdminMainWindow.xaml#L19-L44)
 
 ---
 
@@ -168,3 +169,4 @@ minip/
 ---
 
 > 📚 **פרויקט קורס**: מבוא לניתוח מערכות ופיתוח .NET
+```
