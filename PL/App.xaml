@@ -5,29 +5,24 @@
              StartupUri="LoginWindow.xaml">
     <Application.Resources>
         <!-- Converters -->
-        <local:BoolToYesNoConverter x:Key="BoolToYesNoConverter"/>
-        <local:IdToVisibilityConverter x:Key="IdToVisibilityConverter"/>
-        <local:IsZeroConverter x:Key="IsZeroConverter"/>
-        <local:ConvertUpdateToTrue x:Key="ConvertUpdateToTrue"/>
-        <local:ConvertUpdateToVisible x:Key="ConvertUpdateToVisible"/>
-        <local:ConvertAddToVisible x:Key="ConvertAddToVisible"/>
-        <local:TimeSpanToHoursConverter x:Key="TimeSpanToHoursConverter"/>
-        <local:CanDeleteCourierConverter x:Key="CanDeleteCourierConverter"/>
-        <local:DeliveryTypeToColorConverter x:Key="DeliveryTypeToColorConverter"/>
-              
-        <!-- Courier filter options (custom - not from BO) -->
-        <local:CourierStatusCollection x:Key="CourierStatusCollectionKey"/>
-        
-        <!-- BO.DeliveryType enum collection -->
-        <local:DeliveryTypeCollection x:Key="DeliveryTypeCollectionKey"/>
-        
-        <!-- BO.OrderType enum collection -->
-        <local:OrderTypeCollection x:Key="OrderTypeCollectionKey"/>
-        
-        <!-- BO.OrderStatus enum collection -->
-        <local:OrderStatusCollection x:Key="OrderStatusCollectionKey"/>
-        
-        <!-- BO.ScheduleStatus enum collection -->
-        <local:ScheduleStatusCollection x:Key="ScheduleStatusCollectionKey"/>
+        <local:BoolToYesNoConverter x:Key="BoolToYesNoConverter" />
+        <local:IdToVisibilityConverter x:Key="IdToVisibilityConverter" />
+        <local:IsZeroConverter x:Key="IsZeroConverter" />
+        <local:ConvertUpdateToTrue x:Key="ConvertUpdateToTrue" />
+        <local:ConvertUpdateToVisible x:Key="ConvertUpdateToVisible" />
+        <local:ConvertAddToVisible x:Key="ConvertAddToVisible" />
+        <local:TimeSpanToHoursConverter x:Key="TimeSpanToHoursConverter" />
+        <local:CanDeleteCourierConverter x:Key="CanDeleteCourierConverter" />
+        <local:DeliveryTypeToColorConverter x:Key="DeliveryTypeToColorConverter" />
+        <local:IntToStringConverter x:Key="IntToStringConverter" />
+        <!-- Safe validation error extractor for ToolTip bindings -->
+        <local:FirstValidationErrorConverter x:Key="FirstValidationErrorConverter" />
+
+        <!-- Collections -->
+        <local:CourierStatusCollection x:Key="CourierStatusCollectionKey" />
+        <local:DeliveryTypeCollection x:Key="DeliveryTypeCollectionKey" />
+        <local:OrderTypeCollection x:Key="OrderTypeCollectionKey" />
+        <local:OrderStatusCollection x:Key="OrderStatusCollectionKey" />
+        <local:ScheduleStatusCollection x:Key="ScheduleStatusCollectionKey" />
     </Application.Resources>
 </Application>

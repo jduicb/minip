@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 
@@ -412,5 +413,63 @@ public class DeliveryTypeToColorConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
+    }
+}
+
+/// <summary>
+/// Converts Validation.Errors collection to the first error's ErrorContent.
+/// Used to safely bind ToolTip to validation message without indexing in XAML.
+/// </summary>
+public class FirstValidationErrorConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+    {
+        if (value is System.Collections.IList list && list.Count > 0)
+        {
+            if (list[0] is ValidationError err)
+                return err.ErrorContent;
+
+            // Some frameworks expose errors as objects with ErrorContent property
+            var first = list[0];
+            var prop = first.GetType().GetProperty("ErrorContent");
+            if (prop != null)
+                return prop.GetValue(first);
+        }
+
+        return null;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+    {
+        throw new NotSupportedException();
+    }
+}
+
+/// <summary>
+/// Converts between int and string for TextBox bindings where empty input should map to 0.
+/// Safely handles empty strings and invalid input by returning Binding.DoNothing on parse failure.
+/// </summary>
+public class IntToStringConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value == null)
+            return string.Empty;
+        if (value is int i)
+            return i == 0 ? string.Empty : i.ToString();
+        return value.ToString() ?? string.Empty;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var s = value as string;
+        if (string.IsNullOrWhiteSpace(s))
+            return 0; // empty -> default id 0
+
+        if (int.TryParse(s, out int i))
+            return i;
+
+        // Invalid format - do not update source, keep previous value
+        return Binding.DoNothing;
     }
 }

@@ -59,7 +59,7 @@
             <StackPanel>
                 <!-- ID -->
                 <TextBlock Text="ID (Israeli ID):" FontWeight="SemiBold" Margin="0,5"/>
-                <TextBox Text="{Binding CurrentCourier.Id, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
+                <TextBox Text="{Binding CurrentCourier.Id, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True, Converter={StaticResource IntToStringConverter}}"
                          Height="30" 
                          FontSize="14"
                          IsReadOnly="{Binding Path=CurrentCourier.Id, Converter={StaticResource ConvertUpdateToTrue}}"
