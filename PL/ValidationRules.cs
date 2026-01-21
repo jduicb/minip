@@ -9,6 +9,12 @@ namespace PL;
 /// </summary>
 public class PositiveIntegerValidationRule : ValidationRule
 {
+    /// <summary>
+    /// Performs validation checks on the value.
+    /// </summary>
+    /// <param name="value">The value from the binding target.</param>
+    /// <param name="cultureInfo">The culture to use.</param>
+    /// <returns>A ValidationResult object.</returns>
     public override ValidationResult Validate(object value, CultureInfo cultureInfo)
     {
         if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
@@ -35,6 +41,12 @@ public class PositiveIntegerValidationRule : ValidationRule
 /// </summary>
 public class PositiveDoubleValidationRule : ValidationRule
 {
+    /// <summary>
+    /// Performs validation checks on the value.
+    /// </summary>
+    /// <param name="value">The value from the binding target.</param>
+    /// <param name="cultureInfo">The culture to use.</param>
+    /// <returns>A ValidationResult object.</returns>
     public override ValidationResult Validate(object value, CultureInfo cultureInfo)
     {
         if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
@@ -61,6 +73,12 @@ public class PositiveDoubleValidationRule : ValidationRule
 /// </summary>
 public class NonEmptyStringValidationRule : ValidationRule
 {
+    /// <summary>
+    /// Performs validation checks on the value.
+    /// </summary>
+    /// <param name="value">The value from the binding target.</param>
+    /// <param name="cultureInfo">The culture to use.</param>
+    /// <returns>A ValidationResult object.</returns>
     public override ValidationResult Validate(object value, CultureInfo cultureInfo)
     {
         if (value == null || string.IsNullOrWhiteSpace(value.ToString()))

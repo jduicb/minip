@@ -39,6 +39,7 @@ public class BoolToYesNoConverter : IValueConverter
     /// <returns>
     /// True if the value represents "Yes"; otherwise, false.
     /// </returns>
+    /// <exception cref="NotSupportedException">Thrown if value is not a string.</exception>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is string strValue)
@@ -122,6 +123,7 @@ public class IdToVisibilityConverter : IValueConverter
     /// <returns>
     /// Always throws.
     /// </returns>
+    /// <exception cref="NotSupportedException">Thrown always.</exception>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
@@ -161,6 +163,7 @@ public class IsZeroConverter : IValueConverter
     /// <returns>
     /// Always throws.
     /// </returns>
+    /// <exception cref="NotSupportedException">Thrown always.</exception>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
@@ -202,6 +205,7 @@ public class ConvertUpdateToTrue : IValueConverter
     /// <returns>
     /// Always throws.
     /// </returns>
+    /// <exception cref="NotSupportedException">Thrown always.</exception>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
@@ -238,6 +242,7 @@ public class ConvertUpdateToVisible : IValueConverter
     /// <returns>
     /// Always throws.
     /// </returns>
+    /// <exception cref="NotSupportedException">Thrown always.</exception>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
@@ -274,6 +279,7 @@ public class ConvertAddToVisible : IValueConverter
     /// <returns>
     /// Always throws.
     /// </returns>
+    /// <exception cref="NotSupportedException">Thrown always.</exception>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
@@ -362,6 +368,7 @@ public class CanDeleteCourierConverter : IValueConverter
     /// <returns>
     /// Always throws.
     /// </returns>
+    /// <exception cref="NotSupportedException">Thrown always.</exception>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
@@ -410,6 +417,7 @@ public class DeliveryTypeToColorConverter : IValueConverter
     /// <returns>
     /// Always throws.
     /// </returns>
+    /// <exception cref="NotSupportedException">Thrown always.</exception>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         throw new NotSupportedException();
@@ -422,6 +430,16 @@ public class DeliveryTypeToColorConverter : IValueConverter
 /// </summary>
 public class FirstValidationErrorConverter : IValueConverter
 {
+    /// <summary>
+    /// Converts the errors collection to a single error message string.
+    /// </summary>
+    /// <param name="value">The validation errors collection.</param>
+    /// <param name="targetType">The target binding type.</param>
+    /// <param name="parameter">Optional converter parameter.</param>
+    /// <param name="culture">The culture info.</param>
+    /// <returns>
+    /// The error content of the first error if it exists; otherwise null.
+    /// </returns>
     public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
     {
         if (value is System.Collections.IList list && list.Count > 0)
@@ -439,6 +457,17 @@ public class FirstValidationErrorConverter : IValueConverter
         return null;
     }
 
+    /// <summary>
+    /// Not supported.
+    /// </summary>
+    /// <param name="value">The source value.</param>
+    /// <param name="targetType">The target type.</param>
+    /// <param name="parameter">The converter parameter.</param>
+    /// <param name="culture">The culture info.</param>
+    /// <returns>
+    /// Always throws NotSupportedException.
+    /// </returns>
+    /// <exception cref="NotSupportedException">Thrown always.</exception>
     public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
     {
         throw new NotSupportedException();
@@ -451,6 +480,16 @@ public class FirstValidationErrorConverter : IValueConverter
 /// </summary>
 public class IntToStringConverter : IValueConverter
 {
+    /// <summary>
+    /// Converts an integer value to a string representation.
+    /// </summary>
+    /// <param name="value">The integer value to convert.</param>
+    /// <param name="targetType">The target binding type.</param>
+    /// <param name="parameter">Optional converter parameter.</param>
+    /// <param name="culture">The culture info.</param>
+    /// <returns>
+    /// Empty string if value is null or 0; otherwise the string representation of the integer.
+    /// </returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value == null)
@@ -460,6 +499,16 @@ public class IntToStringConverter : IValueConverter
         return value.ToString() ?? string.Empty;
     }
 
+    /// <summary>
+    /// Converts a string back to an integer.
+    /// </summary>
+    /// <param name="value">The string value to convert.</param>
+    /// <param name="targetType">The target binding type.</param>
+    /// <param name="parameter">Optional converter parameter.</param>
+    /// <param name="culture">The culture info.</param>
+    /// <returns>
+    /// 0 if the string is empty or whitespace; the parsed integer if valid; otherwise Binding.DoNothing.
+    /// </returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         var s = value as string;
@@ -480,6 +529,16 @@ public class IntToStringConverter : IValueConverter
 /// </summary>
 public class NullableDoubleToStringConverter : IValueConverter
 {
+    /// <summary>
+    /// Converts a nullable double value to a string representation.
+    /// </summary>
+    /// <param name="value">The nullable double value to convert.</param>
+    /// <param name="targetType">The target binding type.</param>
+    /// <param name="parameter">Optional converter parameter.</param>
+    /// <param name="culture">The culture info.</param>
+    /// <returns>
+    /// Empty string if value is null; otherwise the string representation formatted with InvariantCulture.
+    /// </returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value == null)
@@ -491,6 +550,16 @@ public class NullableDoubleToStringConverter : IValueConverter
         return value.ToString() ?? string.Empty;
     }
 
+    /// <summary>
+    /// Converts a string back to a nullable double.
+    /// </summary>
+    /// <param name="value">The string value to convert.</param>
+    /// <param name="targetType">The target binding type.</param>
+    /// <param name="parameter">Optional converter parameter.</param>
+    /// <param name="culture">The culture info.</param>
+    /// <returns>
+    /// Null if the string is empty or whitespace; the parsed double if valid; otherwise Binding.DoNothing.
+    /// </returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         var s = value as string;

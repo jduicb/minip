@@ -62,11 +62,21 @@ namespace PL
             Closed += MainWindow_Closed;
         }
 
+        /// <summary>
+        /// Registers observers when the window is loaded.
+        /// </summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event args.</param>
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             RegisterObservers();
         }
 
+        /// <summary>
+        /// Unregisters observers when the window is closed.
+        /// </summary>
+        /// <param name="sender">Event sender.</param>
+        /// <param name="e">Event args.</param>
         private void MainWindow_Closed(object? sender, EventArgs e)
         {
             UnregisterObservers();

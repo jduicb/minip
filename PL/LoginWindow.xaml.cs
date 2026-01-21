@@ -66,6 +66,10 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    /// <summary>
+    /// Invokes the PropertyChanged event.
+    /// </summary>
+    /// <param name="propertyName">Name of the property that changed.</param>
     private void OnPropertyChanged(string propertyName) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
@@ -77,6 +81,11 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
         InitializeComponent();
     }
 
+    /// <summary>
+    /// Clears the input fields.
+    /// </summary>
+    /// <param name="sender">Event sender.</param>
+    /// <param name="e">Event args.</param>
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
         UserId = string.Empty;
@@ -84,6 +93,11 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
         ErrorMessage = string.Empty;
     }
 
+    /// <summary>
+    /// Attempts to log in the user with the provided credentials.
+    /// </summary>
+    /// <param name="sender">Event sender.</param>
+    /// <param name="e">Event args.</param>
     private void Login_Click(object sender, RoutedEventArgs e)
     {
         ErrorMessage = string.Empty;

@@ -20,12 +20,28 @@ public static class PasswordBoxHelper
             typeof(PasswordBoxHelper),
             new PropertyMetadata(string.Empty, OnBoundPasswordChanged));
 
+    /// <summary>
+    /// Gets the value of the BoundPassword attached property.
+    /// </summary>
+    /// <param name="d">The dependency object.</param>
+    /// <returns>The bound password value.</returns>
     public static string GetBoundPassword(DependencyObject d) =>
         (string)d.GetValue(BoundPasswordProperty);
 
+    /// <summary>
+    /// Sets the value of the BoundPassword attached property.
+    /// </summary>
+    /// <param name="d">The dependency object.</param>
+    /// <param name="value">The password value to set.</param>
     public static void SetBoundPassword(DependencyObject d, string value) =>
         d.SetValue(BoundPasswordProperty, value);
 
+    /// <summary>
+    /// Handles changes to the BoundPassword property.
+    /// Updates the PasswordBox when the bound value changes.
+    /// </summary>
+    /// <param name="d">The dependency object.</param>
+    /// <param name="e">The dependency property changed event args.</param>
     private static void OnBoundPasswordChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is PasswordBox box)
@@ -45,6 +61,12 @@ public static class PasswordBoxHelper
         }
     }
 
+    /// <summary>
+    /// Handles the PasswordChanged event of the PasswordBox.
+    /// Updates the attached property when the user types in the PasswordBox.
+    /// </summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The routed event args.</param>
     private static void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
     {
         if (sender is PasswordBox box)

@@ -24,6 +24,8 @@ public partial class AdminRoleSelectionWindow : Window
     /// <summary>
     /// Opens the admin management panel.
     /// </summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The exception event args.</param>
     private void AdminPanel_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -44,6 +46,8 @@ public partial class AdminRoleSelectionWindow : Window
     /// <summary>
     /// Opens the courier view for this admin.
     /// </summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The exception event args.</param>
     private void CourierView_Click(object sender, RoutedEventArgs e)
     {
         try
