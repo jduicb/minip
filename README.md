@@ -81,40 +81,47 @@
 ## 🔧 תוספות שבוצעו (עם קישור לשורות וניקוד)
 
 * **שימוש נכון ומלא ב-TryParse בתוכניות בדיקה** *(1 נק׳)* –
-  [LoginWindow.xaml.cs#L90-L94](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/LoginWindow.xaml.cs#L90-L94)
+  [LoginWindow.xaml.cs#L91-L95](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/LoginWindow.xaml.cs#L91-L95)
 
 * **הוספת תכונת סיסמא (בשכבת הנתונים)** *(2 נק׳)* –
-  [Courier.cs#L34-L37](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalFacade/DO/Courier.cs#L34-L37)
+  [Courier.cs#L35-L38](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/DalFacade/DO/Courier.cs#L35-L38)
 
 * **מימוש Singleton (Lazy + Thread-Safe) ב-DalList** *(1 נק׳)* –
-  [DalList.cs#L18-L31](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalList/DalList.cs#L18-L31)
+  [DalList.cs#L19-L32](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/DalList/DalList.cs#L19-L32)
 
 * **מימוש Singleton (Lazy + Thread-Safe) ב-DalXml** *(1 נק׳)* –
-  [DalXml.cs#L13-L27](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/DalXml/DalXml.cs#L13-L27)
+  [DalXml.cs#L14-L40](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/DalXml/DalXml.cs#L14-L40)
 
 * **שימוש בתכונות מצורפות (Attached Properties)** *(1 נק׳)* –
-  [PasswordBoxHelper.cs#L10-L54](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/PasswordBoxHelper.cs#L10-L54)
+  [PasswordBoxHelper.cs#L11-L55](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/PasswordBoxHelper.cs#L11-L55)
 
 * **קיבוץ רשימות (Grouping) לפי תכונה** *(2 נק׳)* –
-  [CourierListWindow.xaml#L18-L22](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L18-L22)
+  [CourierListWindow.xaml#L19-L23](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Courier/CourierListWindow.xaml#L19-L23)
 
 * **כפתור פעולה מותנה ברלוונטיות (מופיע/פעיל רק כשניתן לבצע)** *(2 נק׳)* –
-  [Converters.cs#L325-L367](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Converters.cs#L325-L367),
-  [CourierListWindow.xaml#L157-L171](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L157-L171)
+  [Converters.cs#L331-L367](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Converters.cs#L331-L367),
+  [CourierListWindow.xaml#L161-L172](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Courier/CourierListWindow.xaml#L161-L172)
 
 * **תצוגה גרפית אינטראקטיבית - צביעה לפי סוג (Converter ויזואלי)** *(2 נק׳)* –
-  [Converters.cs#L369-L415](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Converters.cs#L369-L415),
-  [CourierListWindow.xaml#L110-L115](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Courier/CourierListWindow.xaml#L110-L115)
+  [Converters.cs#L374-L416](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Converters.cs#L374-L416),
+  [CourierListWindow.xaml#L110-L117](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Courier/CourierListWindow.xaml#L110-L117)
 
 * **לחיצה על מקש ה-ENTER המדמה לחיצה על כפתור** *(1 נק׳)* –
-  [OrderWindow.xaml#L198-L203](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Order/OrderWindow.xaml#L198-L203)
+  [OrderWindow.xaml#L200-L203](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Order/OrderWindow.xaml#L200-L203)
 
 * **ולידציה משולבת ב-Binding ושימוש בטריגרים** *(2 נק׳)* –
-  [AdminMainWindow.xaml#L18-L41](https://github.com/jduicb/minip/blob/3d67e2a6618f6e60a9d61c3402b5218fa7dc11b9/PL/Admin/AdminMainWindow.xaml#L18-L41)
+  [AdminMainWindow.xaml#L19-L44](https://github.com/jduicb/minip/blob/e2f18f5372a592732930ecd15aaaff17defdc466/PL/Admin/AdminMainWindow.xaml#L19-L44)
 
 ---
 
-#
+### מה נדרש להרצה (בקצרה)
+- Visual Studio 2022
+- .NET 8.0 SDK
+- חיבור אינטרנט (המערכת משתמשת ב-LocationIQ לקריאות geocoding/directions)
+- LocationIQ API key: המפתח מוטמע בקובץ `BL/Helpers/Tools.cs` (בריפו פרטי זה הושאר במכוון)
+
+---
+
 ## 🚀 התקנה והרצה
 
 ### דרישות
@@ -161,5 +168,3 @@ minip/
 ---
 
 > 📚 **פרויקט קורס**: מבוא לניתוח מערכות ופיתוח .NET
-
-```
