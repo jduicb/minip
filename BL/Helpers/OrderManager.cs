@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Helpers;
 
 /// <summary>
-/// Internal BL manager for Order entity logic
+/// Internal BL manager for Order entity logic.
 /// </summary>
 internal static class OrderManager
 {
@@ -56,6 +56,10 @@ internal static class OrderManager
     /// <summary>
     /// Calculates the current status of an order based on its delivery history.
     /// </summary>
+    /// <param name="orderId">Order id.</param>
+    /// <returns>
+    /// The order status.
+    /// </returns>
     internal static BO.OrderStatus CalculateOrderStatus(int orderId)
     {
         try
@@ -84,6 +88,10 @@ internal static class OrderManager
     /// <summary>
     /// Calculates the current status of an order based on a pre-fetched list of deliveries.
     /// </summary>
+    /// <param name="deliveries">Delivery list.</param>
+    /// <returns>
+    /// The order status.
+    /// </returns>
     internal static BO.OrderStatus CalculateOrderStatus(List<DO.Delivery> deliveries)
     {
         var ordered = deliveries.OrderByDescending(d => d.Id).ToList();
@@ -103,6 +111,13 @@ internal static class OrderManager
     /// <summary>
     /// Calculates the schedule status (OnTime/InRisk/Late) of an order.
     /// </summary>
+    /// <param name="creationTime">Order creation time.</param>
+    /// <param name="endTime">Order end time.</param>
+    /// <param name="orderStatus">Order status.</param>
+    /// <param name="currentClock">Current clock value.</param>
+    /// <returns>
+    /// The schedule status.
+    /// </returns>
     internal static BO.ScheduleStatus CalculateScheduleStatus(DateTime creationTime, DateTime? endTime, BO.OrderStatus orderStatus, DateTime currentClock)
     {
         var config = AdminManager.GetConfig();
@@ -129,6 +144,7 @@ internal static class OrderManager
     /// <summary>
     /// Creates a new order in the system (async version - uses network geocoding).
     /// </summary>
+    /// <param name="order">Order data.</param>
     internal static async Task CreateOrderAsync(BO.Order order)
     {
         int orderId;
@@ -184,6 +200,7 @@ internal static class OrderManager
     /// <summary>
     /// Creates a new order in the system.
     /// </summary>
+    /// <param name="order">Order data.</param>
     internal static void CreateOrder(BO.Order order)
     {
         int orderId;
@@ -239,6 +256,10 @@ internal static class OrderManager
     /// <summary>
     /// Retrieves full order details including deliveries and calculated statuses.
     /// </summary>
+    /// <param name="orderId">Order id.</param>
+    /// <returns>
+    /// The order details.
+    /// </returns>
     internal static BO.Order GetOrder(int orderId)
     {
         try
@@ -355,6 +376,7 @@ internal static class OrderManager
     /// <summary>
     /// Updates an existing order's information (async version - uses network geocoding).
     /// </summary>
+    /// <param name="order">Order data.</param>
     internal static async Task UpdateOrderAsync(BO.Order order)
     {
         try
@@ -425,6 +447,7 @@ internal static class OrderManager
     /// <summary>
     /// Updates an existing order's information.
     /// </summary>
+    /// <param name="order">Order data.</param>
     internal static void UpdateOrder(BO.Order order)
     {
         try
@@ -491,6 +514,7 @@ internal static class OrderManager
     /// <summary>
     /// Cancels an order by updating its active delivery or creating a cancellation record.
     /// </summary>
+    /// <param name="orderId">Order id.</param>
     internal static void CancelOrder(int orderId)
     {
         try
@@ -545,6 +569,9 @@ internal static class OrderManager
     /// <summary>
     /// Retrieves summary statistics of all orders.
     /// </summary>
+    /// <returns>
+    /// Order summary data.
+    /// </returns>
     internal static Dictionary<string, int> GetOrderSummary()
     {
         try
@@ -572,6 +599,12 @@ internal static class OrderManager
     /// <summary>
     /// Retrieves a list of orders with optional filtering and sorting.
     /// </summary>
+    /// <param name="filterProperty">Filter property.</param>
+    /// <param name="filterValue">Filter value.</param>
+    /// <param name="sortProperty">Sort property.</param>
+    /// <returns>
+    /// Order list.
+    /// </returns>
     internal static IEnumerable<BO.OrderInList> GetOrderList(BO.OrderFilterProperty? filterProperty, object? filterValue, BO.OrderSortProperty? sortProperty)
     {
         try
@@ -666,6 +699,8 @@ internal static class OrderManager
     /// <summary>
     /// Assigns an order to a courier for delivery (async version - uses network distance calculation).
     /// </summary>
+    /// <param name="courierId">Courier id.</param>
+    /// <param name="orderId">Order id.</param>
     internal static async Task SelectOrderForDeliveryAsync(int courierId, int orderId)
     {
         try
@@ -760,6 +795,8 @@ internal static class OrderManager
     /// <summary>
     /// Assigns an order to a courier for delivery.
     /// </summary>
+    /// <param name="courierId">Courier id.</param>
+    /// <param name="orderId">Order id.</param>
     internal static void SelectOrderForDelivery(int courierId, int orderId)
     {
         try
@@ -854,6 +891,8 @@ internal static class OrderManager
     /// <summary>
     /// Marks a delivery as finished.
     /// </summary>
+    /// <param name="deliveryId">Delivery id.</param>
+    /// <param name="finishType">Finish type.</param>
     internal static void FinishDelivery(int deliveryId, BO.DeliveryFinishType finishType)
     {
         int affectedOrderId;
@@ -930,12 +969,21 @@ internal static class OrderManager
     /// <summary>
     /// Checks whether coordinates are valid (non-zero and within valid latitude/longitude ranges).
     /// </summary>
+    /// <param name="lat">Latitude value.</param>
+    /// <param name="lon">Longitude value.</param>
+    /// <returns>
+    /// True if coordinates are valid; otherwise, false.
+    /// </returns>
     private static bool HasValidCoords(double lat, double lon)
         => lat != 0 && lon != 0 && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
 
     /// <summary>
     /// Generates the OrderInProgress view for a specific delivery.
     /// </summary>
+    /// <param name="deliveryId">Delivery id.</param>
+    /// <returns>
+    /// The order in progress data.
+    /// </returns>
     internal static BO.OrderInProgress GetOrderInProgress(int deliveryId)
     {
         try
@@ -1001,6 +1049,12 @@ internal static class OrderManager
     /// <summary>
     /// Retrieves a courier's delivery history.
     /// </summary>
+    /// <param name="courierId">Courier id.</param>
+    /// <param name="orderTypeFilter">Order type filter.</param>
+    /// <param name="sortProperty">Sort property.</param>
+    /// <returns>
+    /// Delivery history list.
+    /// </returns>
     internal static IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveries(int courierId, BO.OrderType? orderTypeFilter, BO.ClosedDeliverySortProperty? sortProperty)
     {
         try
@@ -1061,6 +1115,12 @@ internal static class OrderManager
     /// <summary>
     /// Retrieves available open orders for a courier (async version - uses network distance calculation).
     /// </summary>
+    /// <param name="courierId">Courier id.</param>
+    /// <param name="orderTypeFilter">Order type filter.</param>
+    /// <param name="sortProperty">Sort property.</param>
+    /// <returns>
+    /// Open order list.
+    /// </returns>
     internal static async Task<IEnumerable<BO.OpenOrderInList>> GetOpenOrdersAsync(int courierId, BO.OrderType? orderTypeFilter, BO.OpenOrderSortProperty? sortProperty)
     {
         try
@@ -1151,6 +1211,12 @@ internal static class OrderManager
     /// <summary>
     /// Retrieves available open orders for a courier.
     /// </summary>
+    /// <param name="courierId">Courier id.</param>
+    /// <param name="orderTypeFilter">Order type filter.</param>
+    /// <param name="sortProperty">Sort property.</param>
+    /// <returns>
+    /// Open order list.
+    /// </returns>
     internal static IEnumerable<BO.OpenOrderInList> GetOpenOrders(int courierId, BO.OrderType? orderTypeFilter, BO.OpenOrderSortProperty? sortProperty)
     {
         try
