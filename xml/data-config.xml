@@ -1,10 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Config>
   <NextOrderId>61</NextOrderId>
-  <NextDeliveryId>26</NextDeliveryId>
+  <NextDeliveryId>48</NextDeliveryId>
   <NextCourierId>26</NextCourierId>
   <!-- Clock can be "now" or a fixed demo time -->
-  <Clock>2026-01-18T13:43:48.2021836+02:00</Clock>
+  <Clock>2026-01-21T15:39:16.1648191+02:00</Clock>
   <!-- Manager - Valid Israeli ID with checksum -->
   <ManagerId>123456789</ManagerId>
   <ManagerPassword>admin123</ManagerPassword>

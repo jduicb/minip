@@ -18,13 +18,16 @@
         <!-- Define Validation Error Template -->
         <ControlTemplate x:Key="ValidationErrorTemplate">
             <DockPanel>
-                <Grid DockPanel.Dock="Right" Width="20" Height="20" Margin="5,0,0,0"
-                      ToolTip="{Binding ElementName=ErrorAdorner, Path=AdornedElement.(Validation.Errors)[0].ErrorContent}">
+                <AdornedElementPlaceholder Name="ErrorAdorner">
+                    <Border BorderBrush="Red" BorderThickness="2">
+                        <AdornedElementPlaceholder/>
+                    </Border>
+                </AdornedElementPlaceholder>
+                <Grid DockPanel.Dock="Right" Width="20" Height="20" Margin="5,0,0,0">
                     <Ellipse Fill="Red"/>
                     <TextBlock Text="!" Foreground="White" FontWeight="Bold" 
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Grid>
-                <AdornedElementPlaceholder Name="ErrorAdorner"/>
             </DockPanel>
         </ControlTemplate>
         

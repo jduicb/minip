@@ -5,6 +5,7 @@ using System.IO;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
+using System.Runtime.CompilerServices;
 
 static class XMLTools
 {
@@ -47,24 +48,43 @@ static class XMLTools
     /// <summary>
     /// Saves a list of objects to an XML file using XmlSerializer.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static void SaveListToXMLSerializer<T>(List<T> list, string xmlFileName) where T : class
     {
         string xmlFilePath = s_xmlDir + xmlFileName;
+        string tmpPath = xmlFilePath + ".tmp";
 
         try
         {
-            using FileStream file = new(xmlFilePath, FileMode.Create, FileAccess.Write, FileShare.None);
-            new XmlSerializer(typeof(List<T>)).Serialize(file, list);
+            // Ensure directory exists
+            var dir = Path.GetDirectoryName(xmlFilePath) ?? string.Empty;
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
+
+            // Serialize to temporary file first
+            using (FileStream file = new(tmpPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                new XmlSerializer(typeof(List<T>)).Serialize(file, list);
+                file.Flush(true);
+            }
+
+            // Replace the original atomically if it exists, otherwise move
+            if (File.Exists(xmlFilePath))
+                File.Replace(tmpPath, xmlFilePath, null);
+            else
+                File.Move(tmpPath, xmlFilePath);
         }
         catch (Exception ex)
         {
-            throw new DalXMLFileLoadCreateException($"Failed to create XML file: {xmlFilePath}, {ex.Message}");
+            // Try to cleanup temp file if it exists
+            try { if (File.Exists(tmpPath)) File.Delete(tmpPath); } catch { }
+            throw new DalXMLFileLoadCreateException($"Failed to create XML file: {xmlFilePath}", ex);
         }
     }
-    
+
     /// <summary>
     /// Loads a list of objects from an XML file using XmlSerializer.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static List<T> LoadListFromXMLSerializer<T>(string xmlFileName) where T : class
     {
         string xmlFilePath = s_xmlDir + xmlFileName;
@@ -72,13 +92,13 @@ static class XMLTools
         try
         {
             if (!File.Exists(xmlFilePath)) return new();
-            using FileStream file = new(xmlFilePath, FileMode.Open);
+            using FileStream file = new(xmlFilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             XmlSerializer x = new(typeof(List<T>));
             return x.Deserialize(file) as List<T> ?? new();
         }
         catch (Exception ex)
         {
-            throw new DalXMLFileLoadCreateException($"Failed to load XML file: {xmlFilePath}, {ex.Message}");
+            throw new DalXMLFileLoadCreateException($"Failed to load XML file: {xmlFilePath}", ex);
         }
     }
     
@@ -89,23 +109,37 @@ static class XMLTools
     /// <summary>
     /// Saves an XElement to an XML file.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static void SaveListToXMLElement(XElement rootElem, string xmlFileName)
     {
         string xmlFilePath = s_xmlDir + xmlFileName;
+        string tmpPath = xmlFilePath + ".tmp";
 
         try
         {
-            rootElem.Save(xmlFilePath);
+            var dir = Path.GetDirectoryName(xmlFilePath) ?? string.Empty;
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
+
+            // Save to temporary file first
+            rootElem.Save(tmpPath);
+
+            // Replace original atomically if exists
+            if (File.Exists(xmlFilePath))
+                File.Replace(tmpPath, xmlFilePath, null);
+            else
+                File.Move(tmpPath, xmlFilePath);
         }
         catch (Exception ex)
         {
-            throw new DalXMLFileLoadCreateException($"Failed to create XML file: {xmlFilePath}, {ex.Message}");
+            try { if (File.Exists(tmpPath)) File.Delete(tmpPath); } catch { }
+            throw new DalXMLFileLoadCreateException($"Failed to create XML file: {xmlFilePath}", ex);
         }
     }
     
     /// <summary>
     /// Loads an XElement from an XML file, creating a default root element if file doesn't exist.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static XElement LoadListFromXMLElement(string xmlFileName)
     {
         string xmlFilePath = s_xmlDir + xmlFileName;
@@ -127,7 +161,7 @@ static class XMLTools
         }
         catch (Exception ex)
         {
-            throw new DalXMLFileLoadCreateException($"Failed to load XML file: {xmlFilePath}, {ex.Message}");
+            throw new DalXMLFileLoadCreateException($"Failed to load XML file: {xmlFilePath}", ex);
         }
     }
     
@@ -138,6 +172,7 @@ static class XMLTools
     /// <summary>
     /// Gets the current integer value from config and increments it for next use.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static int GetAndIncreaseConfigIntVal(string xmlFileName, string elemName)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -151,6 +186,7 @@ static class XMLTools
     /// <summary>
     /// Gets an integer value from config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static int GetConfigIntVal(string xmlFileName, string elemName)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -161,6 +197,7 @@ static class XMLTools
     /// <summary>
     /// Sets an integer value in config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static void SetConfigIntVal(string xmlFileName, string elemName, int elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -171,6 +208,7 @@ static class XMLTools
     /// <summary>
     /// Gets a DateTime value from config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static DateTime GetConfigDateVal(string xmlFileName, string elemName)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -183,6 +221,7 @@ static class XMLTools
     /// <summary>
     /// Sets a DateTime value in config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static void SetConfigDateVal(string xmlFileName, string elemName, DateTime elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -193,6 +232,7 @@ static class XMLTools
     /// <summary>
     /// Gets a string value from config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static string GetConfigStringVal(string xmlFileName, string elemName)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -205,6 +245,7 @@ static class XMLTools
     /// <summary>
     /// Sets a string value in config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static void SetConfigStringVal(string xmlFileName, string elemName, string elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -215,6 +256,7 @@ static class XMLTools
     /// <summary>
     /// Gets a nullable string value from config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static string? GetConfigNullableStringVal(string xmlFileName, string elemName)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -224,6 +266,7 @@ static class XMLTools
     /// <summary>
     /// Sets a nullable string value in config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static void SetConfigNullableStringVal(string xmlFileName, string elemName, string? elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -234,6 +277,7 @@ static class XMLTools
     /// <summary>
     /// Gets a double value from config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static double GetConfigDoubleVal(string xmlFileName, string elemName)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -246,6 +290,7 @@ static class XMLTools
     /// <summary>
     /// Sets a double value in config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static void SetConfigDoubleVal(string xmlFileName, string elemName, double elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -256,6 +301,7 @@ static class XMLTools
     /// <summary>
     /// Gets a nullable double value from config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static double? GetConfigNullableDoubleVal(string xmlFileName, string elemName)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -267,6 +313,7 @@ static class XMLTools
     /// <summary>
     /// Sets a nullable double value in config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static void SetConfigNullableDoubleVal(string xmlFileName, string elemName, double? elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -277,6 +324,7 @@ static class XMLTools
     /// <summary>
     /// Gets a TimeSpan value from config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static TimeSpan GetConfigTimeSpanVal(string xmlFileName, string elemName)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
@@ -289,6 +337,7 @@ static class XMLTools
     /// <summary>
     /// Sets a TimeSpan value in config.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public static void SetConfigTimeSpanVal(string xmlFileName, string elemName, TimeSpan elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
