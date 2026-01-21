@@ -42,8 +42,8 @@ internal static class AdminManager
     /// Note: For consistent calculations within a single operation, prefer getting config.Clock once
     /// and passing it as a parameter rather than calling this property multiple times.
     /// </summary>
-    internal static DateTime Now 
-    { 
+    internal static DateTime Now
+    {
         get
         {
             lock (s_configLock)
@@ -57,7 +57,7 @@ internal static class AdminManager
     /// Event for config update observers (Stage 5 - UI updates)
     /// </summary>
     internal static event Action? ConfigUpdatedObservers;
-    
+
     /// <summary>
     /// Event for clock update observers (Stage 5 - UI updates)
     /// </summary>
@@ -71,60 +71,49 @@ internal static class AdminManager
     /// <exception cref="BlInvalidArgumentException">Thrown when newClock is invalid (goes backwards or unreasonable)</exception>
     internal static void UpdateClock(DateTime newClock)
     {
-        if (s_periodicMutex.CheckAndSetInProgress()) //stage 7
-            return;
+        DateTime oldClock;
 
-        try
+        lock (s_configLock)
         {
-            DateTime oldClock;
+            oldClock = s_dal.Config.Clock;
 
-            lock (s_configLock)
+            if (newClock < oldClock)
             {
-                oldClock = s_dal.Config.Clock;
-                
-                if (newClock < oldClock)
-                {
-                    throw new BlInvalidArgumentException(
-                        $"Clock cannot go backwards. Current: {oldClock:yyyy-MM-dd HH:mm:ss}, " +
-                        $"Attempted: {newClock:yyyy-MM-dd HH:mm:ss}");
-                }
-                
-                var maxAllowedTime = oldClock.AddYears(100);
-                if (newClock > maxAllowedTime)
-                {
-                    throw new BlInvalidArgumentException(
-                        $"Clock cannot advance more than 100 years. Current: {oldClock:yyyy-MM-dd HH:mm:ss}, " +
-                        $"Attempted: {newClock:yyyy-MM-dd HH:mm:ss}");
-                }
-                
-                var oneYearFromNow = oldClock.AddYears(1);
-                if (newClock > oneYearFromNow)
-                {
-                    System.Diagnostics.Debug.WriteLine(
-                        $"?? Warning: Clock advanced by more than 1 year. " +
-                        $"From: {oldClock:yyyy-MM-dd HH:mm:ss}, To: {newClock:yyyy-MM-dd HH:mm:ss}");
-                }
-                s_dal.Config.Clock = newClock;
+                throw new BlInvalidArgumentException(
+                    $"Clock cannot go backwards. Current: {oldClock:yyyy-MM-dd HH:mm:ss}, " +
+                    $"Attempted: {newClock:yyyy-MM-dd HH:mm:ss}");
             }
-            // Stage 7 - Periodic updates via asynchronous tasks (Fire-and-Forget)
-            _ = Task.Run(() =>
+
+            var maxAllowedTime = oldClock.AddYears(100);
+            if (newClock > maxAllowedTime)
             {
-                CourierManager.UpdateCourierActivity();
-                OrderManager.PeriodicOrdersUpdate(oldClock, newClock);
-            });
-            ClockUpdatedObservers?.Invoke();
+                throw new BlInvalidArgumentException(
+                    $"Clock cannot advance more than 100 years. Current: {oldClock:yyyy-MM-dd HH:mm:ss}, " +
+                    $"Attempted: {newClock:yyyy-MM-dd HH:mm:ss}");
+            }
+
+            var oneYearFromNow = oldClock.AddYears(1);
+            if (newClock > oneYearFromNow)
+            {
+                System.Diagnostics.Debug.WriteLine(
+                    $"⚠️ Warning: Clock advanced by more than 1 year. " +
+                    $"From: {oldClock:yyyy-MM-dd HH:mm:ss}, To: {newClock:yyyy-MM-dd HH:mm:ss}");
+            }
+            s_dal.Config.Clock = newClock;
         }
-        finally
-        {
-            s_periodicMutex.UnsetInProgress(); //stage 7
-        }
+
+        // Stage 7 - Periodic updates (called directly, no Task.Run wrapper)
+        // Fire-and-forget: launch async tasks without awaiting
+        OrderManager.PeriodicOrdersUpdate(oldClock, newClock);
+        // _ = Task.Run(() => CourierManager.UpdateCourierActivity()); // Removed per changes
+
+        ClockUpdatedObservers?.Invoke();
     }
 
     /// <summary>
     /// Method for providing current configuration variables values for any BL class that may need it.
-    /// Thread-safe via lock mechanism.
+    /// Thread-safe via lock mechanism to prevent race conditions during Stage 7 simulator integration.
     /// </summary>
-    [MethodImpl(MethodImplOptions.Synchronized)]
     internal static BO.Config GetConfig()
     {
         lock (s_configLock)
@@ -153,12 +142,11 @@ internal static class AdminManager
     /// Method for setting current configuration variables values for any BL class that may need it.
     /// Thread-safe via lock mechanism to prevent race conditions during Stage 7 simulator integration.
     /// </summary>
-    [MethodImpl(MethodImplOptions.Synchronized)]
     internal static void SetConfig(BO.Config configuration)
     {
         ThrowOnSimulatorIsRunning();
         ValidateConfiguration(configuration);
-        
+
         bool configChanged = false;
 
         lock (s_configLock)
@@ -185,11 +173,29 @@ internal static class AdminManager
             {
                 if (!string.IsNullOrWhiteSpace(configuration.CompanyAddress))
                 {
-                    var (lat, lon) = Tools.GetCoordinates(configuration.CompanyAddress);
-                    configuration.Latitude = lat;
-                    configuration.Longitude = lon;
+                    // Geocode synchronously BEFORE updating address to ensure coordinates match
+                    try
+                    {
+                        var (lat, lon) = Tools.GetCoordinatesAsync(configuration.CompanyAddress).GetAwaiter().GetResult();
+
+                        // Validate that coordinates are plausibly inside Israel
+                        static bool InIsrael(double latD, double lonD) =>
+                            latD >= 29.0 && latD <= 34.5 && lonD >= 34.0 && lonD <= 36.5;
+
+                        if (!InIsrael(lat, lon))
+                            throw new BlInvalidArgumentException("CompanyAddress seems invalid (not in Israel).");
+
+                        configuration.Latitude = lat;
+                        configuration.Longitude = lon;
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"⚠️ Geocoding failed for '{configuration.CompanyAddress}': {ex.Message}");
+                        // If geocoding fails, throw to avoid updating to bad address
+                        throw MapToBlInvalidAddress(ex);
+                    }
                 }
-                
+
                 s_dal.Config.CompanyAddress = configuration.CompanyAddress;
                 configChanged = true;
             }
@@ -208,7 +214,7 @@ internal static class AdminManager
 
             if (s_dal.Config.MaxDeliveryDistance != configuration.MaxDeliveryDistance)
             {
-                s_dal.Config.MaxDeliveryDistance = configuration.MaxDeliveryDistance; 
+                s_dal.Config.MaxDeliveryDistance = configuration.MaxDeliveryDistance;
                 configChanged = true;
             }
 
@@ -282,12 +288,12 @@ internal static class AdminManager
         EnsureNonNegativeTimeSpan(configuration.Inactivity, nameof(configuration.Inactivity));
 
         // Validate coordinates (if set, must be in valid ranges)
-        if (configuration.Latitude is not null && 
+        if (configuration.Latitude is not null &&
             (configuration.Latitude < -90 || configuration.Latitude > 90))
             throw new BlInvalidArgumentException(
                 $"Latitude must be between -90 and 90. Got: {configuration.Latitude}");
 
-        if (configuration.Longitude is not null && 
+        if (configuration.Longitude is not null &&
             (configuration.Longitude < -180 || configuration.Longitude > 180))
             throw new BlInvalidArgumentException(
                 $"Longitude must be between -180 and 180. Got: {configuration.Longitude}");
@@ -298,7 +304,7 @@ internal static class AdminManager
                 "Manager password cannot be empty when a manager is defined.");
 
         // Validate clock (must be a valid DateTime)
-        if (configuration.Clock < DateTime.MinValue.AddYears(1) || 
+        if (configuration.Clock < DateTime.MinValue.AddYears(1) ||
             configuration.Clock > DateTime.MaxValue.AddYears(-1))
             throw new BlInvalidArgumentException(
                 $"Clock must be a valid DateTime value. Got: {configuration.Clock}");
@@ -329,15 +335,17 @@ internal static class AdminManager
     /// </summary>
     internal static void ResetDB()
     {
-        ThrowOnSimulatorIsRunning(); 
+        ThrowOnSimulatorIsRunning();
         lock (BlMutex)
         {
             s_dal.ResetDB();
-            UpdateClock(Now);
-            SetConfig(GetConfig());
         }
 
-        // Notify UI observers that lists changed (orders/couriers/deliveries) after DB reset
+        // Update clock and notify outside DAL lock to prevent deadlocks
+        UpdateClock(Now);
+        ConfigUpdatedObservers?.Invoke();
+
+        // Notify UI observers that lists changed (NO lock - prevent deadlocks with UI callbacks)
         CourierManager.Observers.NotifyListUpdated();
         OrderManager.Observers.NotifyListUpdated();
         DeliveryManager.Observers.NotifyListUpdated();
@@ -349,15 +357,16 @@ internal static class AdminManager
     /// </summary>
     internal static void InitializeDB()
     {
-        ThrowOnSimulatorIsRunning(); // stage 7
+        ThrowOnSimulatorIsRunning();
         lock (BlMutex)
         {
             DalTest.Initialization.Do();
-            UpdateClock(Now);
-            SetConfig(GetConfig());
         }
 
-        // Notify UI observers that lists changed (orders/couriers/deliveries) after initialization
+        UpdateClock(Now);
+        ConfigUpdatedObservers?.Invoke();
+
+        // Notify UI observers that lists changed (NO lock - prevent deadlocks with UI callbacks)
         CourierManager.Observers.NotifyListUpdated();
         OrderManager.Observers.NotifyListUpdated();
         DeliveryManager.Observers.NotifyListUpdated();
@@ -385,14 +394,13 @@ internal static class AdminManager
     /// </summary>
     private static volatile bool s_stop = false;
 
- 
+
     /// <summary>
     /// Shared random instance for simulator (thread-safe in .NET 6+)
     /// </summary>
     private static readonly Random s_rand = Random.Shared;
 
     // Stage 7 - async mutexes (no waiting)
-    private static readonly AsyncMutex s_periodicMutex = new();
     private static readonly AsyncMutex s_simulationMutex = new();
 
     /// <summary>
@@ -410,11 +418,30 @@ internal static class AdminManager
     /// Throws a temporary-availability exception if the simulator is running.
     /// Can be called from BL operations that must not run in parallel with the simulator.
     /// </summary>
-    [MethodImpl(MethodImplOptions.Synchronized)]
     public static void ThrowOnSimulatorIsRunning()
     {
         if (s_thread is not null)
             throw new BO.BlTemporaryNotAvailableException("Cannot perform the operation since Simulator is running");
+    }
+
+    /// <summary>
+    /// Helper method to notify observers about updated couriers and orders.
+    /// Called outside locks to prevent deadlocks.
+    /// </summary>
+    private static void NotifyObservers(List<int> couriersToNotify, List<int> ordersToNotify)
+    {
+        foreach (var id in couriersToNotify)
+            CourierManager.Observers.NotifyItemUpdated(id);
+
+        foreach (var id in ordersToNotify)
+            OrderManager.Observers.NotifyItemUpdated(id);
+
+        // Notify list observers if any items in either list were updated
+        if (couriersToNotify.Any() || ordersToNotify.Any())
+        {
+            CourierManager.Observers.NotifyListUpdated();
+            OrderManager.Observers.NotifyListUpdated();
+        }
     }
 
     /// <summary>
@@ -423,7 +450,6 @@ internal static class AdminManager
     /// <param name="interval">Clock update interval in minutes.</param>
     /// <exception cref="InvalidOperationException">Thrown if simulator is already running.</exception>
     /// <exception cref="ArgumentException">Thrown if interval is non-positive.</exception>
-    [MethodImpl(MethodImplOptions.Synchronized)]
     internal static void Start(int interval)
     {
         if (s_thread is not null)
@@ -434,51 +460,46 @@ internal static class AdminManager
 
         s_interval = interval;
         s_stop = false;
-        s_thread = new(clockRunner) { Name = "ClockRunner" };
-        s_thread.Start();
         
-        // Notify UI that simulator started
+        s_thread = new Thread(clockRunner) { Name = "SimulatorThread" };
+        
+        s_thread.Start();
         SimulatorStateChanged?.Invoke();
     }
 
     /// <summary>
     /// Stops the simulator thread gracefully.
     /// </summary>
-    [MethodImpl(MethodImplOptions.Synchronized)]
     internal static void Stop()
     {
-        if (s_thread is not null)
-        {
-            s_stop = true;
-            s_thread.Interrupt();
-            s_thread.Name = "ClockRunner stopped";
-            s_thread = null;
-            
-            // Notify UI that simulator stopped
-            SimulatorStateChanged?.Invoke();
-        }
+        if (s_thread is null)
+            return;
+
+        s_stop = true;
+        s_thread.Interrupt();
+        s_thread = null;
+
+        SimulatorStateChanged?.Invoke();
     }
 
     /// <summary>
     /// The simulator worker method, periodically advancing the logical clock
     /// and running any required simulation logic from Stage 7.
+    /// Runs synchronously on the simulator thread.
     /// </summary>
-    private static async void clockRunner()
+    private static void clockRunner()
     {
         while (!s_stop)
         {
             UpdateClock(Now.AddMinutes(s_interval));
 
-            // Stage 7 - Delivery simulation logic (run asynchronously and await to avoid flooding)
-            await SimulateDeliveryAssignments();
+            _ = SimulateDeliveryAssignments();
 
             try
             {
-                await System.Threading.Tasks.Task.Delay(1000);
+                Thread.Sleep(1000);
             }
-            catch (System.Threading.Tasks.TaskCanceledException)
-            {
-            }
+            catch (ThreadInterruptedException) { }
         }
     }
 
@@ -486,6 +507,7 @@ internal static class AdminManager
     /// Simulates automatic delivery assignments (Stage 7).
     /// Attempts to automatically assign open orders to available couriers.
     /// Also handles busy couriers - finishing or cancelling their active deliveries.
+    /// Additionally simulates system operations: creating new orders, updating courier status, etc.
     /// This implementation performs network calls (distance calculation) outside locks.
     /// </summary>
     internal static async System.Threading.Tasks.Task SimulateDeliveryAssignments()
@@ -497,13 +519,21 @@ internal static class AdminManager
         {
             try
             {
+             
+                var cfg = GetConfig();
+
+                // Stage 7 - System Operations Simulation (CREATE entities)
+                if (s_rand.NextDouble() < 0.05)
+                {
+                    await SimulateNewOrderCreation();
+                }
+
                 List<DO.Courier> couriers;
                 List<DO.Delivery> deliveries;
                 List<DO.Order> orders;
                 DateTime currentClock;
                 double avgSpeedCar, avgSpeedBike, avgSpeedBicycle, avgSpeedOnFoot;
 
-                // 1) Single DAL snapshot under short lock - read ALL needed data at once
                 lock (BlMutex)
                 {
                     couriers = s_dal.Courier.ReadAll(c => c.Active).ToList();
@@ -561,8 +591,8 @@ internal static class AdminManager
                     if (enoughTimePassed)
                     {
                         // Enough time passed - finish delivery (80% success, 20% failure)
-                        var finishType = s_rand.NextDouble() < 0.8 
-                            ? BO.DeliveryFinishType.Supplied 
+                        var finishType = s_rand.NextDouble() < 0.8
+                            ? BO.DeliveryFinishType.Supplied
                             : BO.DeliveryFinishType.CustomerNotFound;
 
                         deliveriesToFinish.Add((activeDelivery.Id, finishType));
@@ -586,28 +616,25 @@ internal static class AdminManager
                 {
                     try
                     {
-                        lock (BlMutex)
-                        {
-                            OrderManager.FinishDelivery(deliveryId, finishType);
-                        }
+                        OrderManager.FinishDelivery(deliveryId, finishType);
 
                         Debug.WriteLine(
                             finishType == BO.DeliveryFinishType.Cancelled
-                                ? $"? Simulator: Cancelled delivery #{deliveryId}"
-                                : $"? Simulator: Finished delivery #{deliveryId} - {finishType}");
+                                ? $"🔴 Simulator: Cancelled delivery #{deliveryId}"
+                                : $"✅ Simulator: Finished delivery #{deliveryId} - {finishType}");
                     }
                     catch (Exception ex)
                     {
                         Debug.WriteLine(
-                            $"?? Simulator: Failed to finish/cancel delivery #{deliveryId}: {ex.Message}");
+                            $"⚠️ Simulator: Failed to finish/cancel delivery #{deliveryId}: {ex.Message}");
                     }
                 }
 
                 // 3) Find couriers without active deliveries (work on in-memory lists)
-                // Re-read deliveries after potential updates
                 lock (BlMutex)
                 {
                     deliveries = s_dal.Delivery.ReadAll().ToList();
+                    orders = s_dal.Order.ReadAll().ToList(); // reload orders as well
                 }
 
                 var availableCouriers = couriers
@@ -670,13 +697,37 @@ internal static class AdminManager
                         double? distance = null;
                         try
                         {
-                            var config = GetConfig();
-                            if (!string.IsNullOrWhiteSpace(config.CompanyAddress))
+                            // Skip orders without coordinates to avoid geocoding/routing surprises
+                            bool badCoords =
+                                order.Latitude == 0 || order.Longitude == 0 ||
+                                order.Latitude < -90 || order.Latitude > 90 ||
+                                order.Longitude < -180 || order.Longitude > 180;
+
+                            if (badCoords)
                             {
-                                distance = await Tools.GetDistanceAsync(
-                                    config.CompanyAddress,
-                                    order.OrderAddress,
-                                    (BO.DeliveryType)courier.TypeOfVehicle).ConfigureAwait(false);
+                                ordersList.Remove(item);
+                                continue;
+                            }
+
+                            // Prefer air distance using stored coordinates (fast, deterministic)
+                            if (cfg.Latitude.HasValue && cfg.Longitude.HasValue)
+                            {
+                                distance = Tools.GetAirDistance(
+                                    cfg.Latitude.Value,
+                                    cfg.Longitude.Value,
+                                    order.Latitude,
+                                    order.Longitude);
+                            }
+                            else
+                            {
+                                // Fallback to routing API when company coordinates are not configured
+                                if (!string.IsNullOrWhiteSpace(cfg.CompanyAddress))
+                                {
+                                    distance = await Tools.GetDistanceAsync(
+                                        cfg.CompanyAddress,
+                                        order.OrderAddress,
+                                        (BO.DeliveryType)courier.TypeOfVehicle).ConfigureAwait(false);
+                                }
                             }
                         }
                         catch
@@ -691,7 +742,6 @@ internal static class AdminManager
                             continue;
                         }
 
-                        var cfg = GetConfig();
                         if (courier.MaxDistance.HasValue && distance.Value > courier.MaxDistance.Value)
                         {
                             ordersList.Remove(item);
@@ -764,23 +814,94 @@ internal static class AdminManager
     }
 
     /// <summary>
-    /// Helper method to notify observers about updated couriers and orders.
-    /// Called outside locks to prevent deadlocks.
+    /// Stage 7 - System Operation: Simulates creation of new orders in the system.
+    /// This represents real customers placing orders during the simulation.
     /// </summary>
-    private static void NotifyObservers(List<int> couriersToNotify, List<int> ordersToNotify)
+    private static async System.Threading.Tasks.Task SimulateNewOrderCreation()
     {
-        foreach (var id in couriersToNotify)
-            CourierManager.Observers.NotifyItemUpdated(id);
-
-        foreach (var id in ordersToNotify)
-            OrderManager.Observers.NotifyItemUpdated(id);
-
-        // Notify list observers if any items in either list were updated
-        if (couriersToNotify.Any() || ordersToNotify.Any())
+        try
         {
-            CourierManager.Observers.NotifyListUpdated();
+            var config = GetConfig();
+
+            // Generate random order data
+            string[] addresses = new[]
+            {
+                "45 Herzl Street, Tel Aviv",
+                "12 Ben Gurion Boulevard, Jerusalem",
+                "78 Weizmann Street, Haifa",
+                "23 Sokolov Street, Ramat Gan",
+                "101 Dizengoff Street, Tel Aviv",
+                "34 Abba Hillel Street, Ramat Gan",
+                "56 Hanasi Street, Haifa",
+                "89 Jaffa Street, Jerusalem"
+            };
+
+            string[] customerNames = new[]
+            {
+                "Moshe Cohen",
+                "Sarah Levi",
+                "Yossi Avraham",
+                "Rachel Israeli",
+                "David Mizrahi",
+                "Miriam Goldberg"
+            };
+
+            string address = addresses[s_rand.Next(addresses.Length)];
+            string customerName = customerNames[s_rand.Next(customerNames.Length)];
+            string customerPhone = $"05{s_rand.Next(20000000, 99999999)}";
+
+            // Get coordinates for the address (ASYNCHRONOUS network call)
+            double lat, lon;
+            try
+            {
+                (lat, lon) = await Tools.GetCoordinatesAsync(address).ConfigureAwait(false);
+            }
+            catch
+            {
+                // If geocoding fails, use default coordinates
+                lat = 32.0853 + (s_rand.NextDouble() - 0.5) * 0.1;
+                lon = 34.7818 + (s_rand.NextDouble() - 0.5) * 0.1;
+            }
+
+            var newOrder = new DO.Order
+            {
+                TypeOfOrder = (DO.DeliveryType)s_rand.Next(0, 4),
+                OrderDescription = "Automatic simulation order",
+                OrderAddress = address,
+                Latitude = lat,
+                Longitude = lon,
+                CustomerName = customerName,
+                CustomerPhone = customerPhone,
+                Volume = s_rand.NextDouble() * 2.0 + 0.5, // 0.5-2.5 m³
+                Weight = s_rand.NextDouble() * 20.0 + 1.0, // 1-21 kg
+                IsFragile = s_rand.NextDouble() < 0.3, // 30% fragile
+                CreationTime = config.Clock
+            };
+
+            // CRITICAL: Lock to prevent XML file corruption during concurrent writes
+            int orderId;
+            lock (BlMutex)
+            {
+                orderId = s_dal.Order.Create(newOrder);
+            }
+
+            Debug.WriteLine($"📦 Simulator: Created new order #{orderId} for {customerName}");
+
+            // Notify observers (outside lock to prevent deadlocks)
+            OrderManager.Observers.NotifyItemUpdated(orderId);
             OrderManager.Observers.NotifyListUpdated();
         }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"⚠️ Simulator: Failed to create new order: {ex.Message}");
+        }
     }
+
     #endregion Stage 7 base
+
+    // Helper to map exceptions when geocoding failed
+    private static Exception MapToBlInvalidAddress(Exception ex)
+    {
+        return ex is BO.BlInvalidAddressException ? ex : new BO.BlInvalidAddressException("Geocoding failed", ex);
+    }
 }

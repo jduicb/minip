@@ -70,7 +70,9 @@ static internal class Tools
 
         try
         {
-            var url = $"https://us1.locationiq.com/v1/search.php?key={API_KEY}&q={Uri.EscapeDataString(address)}&format=json&limit=1";
+            // Restrict search to Israel and escape address
+            var encoded = Uri.EscapeDataString(address);
+            var url = $"https://us1.locationiq.com/v1/search.php?key={API_KEY}&q={encoded}&format=json&limit=1&accept-language=he&countrycodes=il";
             using var res = await s_client.GetAsync(url).ConfigureAwait(false);
             if (!res.IsSuccessStatusCode)
                 throw new BO.BlInvalidAddressException($"Geocoding failed: {res.StatusCode}");
@@ -167,9 +169,12 @@ static internal class Tools
             s_distanceCache[cacheKey] = null;
             return null;
         }
-        catch (BO.BlInvalidAddressException)
+        catch (BO.BlInvalidAddressException ex)
         {
-            throw;
+            // Do not throw here - simulator should survive invalid addresses
+            Debug.WriteLine($"Invalid address for distance: {ex.Message}");
+            s_distanceCache[cacheKey] = null;
+            return null;
         }
         catch (Exception ex)
         {
@@ -191,11 +196,23 @@ static internal class Tools
 
     /// <summary>
     /// Synchronous wrapper for legacy code that expects a blocking call.
-    /// Delegates to GetCoordinatesAsync.
+    /// Only returns cached results - does NOT perform network calls.
+    /// Returns null coordinates (0,0) if address is not in cache.
+    /// For actual geocoding, use GetCoordinatesAsync.
     /// </summary>
     internal static (double Latitude, double Longitude) GetCoordinates(string? address)
     {
-        return GetCoordinatesAsync(address).GetAwaiter().GetResult();
+        // Return default coordinates when address is empty or not provided
+        if (string.IsNullOrWhiteSpace(address))
+            return (0, 0);
+
+        var key = address.Trim().ToLowerInvariant();
+        if (s_coordCache.TryGetValue(key, out var cached))
+            return cached;
+
+        // Return default coordinates when not cached - caller should use async version
+        Debug.WriteLine($"⚠️ GetCoordinates: Address '{address}' not in cache. Use GetCoordinatesAsync for network calls.");
+        return (0, 0);
     }
 
     /// <summary>
@@ -219,10 +236,24 @@ static internal class Tools
 
     /// <summary>
     /// Synchronous wrapper for legacy callers for distance calculation.
-    /// Delegates to GetDistanceAsync.
+    /// Only returns cached results - does NOT perform network calls.
+    /// Returns null if distance is not in cache.
+    /// For actual routing, use GetDistanceAsync.
     /// </summary>
     internal static double? GetDistance(string? fromAddress, string? toAddress, BO.DeliveryType deliveryType)
     {
-        return GetDistanceAsync(fromAddress, toAddress, deliveryType).GetAwaiter().GetResult();
+        if (string.IsNullOrWhiteSpace(fromAddress) || string.IsNullOrWhiteSpace(toAddress))
+            return null;
+
+        var fromKey = fromAddress.Trim().ToLowerInvariant();
+        var toKey = toAddress.Trim().ToLowerInvariant();
+        var cacheKey = $"{fromKey}||{toKey}||{deliveryType}";
+
+        if (s_distanceCache.TryGetValue(cacheKey, out var cached))
+            return cached;
+
+        // Return null when not cached - caller should use async version for network calls
+        Debug.WriteLine($"⚠️ GetDistance: Route '{fromAddress}' -> '{toAddress}' not in cache. Use GetDistanceAsync for network calls.");
+        return null;
     }
 }

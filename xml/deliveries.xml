@@ -5,117 +5,117 @@
     <OrderId>1</OrderId>
     <CourierId>200000115</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T15:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T23:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>0</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-20T15:45:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T00:22:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>2</Id>
     <OrderId>25</OrderId>
     <CourierId>200000040</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T16:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T00:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>1.23</Distance>
-    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:09:16.1648191+02:00</TimeEndOfDelivery>
+    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-21T22:46:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>3</Id>
     <OrderId>55</OrderId>
     <CourierId>200000123</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-19T17:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T01:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>3.16</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-19T17:58:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-20T02:35:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>4</Id>
     <OrderId>39</OrderId>
     <CourierId>200000214</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T22:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T06:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>2.55</Distance>
     <StatusOfTheEndDelivery>Canceled</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-20T22:16:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T06:53:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>5</Id>
     <OrderId>7</OrderId>
     <CourierId>200000156</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T11:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T19:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>5.58</Distance>
-    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:09:16.1648191+02:00</TimeEndOfDelivery>
+    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-21T22:46:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>6</Id>
     <OrderId>10</OrderId>
     <CourierId>200000032</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T08:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T16:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>3.5</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T08:15:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T16:52:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>7</Id>
     <OrderId>40</OrderId>
     <CourierId>200000057</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-19T23:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T07:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>1.32</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:09:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T22:46:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>8</Id>
     <OrderId>50</OrderId>
     <CourierId>200000149</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T00:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T08:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>3.53</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-20T00:29:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-20T09:06:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>9</Id>
     <OrderId>33</OrderId>
     <CourierId>200000008</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T09:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T17:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>1.73</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:09:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T22:46:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>10</Id>
     <OrderId>32</OrderId>
     <CourierId>200000131</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-19T19:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T03:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>0.25</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:09:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T22:46:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>11</Id>
     <OrderId>41</OrderId>
     <CourierId>200000081</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-19T21:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T05:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>0</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-19T21:49:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-20T06:26:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>12</Id>
     <OrderId>51</OrderId>
     <CourierId>200000206</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T09:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T17:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>1.22</Distance>
     <StatusOfTheEndDelivery>Created</StatusOfTheEndDelivery>
     <TimeEndOfDelivery xsi:nil="true" />
@@ -125,87 +125,87 @@
     <OrderId>48</OrderId>
     <CourierId>200000214</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T04:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T12:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>2.07</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-20T05:01:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-20T13:38:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>14</Id>
     <OrderId>49</OrderId>
     <CourierId>200000115</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T04:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T12:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>4.08</Distance>
     <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:09:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T22:46:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>15</Id>
     <OrderId>17</OrderId>
     <CourierId>200000149</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-19T18:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T02:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>3.61</Distance>
-    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:09:16.1648191+02:00</TimeEndOfDelivery>
+    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-21T22:46:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>16</Id>
     <OrderId>4</OrderId>
     <CourierId>200000081</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T19:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T03:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>1.25</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:09:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T22:46:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>17</Id>
     <OrderId>59</OrderId>
     <CourierId>200000222</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-19T16:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T00:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>2.06</Distance>
     <StatusOfTheEndDelivery>Canceled</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-19T16:14:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-20T00:51:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>18</Id>
     <OrderId>34</OrderId>
     <CourierId>200000073</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T04:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T12:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>1.18</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T04:48:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T13:25:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>19</Id>
     <OrderId>28</OrderId>
     <CourierId>200000149</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T04:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T12:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>1.68</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:18:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T22:55:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>20</Id>
     <OrderId>60</OrderId>
     <CourierId>200000156</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T11:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T19:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>1.62</Distance>
     <StatusOfTheEndDelivery>Canceled</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T11:26:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T20:03:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>21</Id>
     <OrderId>53</OrderId>
     <CourierId>200000222</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T23:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T07:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>2.48</Distance>
     <StatusOfTheEndDelivery>PickedUp</StatusOfTheEndDelivery>
     <TimeEndOfDelivery xsi:nil="true" />
@@ -215,7 +215,7 @@
     <OrderId>15</OrderId>
     <CourierId>200000206</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T11:51:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T20:28:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>2.59</Distance>
     <StatusOfTheEndDelivery>Assigned</StatusOfTheEndDelivery>
     <TimeEndOfDelivery xsi:nil="true" />
@@ -225,249 +225,529 @@
     <OrderId>54</OrderId>
     <CourierId>200000214</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T08:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T16:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>1</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-20T08:41:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-20T17:18:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>24</Id>
     <OrderId>46</OrderId>
     <CourierId>200000164</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T20:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T04:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>0.51</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-20T20:17:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T04:54:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>25</Id>
     <OrderId>30</OrderId>
     <CourierId>200000081</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-20T05:00:16.1648191+02:00</TimeStartOfDelivery>
+    <TimeStartOfDelivery>2026-01-20T13:37:46.6464103+02:00</TimeStartOfDelivery>
     <Distance>3.7</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-20T05:22:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-20T13:59:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>26</Id>
-    <OrderId>21</OrderId>
-    <CourierId>200000073</CourierId>
+    <OrderId>58</OrderId>
+    <CourierId>200000008</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T14:09:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>0</Distance>
-    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:45:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T22:46:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.8014898101142013</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-21T22:55:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>27</Id>
-    <OrderId>5</OrderId>
-    <CourierId>200000180</CourierId>
-    <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T14:09:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>0.9317000000000001</Distance>
+    <OrderId>13</OrderId>
+    <CourierId>200000065</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T22:46:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.05397922487811</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:18:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:13:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>28</Id>
-    <OrderId>2</OrderId>
-    <CourierId>200000081</CourierId>
+    <OrderId>23</OrderId>
+    <CourierId>200000131</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T14:18:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>3.2435</Distance>
+    <TimeStartOfDelivery>2026-01-21T22:46:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.5721828016040704</Distance>
     <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:27:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T22:55:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>29</Id>
-    <OrderId>13</OrderId>
-    <CourierId>200000115</CourierId>
-    <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T14:18:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>4.6849</Distance>
+    <OrderId>2</OrderId>
+    <CourierId>200000040</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T22:55:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.2344975822834305</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:27:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:04:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>30</Id>
-    <OrderId>14</OrderId>
-    <CourierId>200000164</CourierId>
-    <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T14:27:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>0.9442</Distance>
+    <OrderId>8</OrderId>
+    <CourierId>200000131</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T22:55:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.6137636597459677</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:36:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:04:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>31</Id>
-    <OrderId>45</OrderId>
-    <CourierId>200000073</CourierId>
+    <OrderId>37</OrderId>
+    <CourierId>200000057</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T14:45:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>0.9317000000000001</Distance>
-    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:54:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:04:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>3.095128939971304</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:13:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>32</Id>
-    <OrderId>22</OrderId>
-    <CourierId>200000123</CourierId>
+    <OrderId>31</OrderId>
+    <CourierId>200000115</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T14:45:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>3.2435</Distance>
+    <TimeStartOfDelivery>2026-01-21T23:04:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.9021745889217831</Distance>
     <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T14:54:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:13:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>33</Id>
-    <OrderId>22</OrderId>
-    <CourierId>200000057</CourierId>
-    <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T14:54:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>3.2435</Distance>
+    <OrderId>11</OrderId>
+    <CourierId>200000073</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:13:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.9021745889217831</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:03:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:22:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>34</Id>
-    <OrderId>24</OrderId>
-    <CourierId>200000115</CourierId>
+    <OrderId>22</OrderId>
+    <CourierId>200000081</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T14:54:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>1.1265999999999998</Distance>
-    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:03:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:13:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.2344975822834305</Distance>
+    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:22:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>35</Id>
-    <OrderId>45</OrderId>
-    <CourierId>200000149</CourierId>
-    <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T14:54:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>0.9317000000000001</Distance>
+    <OrderId>38</OrderId>
+    <CourierId>200000099</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:13:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.8014898101142013</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:03:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:31:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>36</Id>
-    <OrderId>29</OrderId>
-    <CourierId>200000081</CourierId>
-    <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:03:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>3.3875</Distance>
+    <OrderId>31</OrderId>
+    <CourierId>200000123</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:13:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.9021745889217831</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:12:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:22:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>37</Id>
-    <OrderId>16</OrderId>
-    <CourierId>200000081</CourierId>
+    <OrderId>27</OrderId>
+    <CourierId>200000180</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:12:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>2.0566999999999998</Distance>
+    <TimeStartOfDelivery>2026-01-21T23:13:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>4.469879412513767</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:21:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:31:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>38</Id>
-    <OrderId>56</OrderId>
-    <CourierId>200000115</CourierId>
+    <OrderId>47</OrderId>
+    <CourierId>200000156</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:12:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>2.0566999999999998</Distance>
+    <TimeStartOfDelivery>2026-01-21T23:22:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>4.469879412513767</Distance>
     <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:21:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:31:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>39</Id>
-    <OrderId>42</OrderId>
-    <CourierId>200000123</CourierId>
+    <OrderId>5</OrderId>
+    <CourierId>200000172</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:12:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>3.2435</Distance>
-    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:21:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:22:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.411927302235233</Distance>
+    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:31:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>40</Id>
-    <OrderId>18</OrderId>
-    <CourierId>200000149</CourierId>
+    <OrderId>56</OrderId>
+    <CourierId>200000073</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:12:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>1.9543</Distance>
+    <TimeStartOfDelivery>2026-01-21T23:31:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.5492645637354792</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:21:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:40:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>41</Id>
-    <OrderId>27</OrderId>
-    <CourierId>200000081</CourierId>
+    <OrderId>43</OrderId>
+    <CourierId>200000123</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:21:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>5.0774</Distance>
+    <TimeStartOfDelivery>2026-01-21T23:31:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.5721828016040704</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:30:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:40:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>42</Id>
-    <OrderId>38</OrderId>
-    <CourierId>200000156</CourierId>
+    <OrderId>35</OrderId>
+    <CourierId>200000180</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:21:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>1.9543</Distance>
+    <TimeStartOfDelivery>2026-01-21T23:31:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.690983174195682</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:30:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:40:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>43</Id>
     <OrderId>9</OrderId>
-    <CourierId>200000164</CourierId>
+    <CourierId>200000008</CourierId>
     <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:21:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>3.3875</Distance>
+    <TimeStartOfDelivery>2026-01-21T23:40:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>3.444314446483532</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:30:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:58:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>44</Id>
-    <OrderId>37</OrderId>
-    <CourierId>200000057</CourierId>
-    <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:30:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>3.1256999999999997</Distance>
+    <OrderId>7</OrderId>
+    <CourierId>200000073</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:40:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>4.469879412513767</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:39:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:49:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>45</Id>
-    <OrderId>44</OrderId>
-    <CourierId>200000073</CourierId>
+    <OrderId>49</OrderId>
+    <CourierId>200000032</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:30:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>1.1265999999999998</Distance>
+    <TimeStartOfDelivery>2026-01-21T23:49:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>3.444314446483532</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:39:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:07:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>46</Id>
-    <OrderId>35</OrderId>
-    <CourierId>200000164</CourierId>
-    <TypeOfDelivery>Regular</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:30:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>3.7119</Distance>
+    <OrderId>3</OrderId>
+    <CourierId>200000057</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:49:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.5721828016040704</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:39:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:58:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
   <Delivery>
     <Id>47</Id>
-    <OrderId>57</OrderId>
+    <OrderId>45</OrderId>
+    <CourierId>200000065</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:49:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.411927302235233</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:16:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>48</Id>
+    <OrderId>26</OrderId>
+    <CourierId>200000099</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:49:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.5129901731972316</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-21T23:58:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>49</Id>
+    <OrderId>29</OrderId>
+    <CourierId>200000107</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:49:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>3.444314446483532</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:07:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>50</Id>
+    <OrderId>36</OrderId>
+    <CourierId>200000040</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:58:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.5492645637354792</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:07:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>51</Id>
+    <OrderId>5</OrderId>
+    <CourierId>200000057</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-21T23:58:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.411927302235233</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:07:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>52</Id>
+    <OrderId>47</OrderId>
     <CourierId>200000180</CourierId>
     <TypeOfDelivery>Express</TypeOfDelivery>
-    <TimeStartOfDelivery>2026-01-21T15:30:16.1648191+02:00</TimeStartOfDelivery>
-    <Distance>3.1256999999999997</Distance>
+    <TimeStartOfDelivery>2026-01-21T23:58:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>4.469879412513767</Distance>
     <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
-    <TimeEndOfDelivery>2026-01-21T15:39:16.1648191+02:00</TimeEndOfDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:16:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>53</Id>
+    <OrderId>16</OrderId>
+    <CourierId>200000032</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:16:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.5492645637354792</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:25:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>54</Id>
+    <OrderId>14</OrderId>
+    <CourierId>200000081</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:16:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.0399514184855514</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:25:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>55</Id>
+    <OrderId>44</OrderId>
+    <CourierId>200000149</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:16:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.9683716536220677</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:25:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>56</Id>
+    <OrderId>12</OrderId>
+    <CourierId>200000156</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:16:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.22556016138668153</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:25:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>57</Id>
+    <OrderId>19</OrderId>
+    <CourierId>200000024</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:25:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.2876501753184</Distance>
+    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:34:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>58</Id>
+    <OrderId>20</OrderId>
+    <CourierId>200000065</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:25:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.5357801959264934</Distance>
+    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:52:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>59</Id>
+    <OrderId>22</OrderId>
+    <CourierId>200000008</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:34:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.2344975822834305</Distance>
+    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:43:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>60</Id>
+    <OrderId>18</OrderId>
+    <CourierId>200000016</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:34:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.8014898101142013</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:43:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>61</Id>
+    <OrderId>52</OrderId>
+    <CourierId>200000107</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:34:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.22556016138668153</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:43:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>62</Id>
+    <OrderId>25</OrderId>
+    <CourierId>200000149</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:34:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.411927302235233</Distance>
+    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:43:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>63</Id>
+    <OrderId>23</OrderId>
+    <CourierId>200000156</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:34:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.5721828016040704</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:43:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>64</Id>
+    <OrderId>57</OrderId>
+    <CourierId>200000164</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:34:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>3.095128939971304</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:43:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>65</Id>
+    <OrderId>17</OrderId>
+    <CourierId>200000198</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:34:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>3.095128939971304</Distance>
+    <StatusOfTheEndDelivery>Failed</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:43:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>66</Id>
+    <OrderId>25</OrderId>
+    <CourierId>200000024</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:43:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.411927302235233</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:52:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>67</Id>
+    <OrderId>17</OrderId>
+    <CourierId>200000131</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:43:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>3.095128939971304</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:52:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>68</Id>
+    <OrderId>42</OrderId>
+    <CourierId>200000149</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:43:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.2344975822834305</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:52:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>69</Id>
+    <OrderId>6</OrderId>
+    <CourierId>200000164</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:43:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.5129901731972316</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T00:52:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>70</Id>
+    <OrderId>22</OrderId>
+    <CourierId>200000073</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:52:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.2344975822834305</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T01:01:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>71</Id>
+    <OrderId>21</OrderId>
+    <CourierId>200000099</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:52:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T01:28:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>72</Id>
+    <OrderId>20</OrderId>
+    <CourierId>200000131</CourierId>
+    <TypeOfDelivery>Regular</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:52:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>1.5357801959264934</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T01:01:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>73</Id>
+    <OrderId>24</OrderId>
+    <CourierId>200000180</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:52:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>0.9683716536220677</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T01:01:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>74</Id>
+    <OrderId>19</OrderId>
+    <CourierId>200000198</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T00:52:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>2.2876501753184</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T01:01:46.6464103+02:00</TimeEndOfDelivery>
+  </Delivery>
+  <Delivery>
+    <Id>75</Id>
+    <OrderId>68</OrderId>
+    <CourierId>200000016</CourierId>
+    <TypeOfDelivery>Express</TypeOfDelivery>
+    <TimeStartOfDelivery>2026-01-22T06:34:46.6464103+02:00</TimeStartOfDelivery>
+    <Distance>5.958798220690919</Distance>
+    <StatusOfTheEndDelivery>Delivered</StatusOfTheEndDelivery>
+    <TimeEndOfDelivery>2026-01-22T06:52:46.6464103+02:00</TimeEndOfDelivery>
   </Delivery>
 </ArrayOfDelivery>

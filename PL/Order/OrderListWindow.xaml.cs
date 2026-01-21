@@ -274,7 +274,7 @@ public partial class OrderListWindow : Window
         try
         {
             var orderWindow = new OrderWindow();
-            orderWindow.ShowDialog();
+            orderWindow.Show();
         }
         catch (Exception ex)
         {
@@ -296,7 +296,7 @@ public partial class OrderListWindow : Window
         try
         {
             var orderWindow = new OrderWindow(SelectedOrder.OrderId);
-            orderWindow.ShowDialog();
+            orderWindow.Show();
         }
         catch (Exception ex)
         {

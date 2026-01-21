@@ -1,4 +1,5 @@
 using BO;
+using System.Diagnostics;
 using System.Linq;
 using DO;
 using System.Threading.Tasks;
@@ -268,7 +269,7 @@ internal static class OrderManager
             var deliveryListMaterialized = deliveryList.ToList();
 
             double airDistance = 0;
-            if (config.Latitude.HasValue && config.Longitude.HasValue)
+            if (config.Latitude.HasValue && config.Longitude.HasValue && HasValidCoords(doOrder.Latitude, doOrder.Longitude))
                 airDistance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, doOrder.Latitude, doOrder.Longitude);
 
             var activeDelivery = deliveries.FirstOrDefault(d => !d.TimeEndOfDelivery.HasValue);
@@ -381,7 +382,12 @@ internal static class OrderManager
                 }
                 catch (Exception ex)
                 {
-                    throw new BlInvalidAddressException($"Failed to geocode address: {order.Address}", ex);
+                    // Defensive: if geocoding fails during update, clear coordinates so simulator skips this order
+                    Debug.WriteLine($"?? UpdateOrderAsync: Geocoding failed for '{order.Address}': {ex.Message}");
+                    lat = 0;
+                    lon = 0;
+                    order.Latitude = 0;
+                    order.Longitude = 0;
                 }
             }
             else
@@ -440,7 +446,8 @@ internal static class OrderManager
             {
                 try
                 {
-                    (lat, lon) = Tools.GetCoordinates(order.Address);
+                    // Use async geocoding synchronously to avoid returning (0,0) from cache-only GetCoordinates
+                    (lat, lon) = Tools.GetCoordinatesAsync(order.Address).GetAwaiter().GetResult();
                     order.Latitude = lat;
                     order.Longitude = lon;
                 }
@@ -580,7 +587,7 @@ internal static class OrderManager
                             let latest = deliveries.OrderByDescending(d => d.Id).FirstOrDefault()
                             let status = CalculateOrderStatus(deliveries)
                             let schedule = CalculateScheduleStatus(o.CreationTime, latest?.TimeEndOfDelivery, status, clock)
-                            let airDistance = (config.Latitude.HasValue && config.Longitude.HasValue)
+                            let airDistance = (config.Latitude.HasValue && config.Longitude.HasValue && HasValidCoords(o.Latitude, o.Longitude))
                                 ? Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, o.Latitude, o.Longitude)
                                 : 0
                             let maxDeliveryTime = (DateTime.MaxValue - o.CreationTime > config.OrderTakingTime)
@@ -921,6 +928,12 @@ internal static class OrderManager
     }
 
     /// <summary>
+    /// Checks whether coordinates are valid (non-zero and within valid latitude/longitude ranges).
+    /// </summary>
+    private static bool HasValidCoords(double lat, double lon)
+        => lat != 0 && lon != 0 && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+
+    /// <summary>
     /// Generates the OrderInProgress view for a specific delivery.
     /// </summary>
     internal static BO.OrderInProgress GetOrderInProgress(int deliveryId)
@@ -936,7 +949,7 @@ internal static class OrderManager
             var courier = WrapDal(() => s_dal.Courier.Read(delivery.CourierId));
 
             double airDistance = 0;
-            if (config.Latitude.HasValue && config.Longitude.HasValue)
+            if (config.Latitude.HasValue && config.Longitude.HasValue && HasValidCoords(order.Latitude, order.Longitude))
                 airDistance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, order.Latitude, order.Longitude);
 
             DateTime expected = delivery.TimeStartOfDelivery;
@@ -1071,7 +1084,7 @@ internal static class OrderManager
 
             foreach (var o in openOrders)
             {
-                double airDistance = (config.Latitude.HasValue && config.Longitude.HasValue)
+                double airDistance = (config.Latitude.HasValue && config.Longitude.HasValue && HasValidCoords(o.Latitude, o.Longitude))
                     ? Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, o.Latitude, o.Longitude)
                     : 0;
 
@@ -1158,7 +1171,7 @@ internal static class OrderManager
             }).ToList();
 
             var projected = from o in openOrders
-                            let airDistance = (config.Latitude.HasValue && config.Longitude.HasValue)
+                            let airDistance = (config.Latitude.HasValue && config.Longitude.HasValue && HasValidCoords(o.Latitude, o.Longitude))
                                 ? Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, o.Latitude, o.Longitude)
                                 : 0
                             where (!courier.MaxDistance.HasValue || airDistance <= courier.MaxDistance.Value) &&

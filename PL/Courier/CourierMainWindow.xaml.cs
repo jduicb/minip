@@ -346,7 +346,7 @@ public partial class CourierMainWindow : Window, INotifyPropertyChanged
         try
         {
             var detailsWindow = new Order.OrderWindow(SelectedOrder.OrderId);
-            detailsWindow.ShowDialog();
+            detailsWindow.Show();
         }
         catch (Exception ex)
         {
@@ -365,7 +365,7 @@ public partial class CourierMainWindow : Window, INotifyPropertyChanged
         try
         {
             var historyWindow = new CourierHistoryWindow(_courierId);
-            historyWindow.ShowDialog();
+            historyWindow.Show();
         }
         catch (Exception ex)
         {

@@ -473,3 +473,34 @@ public class IntToStringConverter : IValueConverter
         return Binding.DoNothing;
     }
 }
+
+/// <summary>
+/// Converts between nullable double and string for TextBox bindings where empty input should map to null.
+/// Safely handles empty strings and invalid input by returning Binding.DoNothing on parse failure.
+/// </summary>
+public class NullableDoubleToStringConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value == null)
+            return string.Empty;
+        if (value is double d)
+            return d.ToString(CultureInfo.InvariantCulture);
+        if (value is double?)
+            return (value as double?)?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        return value.ToString() ?? string.Empty;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var s = value as string;
+        if (string.IsNullOrWhiteSpace(s))
+            return null; // empty -> null for nullable double
+
+        if (double.TryParse(s, System.Globalization.NumberStyles.Float, CultureInfo.InvariantCulture, out double d))
+            return d;
+
+        // Invalid format - do not update source, keep previous value
+        return Binding.DoNothing;
+    }
+}
