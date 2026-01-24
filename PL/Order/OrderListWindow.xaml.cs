@@ -221,7 +221,7 @@ public partial class OrderListWindow : Window
         {
             try
             {
-                var orders = s_bl.Order.GetOrderList(AppConstants.TEMP_ADMIN_ID);
+                var orders = s_bl.Order.GetOrderList(App.CurrentUserId);
 
                 if (SelectedOrderStatus.HasValue)
                 {
@@ -328,7 +328,7 @@ public partial class OrderListWindow : Window
 
         try
         {
-            s_bl.Order.CancelOrder(AppConstants.TEMP_ADMIN_ID, orderId);
+            s_bl.Order.CancelOrder(App.CurrentUserId, orderId);
             MessageBox.Show(
                 "Order cancelled successfully.",
                 "Success",

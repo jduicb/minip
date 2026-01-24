@@ -174,7 +174,7 @@ public partial class CourierMainWindow : Window, INotifyPropertyChanged
         {
             try
             {
-                CurrentTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
+                CurrentTime = s_bl.Admin.GetClock(App.CurrentUserId);
             }
             catch
             {
@@ -291,10 +291,21 @@ public partial class CourierMainWindow : Window, INotifyPropertyChanged
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
-        catch (BO.BlException)
+        catch (BO.BlDistanceCalculationFailedException ex)
         {
-            ShowError("Failed to Select Order",
-                "An error occurred while selecting the order. Please try again.");
+            MessageBox.Show($"Failed to calculate delivery route:\n{ex.Message}\n\nPlease contact support or try again later.",
+                            "Distance Calculation Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
+        }
+        catch (BO.BlException ex)
+        {
+            // Surface BL exception details to help diagnose business logic errors
+            var inner = ex.InnerException != null ? $"\nInner: {ex.InnerException.GetType().Name}: {ex.InnerException.Message}" : string.Empty;
+            MessageBox.Show($"BL Exception ({ex.GetType().Name}):\n{ex.Message}{inner}",
+                            "Select Order Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
         }
     }
 

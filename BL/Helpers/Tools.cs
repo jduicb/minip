@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Diagnostics;
+using System.Linq;
 
 namespace Helpers;
 
@@ -116,6 +117,22 @@ static internal class Tools
             Debug.WriteLine($"Geocoding error for '{address}': {ex.GetType().Name} - {ex.Message}");
             throw new BO.BlInvalidAddressException("Geocoding error");
         }
+    }
+
+    /// <summary>
+    /// Synchronously gets coordinates from cache only. Does NOT perform network calls.
+    /// Throws BlInvalidAddressException when address is not cached.
+    /// </summary>
+    internal static (double Latitude, double Longitude) GetCoordinatesSync(string? address)
+    {
+        if (string.IsNullOrWhiteSpace(address))
+            throw new BO.BlInvalidAddressException("Address cannot be empty");
+
+        var key = address.Trim().ToLowerInvariant();
+        if (s_coordCache.TryGetValue(key, out var cached))
+            return cached;
+
+        throw new BO.BlInvalidAddressException("Address must be geocoded first. Use GetCoordinatesAsync to populate cache.");
     }
 
     /// <summary>

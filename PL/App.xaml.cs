@@ -14,6 +14,15 @@ namespace PL
             DispatcherUnhandledException += App_DispatcherUnhandledException;
         }
 
+        public static int CurrentUserId { get; private set; }
+        public static BO.UserRole CurrentUserRole { get; private set; }
+
+        public static void SetCurrentUser(int userId, BO.UserRole role)
+        {
+            CurrentUserId = userId;
+            CurrentUserRole = role;
+        }
+
         /// <summary>
         /// Handles unhandled exceptions at the application level.
         /// </summary>

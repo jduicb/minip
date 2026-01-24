@@ -224,7 +224,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
         {
             try
             {
-                Config = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
+                Config = s_bl.Admin.GetConfig(App.CurrentUserId);
             }
             catch (BO.BlException)
             {
@@ -249,8 +249,8 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
         {
             try
             {
-                var orders = s_bl.Order.GetOrderList(AppConstants.TEMP_ADMIN_ID);
-                var config = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
+                var orders = s_bl.Order.GetOrderList(App.CurrentUserId);
+                var config = s_bl.Admin.GetConfig(App.CurrentUserId);
 
                 var summary = from order in orders
                               group order by new { order.OrderStatus, order.ScheduleStatus } into g
@@ -322,7 +322,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
         try
         {
-            s_bl.Admin.ResetDB(AppConstants.TEMP_ADMIN_ID);
+            s_bl.Admin.ResetDB(App.CurrentUserId);
             MessageBox.Show(
                 "Database has been reset successfully.",
                 "Success",
@@ -359,7 +359,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
         try
         {
-            s_bl.Admin.InitializeDB(AppConstants.TEMP_ADMIN_ID);
+            s_bl.Admin.InitializeDB(App.CurrentUserId);
             MessageBox.Show(
                 "Database has been initialized successfully.",
                 "Success",
@@ -408,7 +408,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
                 RiskRange = Config.RiskRange,
                 Inactivity = Config.Inactivity
             };
-            s_bl.Admin.SetConfig(AppConstants.TEMP_ADMIN_ID, newConfig);
+            s_bl.Admin.SetConfig(App.CurrentUserId, newConfig);
             MessageBox.Show(
                 "Clock has been reset to current time.",
                 "Success",
@@ -436,7 +436,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
         try
         {
-            s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, BO.TimeUnit.Minute);
+            s_bl.Admin.AdvanceClock(App.CurrentUserId, BO.TimeUnit.Minute);
         }
         catch (BO.BlException)
         {
@@ -459,7 +459,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
         try
         {
-            s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, BO.TimeUnit.Hour);
+            s_bl.Admin.AdvanceClock(App.CurrentUserId, BO.TimeUnit.Hour);
         }
         catch (BO.BlException)
         {
@@ -482,7 +482,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
         try
         {
-            s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, BO.TimeUnit.Day);
+            s_bl.Admin.AdvanceClock(App.CurrentUserId, BO.TimeUnit.Day);
         }
         catch (BO.BlException)
         {
@@ -505,7 +505,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
         try
         {
-            s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, BO.TimeUnit.Month);
+            s_bl.Admin.AdvanceClock(App.CurrentUserId, BO.TimeUnit.Month);
         }
         catch (BO.BlException)
         {
@@ -528,7 +528,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
         try
         {
-            s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, BO.TimeUnit.Year);
+            s_bl.Admin.AdvanceClock(App.CurrentUserId, BO.TimeUnit.Year);
         }
         catch (BO.BlException)
         {
@@ -559,7 +559,7 @@ public partial class AdminMainWindow : Window, INotifyPropertyChanged
 
         try
         {
-            s_bl.Admin.SetConfig(AppConstants.TEMP_ADMIN_ID, Config);
+            s_bl.Admin.SetConfig(App.CurrentUserId, Config);
             MessageBox.Show(
                 "Configuration saved successfully.",
                 "Success",

@@ -186,7 +186,7 @@ internal static class AdminManager
                     // Geocode synchronously BEFORE updating address to ensure coordinates match
                     try
                     {
-                        var (lat, lon) = Tools.GetCoordinatesAsync(configuration.CompanyAddress).GetAwaiter().GetResult();
+                        var (lat, lon) = Tools.GetCoordinatesSync(configuration.CompanyAddress);
 
                         // Validate that coordinates are plausibly inside Israel
                         static bool InIsrael(double latD, double lonD) =>

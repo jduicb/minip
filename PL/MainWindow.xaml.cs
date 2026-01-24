@@ -132,7 +132,7 @@ namespace PL
             {
                 try
                 {
-                    var config = s_bl.Admin.GetConfig(AppConstants.TEMP_ADMIN_ID);
+                    var config = s_bl.Admin.GetConfig(App.CurrentUserId);
                     Configuration = config;
                     CurrentTime = config.Clock;
                 }
@@ -170,7 +170,7 @@ namespace PL
             {
                 try
                 {
-                    var clock = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID);
+                    var clock = s_bl.Admin.GetClock(App.CurrentUserId);
                     CurrentTime = clock;
                 }
                 catch
@@ -227,7 +227,7 @@ namespace PL
         {
             try
             {
-                s_bl.Admin.AdvanceClock(AppConstants.TEMP_ADMIN_ID, timeUnit);
+                s_bl.Admin.AdvanceClock(App.CurrentUserId, timeUnit);
             }
             catch (BO.BlException)
             {
@@ -254,7 +254,7 @@ namespace PL
         {
             try
             {
-                s_bl.Admin.SetConfig(AppConstants.TEMP_ADMIN_ID, Configuration);
+                s_bl.Admin.SetConfig(App.CurrentUserId, Configuration);
                 MessageBox.Show(
                     "Configuration updated successfully!",
                     "Success",
@@ -343,7 +343,7 @@ namespace PL
             {
                 Mouse.OverrideCursor = Cursors.Wait;
 
-                s_bl.Admin.InitializeDB(AppConstants.TEMP_ADMIN_ID);
+                s_bl.Admin.InitializeDB(App.CurrentUserId);
 
                 MessageBox.Show(
                     "System initialized successfully with sample data!",
@@ -391,7 +391,7 @@ namespace PL
             {
                 Mouse.OverrideCursor = Cursors.Wait;
 
-                s_bl.Admin.ResetDB(AppConstants.TEMP_ADMIN_ID);
+                s_bl.Admin.ResetDB(App.CurrentUserId);
 
                 MessageBox.Show(
                     "All data deleted successfully.",

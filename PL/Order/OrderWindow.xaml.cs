@@ -156,7 +156,7 @@ public partial class OrderWindow : Window
             try
             {
                 if (CurrentOrder is null) return;
-                var updated = s_bl.Order.GetOrderDetails(AppConstants.TEMP_ADMIN_ID, CurrentOrder.Id);
+                var updated = s_bl.Order.GetOrderDetails(App.CurrentUserId, CurrentOrder.Id);
                 CurrentOrder = updated;
             }
             catch
@@ -193,7 +193,7 @@ public partial class OrderWindow : Window
                 IsFragile = false,
                 OrderStatus = BO.OrderStatus.Open,
                 ScheduleStatus = BO.ScheduleStatus.OnTime,
-                OrderCreationTime = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID),
+                OrderCreationTime = s_bl.Admin.GetClock(App.CurrentUserId),
                 Deliveries = null
             };
         }
@@ -201,7 +201,7 @@ public partial class OrderWindow : Window
         {
             try
             {
-                CurrentOrder = s_bl.Order.GetOrderDetails(AppConstants.TEMP_ADMIN_ID, _orderId);
+                CurrentOrder = s_bl.Order.GetOrderDetails(App.CurrentUserId, _orderId);
             }
             catch (BO.BlDoesNotExistException ex)
             {
@@ -254,7 +254,7 @@ public partial class OrderWindow : Window
         {
             if (_orderId == 0)
             {
-                s_bl.Order.AddOrder(AppConstants.TEMP_ADMIN_ID, CurrentOrder);
+                s_bl.Order.AddOrder(App.CurrentUserId, CurrentOrder);
                 MessageBox.Show("Order added successfully!",
                                 "Success",
                                 MessageBoxButton.OK,
@@ -262,7 +262,7 @@ public partial class OrderWindow : Window
             }
             else
             {
-                s_bl.Order.UpdateOrder(AppConstants.TEMP_ADMIN_ID, CurrentOrder);
+                s_bl.Order.UpdateOrder(App.CurrentUserId, CurrentOrder);
                 MessageBox.Show("Order updated successfully!",
                                 "Success",
                                 MessageBoxButton.OK,

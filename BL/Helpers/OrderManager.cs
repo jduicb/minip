@@ -87,7 +87,7 @@ internal static class OrderManager
 
     /// <summary>
     /// Calculates the current status of an order based on a pre-fetched list of deliveries.
-    /// </summary>
+    /// /// </summary>
     /// <param name="deliveries">Delivery list.</param>
     /// <returns>
     /// The order status.
@@ -195,6 +195,7 @@ internal static class OrderManager
         // Notify observers outside lock - stage 7
         Observers.NotifyItemUpdated(orderId);
         Observers.NotifyListUpdated();
+        // No courier affected here
     }
 
     /// <summary>
@@ -251,6 +252,7 @@ internal static class OrderManager
         // Notify observers outside lock - stage 7
         Observers.NotifyItemUpdated(orderId);
         Observers.NotifyListUpdated();
+        // No courier affected here
     }
 
     /// <summary>
@@ -442,6 +444,7 @@ internal static class OrderManager
         // Notify observers outside lock - stage 7
         Observers.NotifyItemUpdated(order.Id);
         Observers.NotifyListUpdated();
+        // No courier affected here
     }
 
     /// <summary>
@@ -469,8 +472,8 @@ internal static class OrderManager
             {
                 try
                 {
-                    // Use async geocoding synchronously to avoid returning (0,0) from cache-only GetCoordinates
-                    (lat, lon) = Tools.GetCoordinatesAsync(order.Address).GetAwaiter().GetResult();
+                    // Use cache-only synchronous geocoding to avoid sync-over-async deadlock
+                    (lat, lon) = Tools.GetCoordinatesSync(order.Address);
                     order.Latitude = lat;
                     order.Longitude = lon;
                 }
@@ -509,6 +512,7 @@ internal static class OrderManager
         // Notify observers outside lock - stage 7
         Observers.NotifyItemUpdated(order.Id);
         Observers.NotifyListUpdated();
+        // No courier affected here
     }
 
     /// <summary>
@@ -517,6 +521,8 @@ internal static class OrderManager
     /// <param name="orderId">Order id.</param>
     internal static void CancelOrder(int orderId)
     {
+        int? affectedCourierId = null;
+
         try
         {
             var order = WrapDal(() => s_dal.Order.Read(orderId))
@@ -534,6 +540,7 @@ internal static class OrderManager
 
             if (activeDelivery != null)
             {
+                affectedCourierId = activeDelivery.CourierId;
                 var cancelled = activeDelivery with { TimeEndOfDelivery = clock, StatusOfTheEndDelivery = DO.DeliveryStatus.Cancelled };
                 WrapDal(() => s_dal.Delivery.Update(cancelled));
             }
@@ -560,6 +567,9 @@ internal static class OrderManager
         // Notify observers outside lock - stage 7
         Observers.NotifyItemUpdated(orderId);
         Observers.NotifyListUpdated();
+        // Notify courier observers (different manager)
+        if (affectedCourierId.HasValue)
+            CourierManager.Observers.NotifyItemUpdated(affectedCourierId.Value);
     }
 
     #endregion
@@ -735,9 +745,18 @@ internal static class OrderManager
 
                     if (!distance.HasValue)
                     {
-                        throw new BlDistanceCalculationFailedException(
-                            $"Could not calculate distance for order {orderId}. " +
-                            $"From: {config.CompanyAddress}, To: {order.OrderAddress}");
+                        // Fallback to air distance calculation if robust routing fails
+                        if (config.Latitude.HasValue && config.Longitude.HasValue && HasValidCoords(order.Latitude, order.Longitude))
+                        {
+                            // Use air distance multipled by 1.3 to estimate road distance
+                            distance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, order.Latitude, order.Longitude) * 1.3;
+                        }
+                        else
+                        {
+                            throw new BlDistanceCalculationFailedException(
+                                $"Could not calculate distance for order {orderId}. " +
+                                $"From: {config.CompanyAddress}, To: {order.OrderAddress}");
+                        }
                     }
 
                     if (courier.MaxDistance.HasValue && distance.Value > courier.MaxDistance.Value)
@@ -790,6 +809,8 @@ internal static class OrderManager
         // Notify observers outside lock - stage 7
         Observers.NotifyItemUpdated(orderId);
         Observers.NotifyListUpdated();
+        // Notify courier observers (different manager)
+        CourierManager.Observers.NotifyItemUpdated(courierId);
     }
 
     /// <summary>
@@ -831,9 +852,18 @@ internal static class OrderManager
 
                     if (!distance.HasValue)
                     {
-                        throw new BlDistanceCalculationFailedException(
-                            $"Could not calculate distance for order {orderId}. " +
-                            $"From: {config.CompanyAddress}, To: {order.OrderAddress}");
+                        // Fallback to air distance calculation if robust routing fails
+                        if (config.Latitude.HasValue && config.Longitude.HasValue && HasValidCoords(order.Latitude, order.Longitude))
+                        {
+                            // Use air distance multipled by 1.3 to estimate road distance
+                            distance = Tools.GetAirDistance(config.Latitude.Value, config.Longitude.Value, order.Latitude, order.Longitude) * 1.3;
+                        }
+                        else
+                        {
+                            throw new BlDistanceCalculationFailedException(
+                                $"Could not calculate distance for order {orderId}. " +
+                                $"From: {config.CompanyAddress}, To: {order.OrderAddress}");
+                        }
                     }
 
                     if (courier.MaxDistance.HasValue && distance.Value > courier.MaxDistance.Value)
@@ -886,6 +916,8 @@ internal static class OrderManager
         // Notify observers outside lock - stage 7
         Observers.NotifyItemUpdated(orderId);
         Observers.NotifyListUpdated();
+        // Notify courier observers (different manager)
+        CourierManager.Observers.NotifyItemUpdated(courierId);
     }
 
     /// <summary>
@@ -896,6 +928,7 @@ internal static class OrderManager
     internal static void FinishDelivery(int deliveryId, BO.DeliveryFinishType finishType)
     {
         int affectedOrderId;
+        int affectedCourierId = 0;
         
         try
         {
@@ -905,6 +938,7 @@ internal static class OrderManager
                 throw new BlInvalidOperationException($"Delivery {deliveryId} is already finished");
 
             affectedOrderId = delivery.OrderId;
+            affectedCourierId = delivery.CourierId;
 
             var status = finishType switch
             {
@@ -929,6 +963,8 @@ internal static class OrderManager
         // Notify observers outside lock - stage 7
         Observers.NotifyItemUpdated(affectedOrderId);
         Observers.NotifyListUpdated();
+        if (affectedCourierId != 0)
+            CourierManager.Observers.NotifyItemUpdated(affectedCourierId);
     }
 
     #endregion
@@ -1306,6 +1342,7 @@ internal static class OrderManager
         {
             bool anyUpdated = false;
             var updatedOrderIds = new HashSet<int>();
+            var updatedCourierIds = new HashSet<int>();
             
             try
             {
@@ -1345,6 +1382,11 @@ internal static class OrderManager
                         }
 
                         updatedOrderIds.Add(item.Order.Id);
+
+                        // If this order currently has an active delivery, notify its courier as well
+                        var activeDeliveryForOrder = item.Deliveries.FirstOrDefault(d => !d.TimeEndOfDelivery.HasValue);
+                        if (activeDeliveryForOrder != null && activeDeliveryForOrder.CourierId != 0)
+                            updatedCourierIds.Add(activeDeliveryForOrder.CourierId);
                     }
 
                     if (newScheduleStatus == BO.ScheduleStatus.Late &&
@@ -1366,6 +1408,10 @@ internal static class OrderManager
             foreach (var id in updatedOrderIds)
                 Observers.NotifyItemUpdated(id);
 
+            // Also notify courier observers for affected couriers
+            foreach (var cid in updatedCourierIds)
+                CourierManager.Observers.NotifyItemUpdated(cid);
+            
             if (anyUpdated)
                 Observers.NotifyListUpdated();
         }

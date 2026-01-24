@@ -115,9 +115,11 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             switch (role)
             {
                 case BO.UserRole.Admin:
+                    App.SetCurrentUser(userId, BO.UserRole.Admin);
                     HandleAdminLogin(userId);
                     break;
                 case BO.UserRole.Courier:
+                    App.SetCurrentUser(userId, BO.UserRole.Courier);
                     HandleCourierLogin(userId);
                     break;
             }
@@ -142,18 +144,17 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
 
     /// <summary>
     /// Handles login for admin users.
-    /// Admin can choose to open Admin screen or Courier screen.
+    /// Admin goes directly to Admin panel.
     /// </summary>
     private void HandleAdminLogin(int adminId)
     {
         try
         {
-            var roleSelection = new Admin.AdminRoleSelectionWindow(adminId);
-            roleSelection.Show();
+            Admin.AdminMainWindow.ShowInstance();
         }
         catch (Exception)
         {
-            ErrorMessage = "Unable to open the role selection screen. Please contact technical support.";
+            ErrorMessage = "Unable to open the admin panel. Please contact technical support.";
         }
     }
 

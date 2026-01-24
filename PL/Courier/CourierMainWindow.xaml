@@ -162,17 +162,6 @@
                             Cursor="Hand"
                             Click="SelectOrder_Click"
                             IsEnabled="{Binding SelectedOrder, Converter={StaticResource IdToVisibilityConverter}}"/>
-                    <Button Content="View Details"
-                            Width="140"
-                            Height="35"
-                            Margin="5,0"
-                            Background="#95A5A6"
-                            Foreground="White"
-                            FontWeight="SemiBold"
-                            BorderThickness="0"
-                            Cursor="Hand"
-                            Click="ViewOrderDetails_Click"
-                            IsEnabled="{Binding SelectedOrder, Converter={StaticResource IdToVisibilityConverter}}"/>
                 </StackPanel>
             </Grid>
         </GroupBox>

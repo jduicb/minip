@@ -6,11 +6,6 @@ namespace PL;
 public static class AppConstants
 {
     /// <summary>
-    /// Temporary admin id.
-    /// </summary>
-    public const int TEMP_ADMIN_ID = 123456789;
-
-    /// <summary>
     /// Minimum password length.
     /// </summary>
     public const int MIN_PASSWORD_LENGTH = 6;

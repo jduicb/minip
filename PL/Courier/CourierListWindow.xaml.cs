@@ -183,7 +183,7 @@ public partial class CourierListWindow : Window
         {
             try
             {
-                var couriers = s_bl.Courier.GetCourierList(AppConstants.TEMP_ADMIN_ID, null);
+                var couriers = s_bl.Courier.GetCourierList(App.CurrentUserId, null);
 
                 if (FilterDeliveryType.HasValue)
                 {
@@ -315,7 +315,7 @@ public partial class CourierListWindow : Window
 
         try
         {
-            s_bl.Courier.DeleteCourier(AppConstants.TEMP_ADMIN_ID, courier.Id);
+            s_bl.Courier.DeleteCourier(App.CurrentUserId, courier.Id);
             MessageBox.Show(
                 "Courier deleted successfully.",
                 "Success",

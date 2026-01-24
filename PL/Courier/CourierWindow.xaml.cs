@@ -156,7 +156,7 @@ namespace PL.Courier
                 try
                 {
                     if (CurrentCourier is null) return;
-                    var updated = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, CurrentCourier.Id);
+                    var updated = s_bl.Courier.GetCourierDetails(App.CurrentUserId, CurrentCourier.Id);
                     CurrentCourier = updated;
                 }
                 catch
@@ -190,7 +190,7 @@ namespace PL.Courier
                     IsActive = true,
                     DeliveryType = BO.DeliveryType.Foot,
                     MaxDistance = null,
-                    StartDate = s_bl.Admin.GetClock(AppConstants.TEMP_ADMIN_ID),
+                    StartDate = s_bl.Admin.GetClock(App.CurrentUserId),
                     OnTimeDeliveries = 0,
                     LateDeliveries = 0,
                     CurrentOrder = null
@@ -200,7 +200,7 @@ namespace PL.Courier
             {
                 try
                 {
-                    CurrentCourier = s_bl.Courier.GetCourierDetails(AppConstants.TEMP_ADMIN_ID, _courierId);
+                    CurrentCourier = s_bl.Courier.GetCourierDetails(App.CurrentUserId, _courierId);
                 }
                 catch (BO.BlDoesNotExistException ex)
                 {
@@ -255,7 +255,7 @@ namespace PL.Courier
             {
                 if (_courierId == 0)
                 {
-                    s_bl.Courier.AddCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier);
+                    s_bl.Courier.AddCourier(App.CurrentUserId, CurrentCourier);
                     MessageBox.Show("Courier added successfully!",
                                     "Success",
                                     MessageBoxButton.OK,
@@ -263,7 +263,7 @@ namespace PL.Courier
                 }
                 else
                 {
-                    s_bl.Courier.UpdateCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier);
+                    s_bl.Courier.UpdateCourier(App.CurrentUserId, CurrentCourier);
                     MessageBox.Show("Courier updated successfully!",
                                     "Success",
                                     MessageBoxButton.OK,
@@ -336,7 +336,7 @@ namespace PL.Courier
 
             try
             {
-                s_bl.Courier.DeleteCourier(AppConstants.TEMP_ADMIN_ID, CurrentCourier.Id);
+                s_bl.Courier.DeleteCourier(App.CurrentUserId, CurrentCourier.Id);
                 MessageBox.Show("Courier deleted successfully.",
                                 "Success",
                                 MessageBoxButton.OK,
